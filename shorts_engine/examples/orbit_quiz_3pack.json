@@ -1,0 +1,57 @@
+{
+  "series": "FUTBOL TAHMİNİ",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "3'te kaç yaptın? Yoruma yaz!",
+  "quizzes": [
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Kolay başlangıç — ısınma turu!",
+      "answer": "CRISTIANO RONALDO",
+      "answer_subtitle": "Portekiz • Forvet",
+      "fact": "Şampiyonlar Ligi tüm zamanlar gol kralı!",
+      "difficulty": "4/10",
+      "nodes": [
+        { "label": "SPORTING", "sublabel": "2002–2003", "color": "#166534", "color2": "#f8fafc", "stripe": "horizontal" },
+        { "label": "MAN UTD", "sublabel": "2003–2009", "color": "#b91c1c", "color2": "#111827", "stripe": "diagonal" },
+        { "label": "REAL M.", "sublabel": "2009–2018", "color": "#f8fafc", "color2": "#eab308", "stripe": "vertical" },
+        { "label": "JUVENTUS", "sublabel": "2018–2021", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "AL-NASSR", "sublabel": "2023–...", "color": "#eab308", "color2": "#1d4ed8", "stripe": "diagonal" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "3. takımda bilen efsanedir!",
+      "answer": "NEYMAR JR",
+      "answer_subtitle": "Brezilya • Kanat",
+      "fact": "222M€ ile dünya transfer rekoru kırdı!",
+      "difficulty": "6/10",
+      "nodes": [
+        { "label": "SANTOS", "sublabel": "2009–2013", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "BARÇA", "sublabel": "2013–2017", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" },
+        { "label": "PSG", "sublabel": "2017–2023", "color": "#172554", "color2": "#dc2626", "stripe": "horizontal" },
+        { "label": "AL-HILAL", "sublabel": "2023–2025", "color": "#0284c7", "color2": "#e0f2fe", "stripe": "diagonal" },
+        { "label": "SANTOS", "sublabel": "2025–...", "color": "#0f172a", "color2": "#e2e8f0", "stripe": "vertical" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Sadece gerçek futbol fanları bilir!",
+      "answer": "IBRAHIMOVIĆ",
+      "answer_subtitle": "İsveç • Forvet",
+      "fact": "Tam 4 farklı ülkede lig şampiyonu oldu!",
+      "difficulty": "9/10",
+      "nodes": [
+        { "label": "AJAX", "sublabel": "2001–2004", "color": "#dc2626", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "INTER", "sublabel": "2006–2009", "color": "#1d4ed8", "color2": "#111827", "stripe": "vertical" },
+        { "label": "BARÇA", "sublabel": "2009–2011", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" },
+        { "label": "MILAN", "sublabel": "2010–2012", "color": "#b91c1c", "color2": "#111827", "stripe": "vertical" },
+        { "label": "PSG", "sublabel": "2012–2016", "color": "#172554", "color2": "#dc2626", "stripe": "horizontal" }
+      ]
+    }
+  ]
+}

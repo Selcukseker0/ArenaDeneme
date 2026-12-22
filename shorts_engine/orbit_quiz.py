@@ -115,12 +115,12 @@ def _parse_hex_color(raw: str | Sequence[int] | None) -> tuple[int, int, int]:
     return ACCENT_DEFAULT
 
 
-def load_quiz_spec(path: Path) -> OrbitQuizSpec:
-    """Load an ``OrbitQuizSpec`` from a JSON file."""
-    data = json.loads(path.read_text(encoding="utf-8"))
-    base_dir = path.resolve().parent
+def _spec_from_dict(data: dict[str, object], base_dir: Path) -> OrbitQuizSpec:
+    raw_nodes = data["nodes"]
+    if not isinstance(raw_nodes, list):
+        raise ValueError("'nodes' must be a list.")
     nodes: list[OrbitNode] = []
-    for n in data["nodes"]:
+    for n in raw_nodes:
         raw_img = n.get("image")
         img_path: Path | None = None
         if raw_img:
@@ -153,8 +153,47 @@ def load_quiz_spec(path: Path) -> OrbitQuizSpec:
         cta=str(data.get("cta", "Kaçıncı adımda bildin? Yoruma yaz!")),
         nodes=nodes,
         fps=int(data.get("fps", 30)),
+        intro_s=float(data.get("intro_s", 1.0)),
+        step_s=float(data.get("step_s", 1.35)),
+        hold_s=float(data.get("hold_s", 0.35)),
         countdown_s=float(data.get("countdown_s", 3.0)),
+        reveal_s=float(data.get("reveal_s", 3.8)),
     )
+
+
+def load_quiz_spec(path: Path) -> OrbitQuizSpec:
+    """Load a single ``OrbitQuizSpec`` from a JSON file."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if "quizzes" in data:
+        return load_quiz_specs(path)[0]
+    return _spec_from_dict(data, path.resolve().parent)
+
+
+def load_quiz_specs(path: Path) -> list[OrbitQuizSpec]:
+    """Load one or more ``OrbitQuizSpec`` items from a JSON file.
+
+    Supports both single-quiz JSON and multi-question packs using a
+    top-level ``"quizzes": [...]`` array.
+    """
+    data = json.loads(path.read_text(encoding="utf-8"))
+    base_dir = path.resolve().parent
+    if "quizzes" not in data:
+        return [_spec_from_dict(data, base_dir)]
+
+    defaults: dict[str, object] = {
+        k: data[k]
+        for k in ("fps", "series", "cta", "intro_s", "step_s", "hold_s", "countdown_s", "reveal_s")
+        if k in data
+    }
+    specs: list[OrbitQuizSpec] = []
+    for idx, item in enumerate(data["quizzes"], start=1):
+        merged = {**defaults, **item}
+        if "series" not in item and data.get("series"):
+            merged["series"] = f"{data['series']} • {idx}/{len(data['quizzes'])}"
+        specs.append(_spec_from_dict(merged, base_dir))
+    if not specs:
+        raise ValueError("'quizzes' list must not be empty.")
+    return specs
 
 
 def _load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -804,9 +843,66 @@ def render_orbit_quiz(
     return output_path
 
 
+def render_orbit_quiz_pack(
+    specs: Sequence[OrbitQuizSpec],
+    output_path: Path,
+    ffmpeg_binary: str | None = None,
+) -> Path:
+    """Render 1 or more Orbit Quiz questions into a single seamless MP4 Reel."""
+    if not specs:
+        raise ValueError("specs must not be empty.")
+    if len(specs) == 1:
+        return render_orbit_quiz(specs[0], output_path, ffmpeg_binary=ffmpeg_binary)
+
+    ffmpeg_bin = ffmpeg_binary or resolve_ffmpeg_binary()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        clips: list[Path] = []
+        for idx, spec in enumerate(specs):
+            clip = tmp_dir / f"part_{idx:02d}.mp4"
+            logger.info("Rendering quiz %d/%d: %s", idx + 1, len(specs), spec.answer)
+            render_orbit_quiz(spec, clip, ffmpeg_binary=ffmpeg_bin)
+            clips.append(clip)
+
+        concat_file = tmp_dir / "concat.txt"
+        lines = [f"file '{c.as_posix()}'" for c in clips]
+        concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        cmd = [
+            ffmpeg_bin,
+            "-y",
+            "-hide_banner",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(concat_file),
+            "-c",
+            "copy",
+            "-movflags",
+            "+faststart",
+            str(output_path),
+        ]
+        completed = subprocess.run(cmd, capture_output=True, text=True)
+        if completed.returncode != 0:
+            raise RuntimeError(
+                f"FFmpeg concat failed (exit {completed.returncode}):\n{completed.stderr[-2000:]}"
+            )
+
+    logger.info(
+        "Orbit quiz pack (%d questions) rendered: %s (%d bytes)",
+        len(specs),
+        output_path,
+        output_path.stat().st_size,
+    )
+    return output_path
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Render an animated Orbit Quiz (Tahmin Çemberi) Short."
+        description="Render an animated Orbit Quiz (Tahmin Çemberi) Short (single or multi-question pack)."
     )
     parser.add_argument("spec_json", type=Path, help="Path to the quiz JSON specification.")
     parser.add_argument(
@@ -819,9 +915,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
 
-    spec = load_quiz_spec(args.spec_json)
+    specs = load_quiz_specs(args.spec_json)
     out = args.output or (Path("shorts_engine/output") / f"orbit_{args.spec_json.stem}.mp4")
-    render_orbit_quiz(spec, out)
+    render_orbit_quiz_pack(specs, out)
     return 0
 
 
