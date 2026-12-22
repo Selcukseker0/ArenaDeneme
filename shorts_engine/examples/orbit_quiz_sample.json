@@ -1,0 +1,17 @@
+{
+  "title": "BU FUTBOLCU KİM?",
+  "question": "Transfer geçmişini takip et!",
+  "answer": "NEYMAR JR",
+  "answer_subtitle": "Brezilya • Kanat",
+  "difficulty": "6/10",
+  "cta": "Kaçıncı takımda bildin? Yoruma yaz!",
+  "fps": 30,
+  "countdown_s": 3.0,
+  "nodes": [
+    { "label": "SANTOS", "sublabel": "2009–2013", "color": "#2563eb" },
+    { "label": "BARÇA", "sublabel": "2013–2017", "color": "#991b1b" },
+    { "label": "PSG", "sublabel": "2017–2023", "color": "#1d4ed8" },
+    { "label": "AL-HILAL", "sublabel": "2023–2025", "color": "#0284c7" },
+    { "label": "SANTOS", "sublabel": "2025–...", "color": "#0f766e" }
+  ]
+}
