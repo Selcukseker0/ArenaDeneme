@@ -1,0 +1,19 @@
+# Core LLM, TTS, ASR, Image, and YouTube dependencies.
+# Uses compatible ranges so both Python 3.10 and Python 3.11+ resolve cleanly.
+google-genai>=2.30.0
+edge-tts>=7.0.0
+faster-whisper>=1.1.0
+Pillow>=11.0.0
+tenacity>=9.0.0
+requests>=2.32.0
+python-dotenv>=1.0.0
+pydantic>=2.10.0
+
+# YouTube Data API v3 & OAuth2
+google-api-python-client>=2.150.0
+google-auth>=2.35.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0
+
+# Optional: bundles a static ffmpeg binary if ffmpeg is not installed on the OS
+imageio-ffmpeg>=0.6.0
