@@ -1,0 +1,133 @@
+{
+  "series": "FUTBOL #9",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Efsane kalecilerde kaç/3?",
+  "quizzes": [
+    {
+      "title": "BU KALECİ KİM?",
+      "question": "İtalyan duvarı!",
+      "answer": "GIANLUIGI BUFFON",
+      "answer_subtitle": "İtalya • Kaleci",
+      "fact": "Dünya Kupası şampiyonu efsane!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "PARMA",
+          "sublabel": "1995–01",
+          "color": "#facc15",
+          "color2": "#1d4ed8",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "JUVE",
+          "sublabel": "2001–18",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PSG",
+          "sublabel": "2018–19",
+          "color": "#172554",
+          "color2": "#dc2626",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "JUVE",
+          "sublabel": "2019–21",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PARMA",
+          "sublabel": "2021–23",
+          "color": "#facc15",
+          "color2": "#1d4ed8",
+          "stripe": "horizontal"
+        }
+      ]
+    },
+    {
+      "title": "BU KALECİ KİM?",
+      "question": "Madrid'in azizi!",
+      "answer": "IKER CASILLAS",
+      "answer_subtitle": "İspanya • Kaleci",
+      "fact": "Şampiyonlar Ligi'nde 177 maç!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "REAL M.",
+          "sublabel": "1999–15",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PORTO",
+          "sublabel": "2015–20",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "İSPANYA",
+          "sublabel": "2000–16",
+          "color": "#dc2626",
+          "color2": "#facc15",
+          "stripe": "solid"
+        },
+        {
+          "label": "1.LİG",
+          "sublabel": "3X ŞL",
+          "color": "#111827",
+          "color2": "#f59e0b",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "BU KALECİ KİM?",
+      "question": "Penaltı uzmanı!",
+      "answer": "PETR ČECH",
+      "answer_subtitle": "Çekya • Kaleci",
+      "fact": "Premier Lig'de 202 maç gol yemedi!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "RENNES",
+          "sublabel": "2002–04",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2004–15",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "ARSENAL",
+          "sublabel": "2015–19",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "REKOR",
+          "sublabel": "202 CS",
+          "color": "#0f172a",
+          "color2": "#38bdf8",
+          "stripe": "diagonal"
+        }
+      ]
+    }
+  ]
+}

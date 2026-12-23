@@ -1,0 +1,126 @@
+{
+  "series": "FOOTY #6",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Only real fans get 3/3!",
+  "quizzes": [
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "El Tigre!",
+      "answer": "RADAMEL FALCAO",
+      "answer_subtitle": "Colombia • Striker",
+      "fact": "17 goals in one Europa League season!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "PORTO",
+          "sublabel": "2009–11",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ATLETICO",
+          "sublabel": "2011–13",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "MONACO",
+          "sublabel": "2013–19",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "MAN UTD",
+          "sublabel": "2014–15",
+          "color": "#b91c1c",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "The Flying Dutchman!",
+      "answer": "ROBIN VAN PERSIE",
+      "answer_subtitle": "Netherlands • Striker",
+      "fact": "2012-13 Premier League Golden Boot!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "FEYEN.",
+          "sublabel": "2001–04",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ARSENAL",
+          "sublabel": "2004–12",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "MAN UTD",
+          "sublabel": "2012–15",
+          "color": "#b91c1c",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "FENER",
+          "sublabel": "2015–18",
+          "color": "#1e3a8a",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Big game king!",
+      "answer": "DIDIER DROGBA",
+      "answer_subtitle": "Ivory Coast • Striker",
+      "fact": "2012 Champions League final hero!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "MARSEILLE",
+          "sublabel": "2003–04",
+          "color": "#38bdf8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2004–12",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "GALATA.",
+          "sublabel": "2013–14",
+          "color": "#b91c1c",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2014–15",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    }
+  ]
+}

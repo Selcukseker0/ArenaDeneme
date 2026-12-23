@@ -1,0 +1,126 @@
+{
+  "series": "FOOTY #11",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Premier League quiz! Score?",
+  "quizzes": [
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Belgian magician!",
+      "answer": "EDEN HAZARD",
+      "answer_subtitle": "Belgium • Winger",
+      "fact": "Chelsea Player of the Year 4 times!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "LILLE",
+          "sublabel": "2007–12",
+          "color": "#dc2626",
+          "color2": "#1e3a8a",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2012–19",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2019–23",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BELGIUM",
+          "sublabel": "126 CAPS",
+          "color": "#dc2626",
+          "color2": "#facc15",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Algerian wizard!",
+      "answer": "RIYAD MAHREZ",
+      "answer_subtitle": "Algeria • Winger",
+      "fact": "Won the PL with Leicester & City!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "LE HAVRE",
+          "sublabel": "2010–14",
+          "color": "#0284c7",
+          "color2": "#1e3a8a",
+          "stripe": "vertical"
+        },
+        {
+          "label": "LEICEST.",
+          "sublabel": "2014–18",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "MAN CITY",
+          "sublabel": "2018–23",
+          "color": "#38bdf8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "AL-AHLI",
+          "sublabel": "2023–...",
+          "color": "#16a34a",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Senegalese rocket!",
+      "answer": "SADIO MANÉ",
+      "answer_subtitle": "Senegal • Forward",
+      "fact": "Scored fastest PL hat-trick (2m 56s)!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "SALZBURG",
+          "sublabel": "2012–14",
+          "color": "#f8fafc",
+          "color2": "#dc2626",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "S'TON",
+          "sublabel": "2014–16",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "LIV'POOL",
+          "sublabel": "2016–22",
+          "color": "#991b1b",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "BAYERN",
+          "sublabel": "2022–23",
+          "color": "#b91c1c",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
+      ]
+    }
+  ]
+}

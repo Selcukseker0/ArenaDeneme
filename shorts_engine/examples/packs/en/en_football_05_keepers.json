@@ -1,0 +1,126 @@
+{
+  "series": "FOOTY #5",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Goalkeeper edition! Score?",
+  "quizzes": [
+    {
+      "title": "GUESS THE KEEPER",
+      "question": "Italian wall!",
+      "answer": "GIANLUIGI BUFFON",
+      "answer_subtitle": "Italy • Goalkeeper",
+      "fact": "2006 World Cup champion!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "PARMA",
+          "sublabel": "1995–01",
+          "color": "#facc15",
+          "color2": "#1d4ed8",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "JUVE",
+          "sublabel": "2001–18",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PSG",
+          "sublabel": "2018–19",
+          "color": "#172554",
+          "color2": "#dc2626",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "JUVE",
+          "sublabel": "2019–21",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE KEEPER",
+      "question": "Saint of Madrid!",
+      "answer": "IKER CASILLAS",
+      "answer_subtitle": "Spain • Goalkeeper",
+      "fact": "177 Champions League appearances!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "REAL M.",
+          "sublabel": "1999–15",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PORTO",
+          "sublabel": "2015–20",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "SPAIN",
+          "sublabel": "2000–16",
+          "color": "#dc2626",
+          "color2": "#facc15",
+          "stripe": "solid"
+        },
+        {
+          "label": "3X UCL",
+          "sublabel": "LEGEND",
+          "color": "#111827",
+          "color2": "#f59e0b",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE KEEPER",
+      "question": "Premier League clean sheet king!",
+      "answer": "PETR ČECH",
+      "answer_subtitle": "Czechia • Goalkeeper",
+      "fact": "202 Premier League clean sheets!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "RENNES",
+          "sublabel": "2002–04",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2004–15",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "ARSENAL",
+          "sublabel": "2015–19",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "202 CS",
+          "sublabel": "RECORD",
+          "color": "#0f172a",
+          "color2": "#38bdf8",
+          "stripe": "diagonal"
+        }
+      ]
+    }
+  ]
+}
