@@ -85,21 +85,23 @@ def main(argv: list[str] | None = None) -> int:
 
     work_dir = Path("shorts_engine/output/_story_work")
     work_dir.mkdir(parents=True, exist_ok=True)
+    from dataclasses import replace
+
     full_text = " ".join(s.narration.strip() for s in story.scenes)
     audio_path = work_dir / "narration.mp3"
     voice = "tr-TR-AhmetNeural" if args.language == "tr" else "en-US-ChristopherNeural"
-    asyncio.run(synthesize_speech(full_text, audio_path, voice=voice))
-    duration_s = probe_audio_duration(audio_path, cfg.ffprobe_path)
+    run_cfg = replace(cfg, tts_voice=voice, whisper_language=args.language)
+    duration_s = asyncio.run(synthesize_speech(full_text, audio_path, settings=run_cfg))
 
     image_paths: list[Path] = []
     for idx, scene in enumerate(story.scenes):
         prompt = f"{STYLE_LOCK}. Characters: {story.character_sheet}. Scene: {scene.action}"
         img_path = work_dir / f"scene_{idx:02d}.png"
-        download_single_image(prompt, img_path, settings=cfg)
+        download_single_image(prompt, img_path, settings=run_cfg)
         image_paths.append(img_path)
 
     ass_path = work_dir / "captions.ass"
-    transcribe_to_ass(audio_path, ass_path, model_size=cfg.whisper_model_size, language=args.language)
+    transcribe_to_ass(audio_path, ass_path, settings=run_cfg)
 
     render_video(
         images=image_paths,
@@ -107,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         subtitle_path=ass_path,
         output_path=args.output,
         audio_duration=duration_s,
-        settings=cfg,
+        settings=run_cfg,
     )
     logger.info("Story Short rendered successfully: %s", args.output)
     return 0
