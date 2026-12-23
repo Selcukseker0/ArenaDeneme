@@ -1,0 +1,55 @@
+{
+  "series": "FUTBOL #4",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Golcülerde kaç/3 yaptın?",
+  "quizzes": [
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "9 dakikada 5 gol attı!",
+      "answer": "LEWANDOWSKI",
+      "answer_subtitle": "Polonya • Forvet",
+      "fact": "Bundesliga tarihinin en hızlı 5 golü!",
+      "difficulty": "4/10",
+      "nodes": [
+        { "label": "LECH P.", "sublabel": "2008–2010", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "BVB", "sublabel": "2010–2014", "color": "#eab308", "color2": "#111827", "stripe": "diagonal" },
+        { "label": "BAYERN", "sublabel": "2014–2022", "color": "#dc2626", "color2": "#f8fafc", "stripe": "horizontal" },
+        { "label": "BARÇA", "sublabel": "2022–...", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "El Pistolero!",
+      "answer": "LUIS SUÁREZ",
+      "answer_subtitle": "Uruguay • Forvet",
+      "fact": "Messi & Neymar ile MSN efsanesi!",
+      "difficulty": "5/10",
+      "nodes": [
+        { "label": "AJAX", "sublabel": "2007–2011", "color": "#dc2626", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "LIV'POOL", "sublabel": "2011–2014", "color": "#b91c1c", "color2": "#f8fafc", "stripe": "solid" },
+        { "label": "BARÇA", "sublabel": "2014–2020", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" },
+        { "label": "ATLETICO", "sublabel": "2020–2022", "color": "#dc2626", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "INTER M.", "sublabel": "2024–...", "color": "#ec4899", "color2": "#111827", "stripe": "solid" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Gol makinesi!",
+      "answer": "ERLING HAALAND",
+      "answer_subtitle": "Norveç • Forvet",
+      "fact": "PL tek sezon gol rekorunu kırdı!",
+      "difficulty": "3/10",
+      "nodes": [
+        { "label": "MOLDE", "sublabel": "2017–2019", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "horizontal" },
+        { "label": "SALZBURG", "sublabel": "2019–2020", "color": "#dc2626", "color2": "#f8fafc", "stripe": "diagonal" },
+        { "label": "BVB", "sublabel": "2020–2022", "color": "#eab308", "color2": "#111827", "stripe": "diagonal" },
+        { "label": "MAN CITY", "sublabel": "2022–...", "color": "#38bdf8", "color2": "#f8fafc", "stripe": "horizontal" }
+      ]
+    }
+  ]
+}

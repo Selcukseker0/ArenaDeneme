@@ -1,0 +1,55 @@
+{
+  "series": "FUTBOL #3",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Türk yıldızlarda 3'te kaç?",
+  "quizzes": [
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Genç yaşta dev sahnede!",
+      "answer": "ARDA GÜLER",
+      "answer_subtitle": "Türkiye • Orta Saha",
+      "fact": "Real Madrid'e transfer oldu!",
+      "difficulty": "2/10",
+      "nodes": [
+        { "label": "GENÇLER", "sublabel": "2014–2019", "color": "#b91c1c", "color2": "#111827", "stripe": "vertical" },
+        { "label": "FENER", "sublabel": "2019–2023", "color": "#1e3a8a", "color2": "#facc15", "stripe": "vertical" },
+        { "label": "REAL M.", "sublabel": "2023–...", "color": "#f8fafc", "color2": "#eab308", "stripe": "vertical" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Frikiklerin ustası!",
+      "answer": "HAKAN ÇALHANOĞLU",
+      "answer_subtitle": "Türkiye • Orta Saha",
+      "fact": "Inter ile Serie A şampiyonu!",
+      "difficulty": "5/10",
+      "nodes": [
+        { "label": "HAMBURG", "sublabel": "2013–2014", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "horizontal" },
+        { "label": "LEVERK.", "sublabel": "2014–2017", "color": "#dc2626", "color2": "#111827", "stripe": "diagonal" },
+        { "label": "MILAN", "sublabel": "2017–2021", "color": "#b91c1c", "color2": "#111827", "stripe": "vertical" },
+        { "label": "INTER", "sublabel": "2021–...", "color": "#1d4ed8", "color2": "#111827", "stripe": "vertical" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Sadece sıkı takipçiler bilir!",
+      "answer": "MERİH DEMİRAL",
+      "answer_subtitle": "Türkiye • Stoper",
+      "fact": "İtalya'da 3 farklı kulüpte oynadı!",
+      "difficulty": "8/10",
+      "nodes": [
+        { "label": "SPORTING", "sublabel": "2017–2018", "color": "#166534", "color2": "#f8fafc", "stripe": "horizontal" },
+        { "label": "ALANYA", "sublabel": "2018–2019", "color": "#ea580c", "color2": "#166534", "stripe": "vertical" },
+        { "label": "SASSUOLO", "sublabel": "2019", "color": "#166534", "color2": "#111827", "stripe": "vertical" },
+        { "label": "JUVE", "sublabel": "2019–2021", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "ATALANTA", "sublabel": "2021–2023", "color": "#1d4ed8", "color2": "#111827", "stripe": "vertical" },
+        { "label": "AL-AHLI", "sublabel": "2023–...", "color": "#15803d", "color2": "#f8fafc", "stripe": "solid" }
+      ]
+    }
+  ]
+}

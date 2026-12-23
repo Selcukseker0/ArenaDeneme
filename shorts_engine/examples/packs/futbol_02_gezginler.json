@@ -1,0 +1,63 @@
+{
+  "series": "FUTBOL #2",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.85,
+  "hold_s": 0.2,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Gezginlerin hepsini bildin mi?",
+  "quizzes": [
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "7 dev kulüpte oynadı!",
+      "answer": "IBRAHIMOVIĆ",
+      "answer_subtitle": "İsveç • Forvet",
+      "fact": "4 farklı ülkede lig şampiyonu!",
+      "difficulty": "7/10",
+      "nodes": [
+        { "label": "AJAX", "sublabel": "2001–04", "color": "#dc2626", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "JUVE", "sublabel": "2004–06", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "INTER", "sublabel": "2006–09", "color": "#1d4ed8", "color2": "#111827", "stripe": "vertical" },
+        { "label": "BARÇA", "sublabel": "2009–11", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" },
+        { "label": "MILAN", "sublabel": "2010–12", "color": "#b91c1c", "color2": "#111827", "stripe": "vertical" },
+        { "label": "PSG", "sublabel": "2012–16", "color": "#172554", "color2": "#dc2626", "stripe": "horizontal" },
+        { "label": "MAN UTD", "sublabel": "2016–18", "color": "#991b1b", "color2": "#111827", "stripe": "diagonal" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Tam bir Avrupa gezgini!",
+      "answer": "ROMELU LUKAKU",
+      "answer_subtitle": "Belçika • Forvet",
+      "fact": "Belçika tarihinin en golcü ismi!",
+      "difficulty": "6/10",
+      "nodes": [
+        { "label": "CHELSEA", "sublabel": "2011–14", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "solid" },
+        { "label": "EVERTON", "sublabel": "2013–17", "color": "#1e3a8a", "color2": "#f8fafc", "stripe": "horizontal" },
+        { "label": "MAN UTD", "sublabel": "2017–19", "color": "#b91c1c", "color2": "#111827", "stripe": "diagonal" },
+        { "label": "INTER", "sublabel": "2019–21", "color": "#1d4ed8", "color2": "#111827", "stripe": "vertical" },
+        { "label": "ROMA", "sublabel": "2023–24", "color": "#991b1b", "color2": "#eab308", "stripe": "horizontal" },
+        { "label": "NAPOLI", "sublabel": "2024–...", "color": "#0284c7", "color2": "#e0f2fe", "stripe": "solid" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "8 farklı takım — ultra zor!",
+      "answer": "NICOLAS ANELKA",
+      "answer_subtitle": "Fransa • Forvet",
+      "fact": "Fenerbahçe forması da giydi!",
+      "difficulty": "10/10",
+      "nodes": [
+        { "label": "PSG", "sublabel": "1995–97", "color": "#172554", "color2": "#dc2626", "stripe": "horizontal" },
+        { "label": "ARSENAL", "sublabel": "1997–99", "color": "#dc2626", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "REAL M.", "sublabel": "1999–00", "color": "#f8fafc", "color2": "#eab308", "stripe": "vertical" },
+        { "label": "LIV'POOL", "sublabel": "2001–02", "color": "#b91c1c", "color2": "#f8fafc", "stripe": "solid" },
+        { "label": "MAN CITY", "sublabel": "2002–05", "color": "#38bdf8", "color2": "#f8fafc", "stripe": "horizontal" },
+        { "label": "FENER", "sublabel": "2005–06", "color": "#1e3a8a", "color2": "#facc15", "stripe": "vertical" },
+        { "label": "CHELSEA", "sublabel": "2008–12", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "solid" },
+        { "label": "JUVE", "sublabel": "2013", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" }
+      ]
+    }
+  ]
+}
