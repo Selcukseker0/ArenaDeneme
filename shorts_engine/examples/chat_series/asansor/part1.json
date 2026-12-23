@@ -1,0 +1,53 @@
+{
+  "contact_name": "Bilinmeyen (13. Kat)",
+  "contact_status": "çevrimiçi",
+  "hook": "13. KAT — BÖLÜM 1/5",
+  "ending": "BÖLÜM 2 İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "them",
+      "text": "Asansörde misin?",
+      "time": "01:05",
+      "typing_s": 0.8,
+      "hold_s": 1.4
+    },
+    {
+      "sender": "me",
+      "text": "Evet, 7. kata çıkıyorum. Kimsin?",
+      "time": "01:05",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Yukarıdaki panelde 13 yazıyor mu?",
+      "time": "01:06",
+      "typing_s": 1.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "me",
+      "text": "Bizim apartman 9 katlı...",
+      "time": "01:06",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "them",
+      "text": "Şimdi tekrar bak.",
+      "time": "01:07",
+      "typing_s": 0.9,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "me",
+      "text": "Ekran 11... 12... diye yükseliyor.",
+      "time": "01:07",
+      "typing_s": 0.0,
+      "hold_s": 2.2
+    }
+  ]
+}

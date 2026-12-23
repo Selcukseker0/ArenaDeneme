@@ -1,0 +1,53 @@
+{
+  "contact_name": "Metro Güvenlik?",
+  "contact_status": "çevrimiçi",
+  "hook": "SON DURAK — BÖLÜM 4/5",
+  "ending": "FİNAL İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "me",
+      "text": "Kapılar kapandı, tren tekrar kalktı.",
+      "time": "03:19",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "İyi. Bir sonraki durak gerçek çıkış.",
+      "time": "03:19",
+      "typing_s": 0.9,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "me",
+      "text": "Ama dışarıdaki bendim! Bu nasıl mümkün?",
+      "time": "03:20",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "them",
+      "text": "O durakta inen herkesin bir kopyası kalıyor.",
+      "time": "03:20",
+      "typing_s": 1.1,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "me",
+      "text": "Sen nereden biliyorsun bunları?",
+      "time": "03:21",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "them",
+      "text": "Çünkü ben geçen salı o durakta indim.",
+      "time": "03:21",
+      "typing_s": 1.2,
+      "hold_s": 2.3
+    }
+  ]
+}

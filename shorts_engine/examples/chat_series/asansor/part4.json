@@ -1,0 +1,53 @@
+{
+  "contact_name": "Bilinmeyen (13. Kat)",
+  "contact_status": "çevrimiçi",
+  "hook": "13. KAT — BÖLÜM 4/5",
+  "ending": "FİNAL İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "system",
+      "text": "Kapı zorla açılıyor...",
+      "time": "01:14",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "me",
+      "text": "Aralıktan el feneri tuttum. Koridor boş.",
+      "time": "01:14",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "them",
+      "text": "Yere bak.",
+      "time": "01:15",
+      "typing_s": 0.8,
+      "hold_s": 1.3
+    },
+    {
+      "sender": "me",
+      "text": "Bir çanta var... Fermuarı açık.",
+      "time": "01:15",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "İçindeki kimlikte kimin adı yazıyor?",
+      "time": "01:16",
+      "typing_s": 1.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "Apartman yöneticisinin...",
+      "time": "01:16",
+      "typing_s": 0.0,
+      "hold_s": 2.2
+    }
+  ]
+}

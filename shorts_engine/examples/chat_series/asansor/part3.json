@@ -1,0 +1,53 @@
+{
+  "contact_name": "Bilinmeyen (13. Kat)",
+  "contact_status": "çevrimiçi",
+  "hook": "13. KAT — BÖLÜM 3/5",
+  "ending": "BÖLÜM 4 İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "me",
+      "text": "Kapının arasından ışık sızıyor.",
+      "time": "01:11",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Çıkarsan kendi katına dönemezsin.",
+      "time": "01:11",
+      "typing_s": 1.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "O zaman nasıl çıkacağım buradan?",
+      "time": "01:12",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "them",
+      "text": "Zemin kat düğmesine 3 kez bas.",
+      "time": "01:12",
+      "typing_s": 0.9,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "me",
+      "text": "Denedim, ışığı yanmıyor!",
+      "time": "01:13",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "them",
+      "text": "Çünkü biri 13'ten düğmeyi tutuyor.",
+      "time": "01:13",
+      "typing_s": 1.1,
+      "hold_s": 2.2
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "contact_name": "Metro Güvenlik?",
+  "contact_status": "çevrimiçi",
+  "hook": "SON DURAK — BÖLÜM 2/5",
+  "ending": "BÖLÜM 3 İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "me",
+      "text": "Işıklar iki kere gidip geldi.",
+      "time": "03:13",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "them",
+      "text": "Hemen koltuğun altına çökmeden camdan bak.",
+      "time": "03:13",
+      "typing_s": 0.9,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "Tünelde tabela yok. Çok hızlı gidiyoruz.",
+      "time": "03:14",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "them",
+      "text": "Bu hat 03:00'ten sonra kapalı.",
+      "time": "03:14",
+      "typing_s": 1.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "O zaman bu treni kim sürüyor?!",
+      "time": "03:15",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "them",
+      "text": "Makinist kabini 20 dakikadır boş.",
+      "time": "03:15",
+      "typing_s": 1.1,
+      "hold_s": 2.2
+    }
+  ]
+}

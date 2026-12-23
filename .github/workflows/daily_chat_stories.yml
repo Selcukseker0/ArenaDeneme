@@ -1,0 +1,47 @@
+name: Daily Chat Story Shorts
+
+on:
+  workflow_dispatch:
+  schedule:
+    # TR Story channel: 18:00 TRT (15:00 UTC) and 22:30 TRT (19:30 UTC)
+    - cron: "0 15 * * *"
+    - cron: "30 19 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  upload_story:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg & Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --upgrade pip
+          pip install -r shorts_engine/requirements.txt
+
+      - name: Write story channel token
+        run: printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
+        env:
+          YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+
+      - name: Render & upload next episode
+        run: |
+          python -m shorts_engine.auto_chat_upload \
+            --token-path shorts_engine/token_story.json \
+            --privacy public
+
+      - name: Commit updated chat upload history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f shorts_engine/chat_upload_history.json ]; then
+            git add shorts_engine/chat_upload_history.json
+            git diff --cached --quiet || (git commit -m "Update chat story upload history [skip ci]" && git push)
+          fi

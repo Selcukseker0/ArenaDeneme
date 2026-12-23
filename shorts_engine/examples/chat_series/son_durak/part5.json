@@ -1,0 +1,53 @@
+{
+  "contact_name": "Metro Güvenlik?",
+  "contact_status": "çevrimiçi",
+  "hook": "SON DURAK — FİNAL (5/5)",
+  "ending": "YENİ SERİ İÇİN ABONE OL!",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "system",
+      "text": "İstasyon: Ayrılık Çeşmesi — 03:24",
+      "time": "03:24",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "me",
+      "text": "İndim! Sokak lambaları yanıyor, her şey normal.",
+      "time": "03:24",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "them",
+      "text": "Şükürler olsun. Bir daha 03:00'ten sonra binme.",
+      "time": "03:25",
+      "typing_s": 1.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "me",
+      "text": "Teşekkür ederim. Telefonumu cebime koyarken fark ettim...",
+      "time": "03:25",
+      "typing_s": 0.0,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "me",
+      "text": "Kartım hâlâ vagonda kalmış. Üstünde senin adın yazıyor.",
+      "time": "03:26",
+      "typing_s": 0.0,
+      "hold_s": 2.1
+    },
+    {
+      "sender": "system",
+      "text": "Numara bulunamadı.",
+      "time": "03:26",
+      "typing_s": 0.0,
+      "hold_s": 2.0
+    }
+  ]
+}
