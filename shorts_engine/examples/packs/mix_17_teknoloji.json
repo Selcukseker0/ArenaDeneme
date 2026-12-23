@@ -1,0 +1,126 @@
+{
+  "series": "TEKNOLOJİ #17",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Markaları kaçta bildin?",
+  "quizzes": [
+    {
+      "title": "BU MARKA HANGİSİ?",
+      "question": "1976'da garajda doğdu!",
+      "answer": "APPLE",
+      "answer_subtitle": "ABD • Teknoloji",
+      "fact": "2007'de ilk iPhone tanıtıldı!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "1976",
+          "sublabel": "GARAJ",
+          "color": "#334155",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "MAC",
+          "sublabel": "1984",
+          "color": "#0284c7",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "IPOD",
+          "sublabel": "2001",
+          "color": "#e2e8f0",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "IPHONE",
+          "sublabel": "2007",
+          "color": "#111827",
+          "color2": "#38bdf8",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "BU MARKA HANGİSİ?",
+      "question": "Elektrikli devrim!",
+      "answer": "TESLA",
+      "answer_subtitle": "ABD • Otomotiv",
+      "fact": "Adını Nikola Tesla'dan alır!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "2003",
+          "sublabel": "KURULUŞ",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "solid"
+        },
+        {
+          "label": "MODEL S",
+          "sublabel": "2012",
+          "color": "#1e293b",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "OTOPİLOT",
+          "sublabel": "YZ",
+          "color": "#0284c7",
+          "color2": "#e0f2fe",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "CYBER",
+          "sublabel": "TRUCK",
+          "color": "#64748b",
+          "color2": "#111827",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU MARKA HANGİSİ?",
+      "question": "Oyun dünyasının efsanesi!",
+      "answer": "PLAYSTATION",
+      "answer_subtitle": "Japonya • Sony",
+      "fact": "1994'te ilk konsol çıktı!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "SONY",
+          "sublabel": "JAPONYA",
+          "color": "#1e3a8a",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "1994",
+          "sublabel": "PS1",
+          "color": "#64748b",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "PS2",
+          "sublabel": "EN ÇOK",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PS5",
+          "sublabel": "2020",
+          "color": "#f8fafc",
+          "color2": "#1d4ed8",
+          "stripe": "diagonal"
+        }
+      ]
+    }
+  ]
+}

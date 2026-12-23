@@ -1,0 +1,126 @@
+{
+  "series": "TECH #17",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Brand quiz! How many out of 3?",
+  "quizzes": [
+    {
+      "title": "GUESS THE BRAND",
+      "question": "Born in a garage in 1976!",
+      "answer": "APPLE",
+      "answer_subtitle": "USA • Tech",
+      "fact": "First iPhone launched in 2007!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "1976",
+          "sublabel": "GARAGE",
+          "color": "#334155",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "MAC",
+          "sublabel": "1984",
+          "color": "#0284c7",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "IPOD",
+          "sublabel": "2001",
+          "color": "#e2e8f0",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "IPHONE",
+          "sublabel": "2007",
+          "color": "#111827",
+          "color2": "#38bdf8",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE BRAND",
+      "question": "Electric revolution!",
+      "answer": "TESLA",
+      "answer_subtitle": "USA • Auto",
+      "fact": "Named after Nikola Tesla!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "2003",
+          "sublabel": "FOUNDED",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "solid"
+        },
+        {
+          "label": "MODEL S",
+          "sublabel": "2012",
+          "color": "#1e293b",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "AUTO",
+          "sublabel": "PILOT",
+          "color": "#0284c7",
+          "color2": "#e0f2fe",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "CYBER",
+          "sublabel": "TRUCK",
+          "color": "#64748b",
+          "color2": "#111827",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE BRAND",
+      "question": "Gaming legend!",
+      "answer": "PLAYSTATION",
+      "answer_subtitle": "Japan • Sony",
+      "fact": "Launched its first console in 1994!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "SONY",
+          "sublabel": "JAPAN",
+          "color": "#1e3a8a",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "1994",
+          "sublabel": "PS1",
+          "color": "#64748b",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "PS2",
+          "sublabel": "BESTSELL",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PS5",
+          "sublabel": "2020",
+          "color": "#f8fafc",
+          "color2": "#1d4ed8",
+          "stripe": "diagonal"
+        }
+      ]
+    }
+  ]
+}
