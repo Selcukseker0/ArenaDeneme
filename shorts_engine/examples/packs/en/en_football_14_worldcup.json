@@ -1,0 +1,126 @@
+{
+  "series": "FOOTY #14",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "World Cup heroes! Score?",
+  "quizzes": [
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "2010 World Cup winner!",
+      "answer": "DAVID VILLA",
+      "answer_subtitle": "Spain • Striker",
+      "fact": "Spain's all-time top goalscorer!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "VALENCIA",
+          "sublabel": "2005–10",
+          "color": "#f8fafc",
+          "color2": "#ea580c",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2010–13",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ATLETICO",
+          "sublabel": "2013–14",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "NYCFC",
+          "sublabel": "2015–18",
+          "color": "#38bdf8",
+          "color2": "#1e3a8a",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Uruguayan legend!",
+      "answer": "DIEGO FORLÁN",
+      "answer_subtitle": "Uruguay • Striker",
+      "fact": "2010 World Cup Golden Ball!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "MAN UTD",
+          "sublabel": "2002–04",
+          "color": "#b91c1c",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "VILLAR.",
+          "sublabel": "2004–07",
+          "color": "#facc15",
+          "color2": "#1e3a8a",
+          "stripe": "solid"
+        },
+        {
+          "label": "ATLETICO",
+          "sublabel": "2007–11",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2011–12",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "2014 final goalscorer!",
+      "answer": "MARIO GÖTZE",
+      "answer_subtitle": "Germany • Midfielder",
+      "fact": "Scored the 2014 World Cup winner!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "DORTMUND",
+          "sublabel": "2009–13",
+          "color": "#facc15",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BAYERN",
+          "sublabel": "2013–16",
+          "color": "#b91c1c",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "PSV",
+          "sublabel": "2020–22",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "FRANKF.",
+          "sublabel": "2022–...",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "vertical"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "series": "FOOTY #13",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Hard mode! Can you get 3/3?",
+  "quizzes": [
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Played everywhere!",
+      "answer": "NICOLAS ANELKA",
+      "answer_subtitle": "France • Striker",
+      "fact": "Scored in 3 different decades!",
+      "difficulty": "7/10",
+      "nodes": [
+        {
+          "label": "PSG",
+          "sublabel": "1996–97",
+          "color": "#172554",
+          "color2": "#dc2626",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "ARSENAL",
+          "sublabel": "1997–99",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "1999–00",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2008–12",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Cameroonian lion!",
+      "answer": "SAMUEL ETO'O",
+      "answer_subtitle": "Cameroon • Striker",
+      "fact": "Won back-to-back trebles!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "BARÇA",
+          "sublabel": "2004–09",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2009–11",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2013–14",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "EVERTON",
+          "sublabel": "2014–15",
+          "color": "#1e3a8a",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "The Wizard of Oz!",
+      "answer": "ARJEN ROBBEN",
+      "answer_subtitle": "Netherlands • Winger",
+      "fact": "Scored the 2013 UCL final winner!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "PSV",
+          "sublabel": "2002–04",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2004–07",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2007–09",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BAYERN",
+          "sublabel": "2009–19",
+          "color": "#b91c1c",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
+      ]
+    }
+  ]
+}

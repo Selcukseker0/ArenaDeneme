@@ -1,0 +1,126 @@
+{
+  "series": "FOOTY #8",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Bundesliga stars! How many?",
+  "quizzes": [
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "6x Champions League winner!",
+      "answer": "TONI KROOS",
+      "answer_subtitle": "Germany • Midfielder",
+      "fact": "The sniper of Real Madrid's midfield!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "BAYERN",
+          "sublabel": "2007–14",
+          "color": "#b91c1c",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "LEVERK.",
+          "sublabel": "2009–10",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2014–24",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "6X UCL",
+          "sublabel": "LEGEND",
+          "color": "#0f172a",
+          "color2": "#f59e0b",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "5 goals in 9 minutes!",
+      "answer": "ROBERT LEWANDOWSKI",
+      "answer_subtitle": "Poland • Striker",
+      "fact": "One of the greatest #9s ever!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "LECH P.",
+          "sublabel": "2008–10",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "DORTMUND",
+          "sublabel": "2010–14",
+          "color": "#facc15",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BAYERN",
+          "sublabel": "2014–22",
+          "color": "#b91c1c",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2022–...",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Bayern icon!",
+      "answer": "FRANCK RIBÉRY",
+      "answer_subtitle": "France • Winger",
+      "fact": "2013 UEFA Best Player in Europe!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "GALATA.",
+          "sublabel": "2005",
+          "color": "#b91c1c",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        },
+        {
+          "label": "MARSEILLE",
+          "sublabel": "2005–07",
+          "color": "#38bdf8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "BAYERN",
+          "sublabel": "2007–19",
+          "color": "#b91c1c",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "FIORENT.",
+          "sublabel": "2019–21",
+          "color": "#6d28d9",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    }
+  ]
+}

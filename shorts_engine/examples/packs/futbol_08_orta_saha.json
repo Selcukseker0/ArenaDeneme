@@ -1,0 +1,140 @@
+{
+  "series": "FUTBOL #8",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Orta saha ustalarında kaç/3?",
+  "quizzes": [
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Orta sahanın orkestra şefi!",
+      "answer": "WESLEY SNEIJDER",
+      "answer_subtitle": "Hollanda • Orta Saha",
+      "fact": "2010'da üçlü kupa kazandı!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "AJAX",
+          "sublabel": "2002–07",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2007–09",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2009–13",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "GALATA.",
+          "sublabel": "2013–17",
+          "color": "#b91c1c",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        },
+        {
+          "label": "NICE",
+          "sublabel": "2017–18",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Katalan pas makinesi!",
+      "answer": "CESC FÀBREGAS",
+      "answer_subtitle": "İspanya • Orta Saha",
+      "fact": "Premier Lig'in en genç kaptanlarından!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "ARSENAL",
+          "sublabel": "2003–11",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2011–14",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2014–19",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "MONACO",
+          "sublabel": "2019–22",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Asistlerin efendisi!",
+      "answer": "MESUT ÖZİL",
+      "answer_subtitle": "Almanya • Orta Saha",
+      "fact": "Real Madrid'de tek sezonda 17 lig asisti!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "SCHALKE",
+          "sublabel": "2006–08",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "BREMEN",
+          "sublabel": "2008–10",
+          "color": "#16a34a",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2010–13",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ARSENAL",
+          "sublabel": "2013–21",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "FENER",
+          "sublabel": "2021–22",
+          "color": "#1e3a8a",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        }
+      ]
+    }
+  ]
+}

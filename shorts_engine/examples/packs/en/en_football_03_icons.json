@@ -1,0 +1,147 @@
+{
+  "series": "FOOTY #3",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "How many icons did you guess?",
+  "quizzes": [
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Trivela master!",
+      "answer": "RICARDO QUARESMA",
+      "answer_subtitle": "Portugal • Winger",
+      "fact": "Won Euro 2016 with Portugal!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "SPORTING",
+          "sublabel": "2001–03",
+          "color": "#166534",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2003–04",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PORTO",
+          "sublabel": "2004–08",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2008–10",
+          "color": "#1e40af",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BEŞİKTAŞ",
+          "sublabel": "2010–19",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "2014 World Cup Golden Boot!",
+      "answer": "JAMES RODRÍGUEZ",
+      "answer_subtitle": "Colombia • Midfielder",
+      "fact": "Won the 2014 Puskás Award!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "PORTO",
+          "sublabel": "2010–13",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "MONACO",
+          "sublabel": "2013–14",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2014–20",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BAYERN",
+          "sublabel": "2017–19",
+          "color": "#b91c1c",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "EVERTON",
+          "sublabel": "2020–21",
+          "color": "#1e3a8a",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Silent but deadly striker!",
+      "answer": "EDIN DŽEKO",
+      "answer_subtitle": "Bosnia • Striker",
+      "fact": "Scored in Germany, England & Italy!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "WOLFSB.",
+          "sublabel": "2007–11",
+          "color": "#16a34a",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "MAN CITY",
+          "sublabel": "2011–15",
+          "color": "#38bdf8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "ROMA",
+          "sublabel": "2015–21",
+          "color": "#991b1b",
+          "color2": "#eab308",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2021–23",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "FENER",
+          "sublabel": "2023–25",
+          "color": "#1e3a8a",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        }
+      ]
+    }
+  ]
+}

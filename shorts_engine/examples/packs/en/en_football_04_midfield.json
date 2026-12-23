@@ -1,0 +1,126 @@
+{
+  "series": "FOOTY #4",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Comment your score out of 3!",
+  "quizzes": [
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Dutch maestro!",
+      "answer": "WESLEY SNEIJDER",
+      "answer_subtitle": "Netherlands • Midfielder",
+      "fact": "Won the 2010 treble with Inter!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "AJAX",
+          "sublabel": "2002–07",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2007–09",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2009–13",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "GALATA.",
+          "sublabel": "2013–17",
+          "color": "#b91c1c",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Arsenal's young captain!",
+      "answer": "CESC FÀBREGAS",
+      "answer_subtitle": "Spain • Midfielder",
+      "fact": "Won the Premier League & La Liga!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "ARSENAL",
+          "sublabel": "2003–11",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2011–14",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2014–19",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "MONACO",
+          "sublabel": "2019–22",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "King of assists!",
+      "answer": "MESUT ÖZİL",
+      "answer_subtitle": "Germany • Midfielder",
+      "fact": "17 La Liga assists in a single season!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "SCHALKE",
+          "sublabel": "2006–08",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "BREMEN",
+          "sublabel": "2008–10",
+          "color": "#16a34a",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2010–13",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ARSENAL",
+          "sublabel": "2013–21",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
+      ]
+    }
+  ]
+}

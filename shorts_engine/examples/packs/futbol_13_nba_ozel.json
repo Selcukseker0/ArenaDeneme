@@ -1,0 +1,126 @@
+{
+  "series": "SPOR #13",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "NBA efsanelerinde kaç/3?",
+  "quizzes": [
+    {
+      "title": "BU BASKETBOLCU KİM?",
+      "question": "Kral lakaplı efsane!",
+      "answer": "LEBRON JAMES",
+      "answer_subtitle": "ABD • Forvet",
+      "fact": "NBA tarihinin en skorer oyuncusu!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "CAVS",
+          "sublabel": "2003–10",
+          "color": "#7f1d1d",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "HEAT",
+          "sublabel": "2010–14",
+          "color": "#b91c1c",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "CAVS",
+          "sublabel": "2014–18",
+          "color": "#7f1d1d",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "LAKERS",
+          "sublabel": "2018–...",
+          "color": "#581c87",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU BASKETBOLCU KİM?",
+      "question": "Easy Money Sniper!",
+      "answer": "KEVIN DURANT",
+      "answer_subtitle": "ABD • Forvet",
+      "fact": "2x NBA Finalleri MVP'si!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "THUNDER",
+          "sublabel": "2007–16",
+          "color": "#0284c7",
+          "color2": "#ea580c",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "WARRIORS",
+          "sublabel": "2016–19",
+          "color": "#1d4ed8",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "NETS",
+          "sublabel": "2019–23",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "SUNS",
+          "sublabel": "2023–25",
+          "color": "#ea580c",
+          "color2": "#581c87",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "BU BASKETBOLCU KİM?",
+      "question": "Üçlük rekorunun sahibi!",
+      "answer": "STEPHEN CURRY",
+      "answer_subtitle": "ABD • Guard",
+      "fact": "4x NBA şampiyonu!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "DAVIDSON",
+          "sublabel": "2006–09",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "WARRIORS",
+          "sublabel": "2009–...",
+          "color": "#1d4ed8",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "2X MVP",
+          "sublabel": "2015–16",
+          "color": "#0f172a",
+          "color2": "#facc15",
+          "stripe": "solid"
+        },
+        {
+          "label": "4X ŞAMP.",
+          "sublabel": "3'LÜK",
+          "color": "#1e3a8a",
+          "color2": "#38bdf8",
+          "stripe": "diagonal"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "series": "SPORTS #10",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "F1 Fans! Can you get 3/3?",
+  "quizzes": [
+    {
+      "title": "GUESS THE DRIVER",
+      "question": "7x World Champion!",
+      "answer": "LEWIS HAMILTON",
+      "answer_subtitle": "UK • F1",
+      "fact": "All-time pole position record holder!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "MCLAREN",
+          "sublabel": "2007–12",
+          "color": "#ea580c",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "MERCEDES",
+          "sublabel": "2013–24",
+          "color": "#0d9488",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "FERRARI",
+          "sublabel": "2025–...",
+          "color": "#dc2626",
+          "color2": "#facc15",
+          "stripe": "solid"
+        },
+        {
+          "label": "7X WDC",
+          "sublabel": "LEGEND",
+          "color": "#0f172a",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE DRIVER",
+      "question": "Youngest champion ever!",
+      "answer": "SEBASTIAN VETTEL",
+      "answer_subtitle": "Germany • F1",
+      "fact": "4 titles in a row with Red Bull!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "RED BULL",
+          "sublabel": "2009–14",
+          "color": "#1e3a8a",
+          "color2": "#dc2626",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "FERRARI",
+          "sublabel": "2015–20",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "ASTON M.",
+          "sublabel": "2021–22",
+          "color": "#065f46",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "4X WDC",
+          "sublabel": "2010–13",
+          "color": "#0f172a",
+          "color2": "#f59e0b",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE DRIVER",
+      "question": "El Plan!",
+      "answer": "FERNANDO ALONSO",
+      "answer_subtitle": "Spain • F1",
+      "fact": "2x World Champion with Renault!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "RENAULT",
+          "sublabel": "2003–06",
+          "color": "#0284c7",
+          "color2": "#facc15",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "MCLAREN",
+          "sublabel": "2007",
+          "color": "#ea580c",
+          "color2": "#111827",
+          "stripe": "solid"
+        },
+        {
+          "label": "FERRARI",
+          "sublabel": "2010–14",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "ASTON M.",
+          "sublabel": "2023–...",
+          "color": "#065f46",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "series": "FOOTY #12",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Serie A legends! Score?",
+  "quizzes": [
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "The Maestro!",
+      "answer": "ANDREA PIRLO",
+      "answer_subtitle": "Italy • Midfielder",
+      "fact": "Won the UCL twice with AC Milan!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "INTER",
+          "sublabel": "1998–01",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "MILAN",
+          "sublabel": "2001–11",
+          "color": "#b91c1c",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "JUVE",
+          "sublabel": "2011–15",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "NYCFC",
+          "sublabel": "2015–17",
+          "color": "#38bdf8",
+          "color2": "#1e3a8a",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Brazilian genius!",
+      "answer": "KAKÁ",
+      "answer_subtitle": "Brazil • Midfielder",
+      "fact": "2007 Ballon d'Or winner!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "SÃO PAULO",
+          "sublabel": "2001–03",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "MILAN",
+          "sublabel": "2003–09",
+          "color": "#b91c1c",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2009–13",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ORLANDO",
+          "sublabel": "2015–17",
+          "color": "#6d28d9",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE PLAYER",
+      "question": "Egyptian King!",
+      "answer": "MOHAMED SALAH",
+      "answer_subtitle": "Egypt • Forward",
+      "fact": "3x Premier League Golden Boot!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "BASEL",
+          "sublabel": "2012–14",
+          "color": "#dc2626",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2014–15",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "ROMA",
+          "sublabel": "2015–17",
+          "color": "#991b1b",
+          "color2": "#eab308",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "LIV'POOL",
+          "sublabel": "2017–...",
+          "color": "#991b1b",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    }
+  ]
+}
