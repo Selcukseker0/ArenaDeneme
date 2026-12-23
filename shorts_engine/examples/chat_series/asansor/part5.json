@@ -1,0 +1,53 @@
+{
+  "contact_name": "Bilinmeyen (13. Kat)",
+  "contact_status": "çevrimiçi",
+  "hook": "13. KAT — FİNAL (5/5)",
+  "ending": "YENİ SERİ İÇİN ABONE OL!",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "system",
+      "text": "Asansör 0'a ulaştı — 01:19",
+      "time": "01:19",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "me",
+      "text": "Aşağı indim! Lobide yönetici oturuyordu.",
+      "time": "01:19",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "them",
+      "text": "Ona çantadan bahsettin mi?",
+      "time": "01:20",
+      "typing_s": 0.9,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "me",
+      "text": "Hayır. Sadece '13'te ne var?' diye sordum.",
+      "time": "01:20",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "me",
+      "text": "Bana gülümsedi: 'Yarın sen de taşınıyorsun' dedi.",
+      "time": "01:21",
+      "typing_s": 0.0,
+      "hold_s": 2.1
+    },
+    {
+      "sender": "system",
+      "text": "Bu kişi sizi engelledi.",
+      "time": "01:21",
+      "typing_s": 0.0,
+      "hold_s": 2.0
+    }
+  ]
+}

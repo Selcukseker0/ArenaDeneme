@@ -1,0 +1,53 @@
+{
+  "contact_name": "Metro Güvenlik?",
+  "contact_status": "çevrimiçi",
+  "hook": "SON DURAK — BÖLÜM 3/5",
+  "ending": "BÖLÜM 4 İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "system",
+      "text": "İstasyon anonsu: Son durak.",
+      "time": "03:16",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "me",
+      "text": "Kapılar açıldı ama istasyon karanlık.",
+      "time": "03:16",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "İnme. Tekrar söylüyorum, inme!",
+      "time": "03:17",
+      "typing_s": 0.9,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "me",
+      "text": "Dışarıda biri bana el sallıyor...",
+      "time": "03:17",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Yüzüne yakından bakma. Sadece bana cevap ver.",
+      "time": "03:18",
+      "typing_s": 1.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "me",
+      "text": "Üstünde benim ceketim var.",
+      "time": "03:18",
+      "typing_s": 0.0,
+      "hold_s": 2.2
+    }
+  ]
+}

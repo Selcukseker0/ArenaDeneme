@@ -1,0 +1,53 @@
+{
+  "contact_name": "Bilinmeyen (13. Kat)",
+  "contact_status": "çevrimiçi",
+  "hook": "13. KAT — BÖLÜM 2/5",
+  "ending": "BÖLÜM 3 İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "me",
+      "text": "13'te durdu! Kapı açılmıyor.",
+      "time": "01:08",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "İmdada basma. Sadece sessiz ol.",
+      "time": "01:08",
+      "typing_s": 0.9,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "me",
+      "text": "Koridordan hafif bir müzik geliyor.",
+      "time": "01:09",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "O müzik benim telefonumun zil sesi.",
+      "time": "01:09",
+      "typing_s": 1.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "Burada mı yaşıyorsun?",
+      "time": "01:10",
+      "typing_s": 0.0,
+      "hold_s": 1.4
+    },
+    {
+      "sender": "them",
+      "text": "Hayır. 2019'da bu asansöre bindim.",
+      "time": "01:10",
+      "typing_s": 1.1,
+      "hold_s": 2.2
+    }
+  ]
+}
