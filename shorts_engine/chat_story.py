@@ -282,12 +282,36 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render a 9:16 Chat / Messaging Mini-Story Short.")
     parser.add_argument("spec_json", type=Path, help="Path to the chat story JSON file.")
     parser.add_argument("-o", "--output", type=Path, default=None)
+    parser.add_argument("--upload", action="store_true", help="Upload to YouTube after rendering.")
+    parser.add_argument("--privacy", choices=["public", "private", "unlisted"], default="public")
+    parser.add_argument("--title", type=str, default=None)
+    parser.add_argument("--token-path", type=Path, default=None)
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
 
     spec = load_chat_story(args.spec_json)
     out = args.output or (Path("shorts_engine/output") / f"chat_{args.spec_json.stem}.mp4")
     render_chat_story(spec, out)
+
+    if args.upload:
+        from dataclasses import replace
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.services.youtube_client import upload_video
+
+        cfg = load_settings()
+        if args.token_path is not None:
+            cfg = replace(cfg, token_path=args.token_path)
+        cfg = replace(cfg, youtube_privacy_status=args.privacy, youtube_contains_synthetic_media=False)
+        title = (args.title or f"{spec.hook} #shorts").strip()[:100]
+        description = (
+            f"{spec.hook}\n{spec.ending}\n\n"
+            "Devamı için abone ol ve yorumlarda tahminini yaz!\n\n"
+            "#shorts #hikaye #gerilim #mesaj #minidizi"
+        )
+        tags = ["shorts", "hikaye", "gerilim", "mesaj", "minidizi", "whatsapp"]
+        video_id = upload_video(video_path=out, title=title, description=description, tags=tags, settings=cfg)
+        logger.info("Uploaded Chat Story to YouTube: https://www.youtube.com/shorts/%s", video_id)
     return 0
 
 
