@@ -1,0 +1,126 @@
+{
+  "series": "FİLM #15",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Film ve dizilerde kaç/3?",
+  "quizzes": [
+    {
+      "title": "BU DİZİ HANGİSİ?",
+      "question": "Kimya öğretmeni!",
+      "answer": "BREAKING BAD",
+      "answer_subtitle": "ABD • 2008–2013",
+      "fact": "Tarihin en yüksek puanlı dizilerinden!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "KİMYA",
+          "sublabel": "ÖĞRETMEN",
+          "color": "#166534",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "KARAVAN",
+          "sublabel": "ÇÖL",
+          "color": "#d97706",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "MAVİ",
+          "sublabel": "KRİSTAL",
+          "color": "#0284c7",
+          "color2": "#e0f2fe",
+          "stripe": "solid"
+        },
+        {
+          "label": "HEISENB.",
+          "sublabel": "ŞAPKA",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU FİLM HANGİSİ?",
+      "question": "Rüya içinde rüya!",
+      "answer": "INCEPTION",
+      "answer_subtitle": "Bilim Kurgu • 2010",
+      "fact": "Yönetmen: Christopher Nolan!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "RÜYA",
+          "sublabel": "KATMAN",
+          "color": "#1e3a8a",
+          "color2": "#38bdf8",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "TOPAÇ",
+          "sublabel": "TOTEM",
+          "color": "#111827",
+          "color2": "#f59e0b",
+          "stripe": "solid"
+        },
+        {
+          "label": "ZAMAN",
+          "sublabel": "YAVAŞ",
+          "color": "#334155",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "DICAPRIO",
+          "sublabel": "BAŞROL",
+          "color": "#7f1d1d",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU DİZİ HANGİSİ?",
+      "question": "Kış geliyor!",
+      "answer": "GAME OF THRONES",
+      "answer_subtitle": "Fantastik • 2011–2019",
+      "fact": "7 Krallık için taht savaşı!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "DEMİR",
+          "sublabel": "TAHT",
+          "color": "#334155",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "EJDERHA",
+          "sublabel": "3 TANE",
+          "color": "#b91c1c",
+          "color2": "#facc15",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "DUVAR",
+          "sublabel": "KUZEY",
+          "color": "#0284c7",
+          "color2": "#e0f2fe",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "STARK",
+          "sublabel": "KURT",
+          "color": "#111827",
+          "color2": "#cbd5e1",
+          "stripe": "solid"
+        }
+      ]
+    }
+  ]
+}

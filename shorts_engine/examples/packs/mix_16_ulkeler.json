@@ -1,0 +1,126 @@
+{
+  "series": "COĞRAFYA #16",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Ülkeleri bildin mi? Yorumlara!",
+  "quizzes": [
+    {
+      "title": "BU ÜLKE HANGİSİ?",
+      "question": "Güneşin doğduğu ülke!",
+      "answer": "JAPONYA",
+      "answer_subtitle": "Asya • Başkent Tokyo",
+      "fact": "Hızlı tren ağıyla ünlü!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "TOKYO",
+          "sublabel": "BAŞKENT",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "FUJİ",
+          "sublabel": "DAĞI",
+          "color": "#1e3a8a",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "SUSHI",
+          "sublabel": "MUTFAK",
+          "color": "#ea580c",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ANİME",
+          "sublabel": "KÜLTÜR",
+          "color": "#ec4899",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "BU ÜLKE HANGİSİ?",
+      "question": "Piramitlerin diyarı!",
+      "answer": "MISIR",
+      "answer_subtitle": "Afrika • Başkent Kahire",
+      "fact": "Nil Nehri ülkeyi ikiye böler!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "KAHİRE",
+          "sublabel": "BAŞKENT",
+          "color": "#d97706",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "PİRAMİT",
+          "sublabel": "GİZA",
+          "color": "#facc15",
+          "color2": "#78350f",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "NİL",
+          "sublabel": "NEHRİ",
+          "color": "#0284c7",
+          "color2": "#e0f2fe",
+          "stripe": "solid"
+        },
+        {
+          "label": "SFENKS",
+          "sublabel": "ANIT",
+          "color": "#b45309",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU ÜLKE HANGİSİ?",
+      "question": "Pizza ve kolezyum!",
+      "answer": "İTALYA",
+      "answer_subtitle": "Avrupa • Başkent Roma",
+      "fact": "Çizme şeklinde yarımada!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "ROMA",
+          "sublabel": "BAŞKENT",
+          "color": "#16a34a",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PİZZA",
+          "sublabel": "MUTFAK",
+          "color": "#dc2626",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "VENEDİK",
+          "sublabel": "KANAL",
+          "color": "#0284c7",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "MODA",
+          "sublabel": "MİLANO",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    }
+  ]
+}

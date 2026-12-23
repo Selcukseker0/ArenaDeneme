@@ -1,0 +1,126 @@
+{
+  "series": "MOVIES #15",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "How many did you get? Comment!",
+  "quizzes": [
+    {
+      "title": "GUESS THE SHOW",
+      "question": "Chemistry teacher!",
+      "answer": "BREAKING BAD",
+      "answer_subtitle": "USA • 2008–2013",
+      "fact": "One of the highest-rated TV shows ever!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "CHEM",
+          "sublabel": "TEACHER",
+          "color": "#166534",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "RV VAN",
+          "sublabel": "DESERT",
+          "color": "#d97706",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "BLUE",
+          "sublabel": "CRYSTAL",
+          "color": "#0284c7",
+          "color2": "#e0f2fe",
+          "stripe": "solid"
+        },
+        {
+          "label": "HEISENB.",
+          "sublabel": "HAT",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE MOVIE",
+      "question": "A dream within a dream!",
+      "answer": "INCEPTION",
+      "answer_subtitle": "Sci-Fi • 2010",
+      "fact": "Directed by Christopher Nolan!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "DREAM",
+          "sublabel": "LAYERS",
+          "color": "#1e3a8a",
+          "color2": "#38bdf8",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "TOTEM",
+          "sublabel": "SPINNER",
+          "color": "#111827",
+          "color2": "#f59e0b",
+          "stripe": "solid"
+        },
+        {
+          "label": "TIME",
+          "sublabel": "SLOWER",
+          "color": "#334155",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "DICAPRIO",
+          "sublabel": "LEAD",
+          "color": "#7f1d1d",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE SHOW",
+      "question": "Winter is coming!",
+      "answer": "GAME OF THRONES",
+      "answer_subtitle": "Fantasy • 2011–2019",
+      "fact": "Battle for the Iron Throne!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "IRON",
+          "sublabel": "THRONE",
+          "color": "#334155",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "DRAGONS",
+          "sublabel": "3 EGGS",
+          "color": "#b91c1c",
+          "color2": "#facc15",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "THE WALL",
+          "sublabel": "NORTH",
+          "color": "#0284c7",
+          "color2": "#e0f2fe",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "STARK",
+          "sublabel": "WOLF",
+          "color": "#111827",
+          "color2": "#cbd5e1",
+          "stripe": "solid"
+        }
+      ]
+    }
+  ]
+}

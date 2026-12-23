@@ -1,0 +1,126 @@
+{
+  "series": "GEO #16",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Country quiz! Drop your score!",
+  "quizzes": [
+    {
+      "title": "GUESS THE COUNTRY",
+      "question": "Land of the rising sun!",
+      "answer": "JAPAN",
+      "answer_subtitle": "Asia • Capital Tokyo",
+      "fact": "Famous for bullet trains!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "TOKYO",
+          "sublabel": "CAPITAL",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "MT FUJI",
+          "sublabel": "PEAK",
+          "color": "#1e3a8a",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "SUSHI",
+          "sublabel": "FOOD",
+          "color": "#ea580c",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ANIME",
+          "sublabel": "CULTURE",
+          "color": "#ec4899",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE COUNTRY",
+      "question": "Home of the Pyramids!",
+      "answer": "EGYPT",
+      "answer_subtitle": "Africa • Capital Cairo",
+      "fact": "Split by the Nile River!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "CAIRO",
+          "sublabel": "CAPITAL",
+          "color": "#d97706",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "PYRAMIDS",
+          "sublabel": "GIZA",
+          "color": "#facc15",
+          "color2": "#78350f",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "NILE",
+          "sublabel": "RIVER",
+          "color": "#0284c7",
+          "color2": "#e0f2fe",
+          "stripe": "solid"
+        },
+        {
+          "label": "SPHINX",
+          "sublabel": "STATUE",
+          "color": "#b45309",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "GUESS THE COUNTRY",
+      "question": "Pizza & Colosseum!",
+      "answer": "ITALY",
+      "answer_subtitle": "Europe • Capital Rome",
+      "fact": "Shaped like a boot!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "ROME",
+          "sublabel": "CAPITAL",
+          "color": "#16a34a",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PIZZA",
+          "sublabel": "FOOD",
+          "color": "#dc2626",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "VENICE",
+          "sublabel": "CANALS",
+          "color": "#0284c7",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "MILAN",
+          "sublabel": "FASHION",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
+      ]
+    }
+  ]
+}
