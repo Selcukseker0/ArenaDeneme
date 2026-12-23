@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
     for idx, scene in enumerate(story.scenes):
         prompt = f"{STYLE_LOCK}. Characters: {story.character_sheet}. Scene: {scene.action}"
         img_path = work_dir / f"scene_{idx:02d}.png"
-        download_scene_image(prompt, img_path, settings=cfg)
+        download_single_image(prompt, img_path, settings=cfg)
         image_paths.append(img_path)
 
     ass_path = work_dir / "captions.ass"
