@@ -19,7 +19,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 from shorts_engine.config import load_settings
-from shorts_engine.services.image_service import download_scene_image
+from shorts_engine.services.image_service import download_single_image
 from shorts_engine.services.transcriber import transcribe_to_ass
 from shorts_engine.services.tts_service import probe_audio_duration, synthesize_speech
 from shorts_engine.services.video_engine import render_short
