@@ -79,7 +79,9 @@ def main(argv: list[str] | None = None) -> int:
         cfg = replace(cfg, token_path=args.token_path)
     cfg = replace(cfg, youtube_privacy_status=args.privacy, youtube_contains_synthetic_media=False)
 
-    title, description, tags = _default_upload_metadata(specs)
+    title, description, tags = _default_upload_metadata(specs, language=args.channel)
+    if args.channel == "en":
+        cfg = replace(cfg, youtube_default_language="en")
     video_id = upload_video(video_path=out, title=title, description=description, tags=tags, settings=cfg)
 
     history.setdefault(args.channel, []).append(
