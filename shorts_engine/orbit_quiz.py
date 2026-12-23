@@ -934,6 +934,25 @@ def render_orbit_quiz_pack(
     return output_path
 
 
+def _default_upload_metadata(specs: Sequence[OrbitQuizSpec]) -> tuple[str, str, list[str]]:
+    first = specs[0]
+    count = len(specs)
+    series_prefix = first.series.split("•")[0].strip() if first.series else "TAHMİN ET"
+    if count > 1:
+        title = f"{series_prefix} | {count} Zor Soru! #shorts"
+    else:
+        title = f"{first.title}: {first.question} #shorts"
+    title = title[:100].strip()
+    description = (
+        f"{first.cta}\n\n"
+        f"{'Bu videoda ' + str(count) + ' farklı soru var!' if count > 1 else first.question}\n"
+        "Cevabını ve kaçıncı adımda bildiğini yorumlara yaz!\n\n"
+        "#shorts #quiz #futbol #tahmin #tahminet"
+    )
+    tags = ["shorts", "quiz", "tahmin", "tahminet", "futbol", "bilgiyarışması"]
+    return title, description, tags
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Render an animated Orbit Quiz (Tahmin Çemberi) Short (single or multi-question pack)."
@@ -946,12 +965,51 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Output MP4 path (default: shorts_engine/output/orbit_<stem>.mp4).",
     )
+    parser.add_argument(
+        "--upload",
+        action="store_true",
+        help="Upload the rendered video to YouTube using shorts_engine/token.json.",
+    )
+    parser.add_argument(
+        "--privacy",
+        type=str,
+        default=None,
+        choices=["public", "private", "unlisted"],
+        help="Override YOUTUBE_PRIVACY_STATUS when using --upload.",
+    )
+    parser.add_argument(
+        "--title",
+        type=str,
+        default=None,
+        help="Custom YouTube video title when using --upload.",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
 
     specs = load_quiz_specs(args.spec_json)
     out = args.output or (Path("shorts_engine/output") / f"orbit_{args.spec_json.stem}.mp4")
     render_orbit_quiz_pack(specs, out)
+
+    if args.upload:
+        from dataclasses import replace
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.services.youtube_client import upload_video
+
+        cfg = load_settings()
+        if args.privacy:
+            cfg = replace(cfg, youtube_privacy_status=args.privacy)
+        title, description, tags = _default_upload_metadata(specs)
+        if args.title:
+            title = args.title.strip()[:100]
+        video_id = upload_video(
+            video_path=out,
+            title=title,
+            description=description,
+            tags=tags,
+            settings=cfg,
+        )
+        logger.info("Uploaded Orbit Quiz to YouTube: https://www.youtube.com/shorts/%s", video_id)
     return 0
 
 
