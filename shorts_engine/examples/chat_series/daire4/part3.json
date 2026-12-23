@@ -1,0 +1,17 @@
+{
+  "contact_name": "Eski Kiracı (Daire 4)",
+  "contact_status": "çevrimiçi",
+  "hook": "DAİRE 4 — BÖLÜM 3/4",
+  "ending": "FİNAL BÖLÜMÜ İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    { "sender": "me", "text": "Bu numara 3 yıldır kapalıydı. Sen kimsin?", "time": "02:29", "typing_s": 0.0, "hold_s": 1.8 },
+    { "sender": "them", "text": "Üst kattaki ayak seslerini duyuyor musun?", "time": "02:30", "typing_s": 1.0, "hold_s": 1.8 },
+    { "sender": "me", "text": "Evet... Merdivenden iniyorlar.", "time": "02:30", "typing_s": 0.0, "hold_s": 1.6 },
+    { "sender": "them", "text": "Kapıyı kilitleme. Zaten onun anahtarı var.", "time": "02:31", "typing_s": 1.0, "hold_s": 1.9 },
+    { "sender": "me", "text": "Kim geliyor?!", "time": "02:31", "typing_s": 0.0, "hold_s": 1.3 },
+    { "sender": "them", "text": "Ev sahibinin asıl anahtarı bende değildi. Ben yukarıdayım.", "time": "02:32", "typing_s": 1.2, "hold_s": 2.4 }
+  ]
+}

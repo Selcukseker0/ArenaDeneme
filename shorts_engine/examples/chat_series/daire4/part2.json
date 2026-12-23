@@ -1,0 +1,17 @@
+{
+  "contact_name": "Eski Kiracı (Daire 4)",
+  "contact_status": "çevrimiçi",
+  "hook": "DAİRE 4 — BÖLÜM 2/4",
+  "ending": "BÖLÜM 3 İÇİN TAKİP ET...",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    { "sender": "me", "text": "Parkeyi kaldırdım.", "time": "02:23", "typing_s": 0.0, "hold_s": 1.4 },
+    { "sender": "them", "text": "Naptın sen?! Sana dokunma demiştim!", "time": "02:23", "typing_s": 0.8, "hold_s": 1.7 },
+    { "sender": "me", "text": "İçinden kırık bir telefon çıktı. Ekranı hâlâ yanıyor.", "time": "02:24", "typing_s": 0.0, "hold_s": 1.9 },
+    { "sender": "me", "text": "Bir de bugünün tarihli mesaj taslağı var...", "time": "02:24", "typing_s": 0.0, "hold_s": 1.8 },
+    { "sender": "them", "text": "Okuma. Hemen kapat!", "time": "02:25", "typing_s": 0.8, "hold_s": 1.5 },
+    { "sender": "me", "text": "Ama o mesaj senin numarandan bana yazılmış.", "time": "02:25", "typing_s": 0.0, "hold_s": 2.2 }
+  ]
+}

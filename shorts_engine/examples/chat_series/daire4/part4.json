@@ -1,0 +1,17 @@
+{
+  "contact_name": "Eski Kiracı (Daire 4)",
+  "contact_status": "çevrimiçi",
+  "hook": "DAİRE 4 — FİNAL (4/4)",
+  "ending": "YENİ SERİ İÇİN ABONE OL!",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.5,
+  "messages": [
+    { "sender": "system", "text": "Kapı zili çaldı — 02:33", "time": "02:33", "typing_s": 0.0, "hold_s": 1.5 },
+    { "sender": "me", "text": "Gözetleme deliğinden baktım. Kapıda kimse yok.", "time": "02:33", "typing_s": 0.0, "hold_s": 1.9 },
+    { "sender": "me", "text": "Sadece kapının önüne bırakılmış bir anahtar var.", "time": "02:34", "typing_s": 0.0, "hold_s": 1.8 },
+    { "sender": "them", "text": "Tebrikler. Artık 4 numarayı sen koruyorsun.", "time": "02:34", "typing_s": 1.1, "hold_s": 2.0 },
+    { "sender": "them", "text": "Bir sonraki kiracıya aynı mesajı atmayı unutma.", "time": "02:35", "typing_s": 1.2, "hold_s": 2.1 },
+    { "sender": "system", "text": "Bu kişi sizi engelledi.", "time": "02:35", "typing_s": 0.0, "hold_s": 2.0 }
+  ]
+}
