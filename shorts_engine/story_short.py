@@ -22,7 +22,7 @@ from shorts_engine.config import load_settings
 from shorts_engine.services.image_service import download_single_image
 from shorts_engine.services.transcriber import transcribe_to_ass
 from shorts_engine.services.tts_service import probe_audio_duration, synthesize_speech
-from shorts_engine.services.video_engine import render_short
+from shorts_engine.services.video_engine import render_video
 
 logger = logging.getLogger(__name__)
 
@@ -101,13 +101,13 @@ def main(argv: list[str] | None = None) -> int:
     ass_path = work_dir / "captions.ass"
     transcribe_to_ass(audio_path, ass_path, model_size=cfg.whisper_model_size, language=args.language)
 
-    render_short(
-        image_paths=image_paths,
+    render_video(
+        images=image_paths,
         audio_path=audio_path,
-        ass_path=ass_path,
+        subtitle_path=ass_path,
         output_path=args.output,
-        total_duration=duration_s,
-        ffmpeg_path=cfg.ffmpeg_path,
+        audio_duration=duration_s,
+        settings=cfg,
     )
     logger.info("Story Short rendered successfully: %s", args.output)
     return 0
