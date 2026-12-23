@@ -1,0 +1,17 @@
+{
+  "contact_name": "Bilinmeyen Numara",
+  "contact_status": "çevrimiçi",
+  "hook": "GECE 02:14'TE GELEN MESAJ...",
+  "ending": "Daire 4'ün ışığı o an söndü.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    { "sender": "them", "text": "Sakın ışığı açma.", "time": "02:14", "typing_s": 0.8, "hold_s": 1.5 },
+    { "sender": "me", "text": "Kimsin? Yanlış numara galiba.", "time": "02:14", "typing_s": 0.0, "hold_s": 1.4 },
+    { "sender": "them", "text": "Değil. Mutfak penceresinden bakma.", "time": "02:15", "typing_s": 1.0, "hold_s": 1.6 },
+    { "sender": "me", "text": "Şaka mı bu? Polisi ararım!", "time": "02:15", "typing_s": 0.0, "hold_s": 1.4 },
+    { "sender": "them", "text": "Arama. Kapının önünde değilim.", "time": "02:15", "typing_s": 1.0, "hold_s": 1.6 },
+    { "sender": "them", "text": "Şu an dolabın içinden yazıyorum.", "time": "02:16", "typing_s": 1.2, "hold_s": 2.2 }
+  ]
+}
