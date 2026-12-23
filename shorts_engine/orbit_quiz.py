@@ -997,6 +997,7 @@ def main(argv: list[str] | None = None) -> int:
         from shorts_engine.services.youtube_client import upload_video
 
         cfg = load_settings()
+        cfg = replace(cfg, youtube_contains_synthetic_media=False)
         if args.privacy:
             cfg = replace(cfg, youtube_privacy_status=args.privacy)
         title, description, tags = _default_upload_metadata(specs)

@@ -1,0 +1,80 @@
+name: Daily Orbit Quiz Shorts
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to upload to (tr or en)"
+        required: true
+        default: "tr"
+        type: choice
+        options:
+          - tr
+          - en
+  schedule:
+    # TR: 13:00 TRT (10:00 UTC) and 20:00 TRT (17:00 UTC)
+    - cron: "0 10 * * *"
+    - cron: "0 17 * * *"
+    # UK/EN: 15:00 TRT (12:00 UTC) and 22:00 TRT (19:00 UTC)
+    - cron: "0 12 * * *"
+    - cron: "0 19 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg & Python dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --upgrade pip
+          pip install -r shorts_engine/requirements.txt
+
+      - name: Determine channel & write token
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CHANNEL="${{ inputs.channel }}"
+          else
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" = "10" ] || [ "$HOUR" = "17" ]; then
+              CHANNEL="tr"
+            else
+              CHANNEL="en"
+            fi
+          fi
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          if [ "$CHANNEL" = "tr" ]; then
+            printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
+            echo "token_path=shorts_engine/token.json" >> "$GITHUB_OUTPUT"
+          else
+            printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+            echo "token_path=shorts_engine/token_uk.json" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+
+      - name: Render & upload next pack
+        run: |
+          python -m shorts_engine.auto_upload \
+            --channel "${{ steps.cfg.outputs.channel }}" \
+            --token-path "${{ steps.cfg.outputs.token_path }}" \
+            --privacy public
+
+      - name: Commit updated upload history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f shorts_engine/upload_history.json ]; then
+            git add shorts_engine/upload_history.json
+            git diff --cached --quiet || (git commit -m "Update upload history [skip ci]" && git push)
+          fi
