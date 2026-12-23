@@ -638,6 +638,7 @@ def render_orbit_quiz(
             trail_pts: list[tuple[float, float]] = []
 
             if t >= spec.intro_s and hops > 0:
+                all_hops_done = True
                 for i, start_t in enumerate(hop_starts):
                     end_t = start_t + spec.step_s
                     ctrl = _control_point(positions[i], positions[i + 1], cx, cy)
@@ -651,6 +652,7 @@ def render_orbit_quiz(
                         draw.line(pts, fill=(*GOLD, 240), width=7)
                         orb_pos = positions[i + 1]
                     elif t >= start_t:
+                        all_hops_done = False
                         prog = _ease_in_out_cubic((t - start_t) / spec.step_s)
                         steps = max(2, int(prog * 36))
                         pts = [
@@ -664,6 +666,34 @@ def render_orbit_quiz(
                             tp = max(0.0, prog - k * 0.026)
                             trail_pts.append(_quad_bezier(positions[i], ctrl, positions[i + 1], tp))
                         break
+                    else:
+                        all_hops_done = False
+                        break
+
+                # After the final node, smoothly glide the orb to the center
+                # so it never covers the last team's badge.
+                if all_hops_done and t < countdown_start:
+                    last_pos = positions[-1]
+                    center_start = max(
+                        hop_starts[-1] + spec.step_s,
+                        countdown_start - spec.hold_s,
+                    )
+                    dur = max(0.01, countdown_start - center_start)
+                    cp = _ease_in_out_cubic((t - center_start) / dur)
+                    orb_pos = (
+                        last_pos[0] + (cx - last_pos[0]) * cp,
+                        last_pos[1] + (cy - last_pos[1]) * cp,
+                    )
+                    trail_pts = [
+                        (
+                            last_pos[0] + (cx - last_pos[0]) * max(0.0, cp - k * 0.03),
+                            last_pos[1] + (cy - last_pos[1]) * max(0.0, cp - k * 0.03),
+                        )
+                        for k in range(1, 10)
+                    ]
+                elif all_hops_done and t >= countdown_start:
+                    orb_pos = None
+                    trail_pts = []
 
             # Ripple shockwave when orb lands on each node
             for idx, arr_t in enumerate(node_arrival_times):
