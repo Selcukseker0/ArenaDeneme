@@ -1,0 +1,60 @@
+{
+  "series": "FUTBOL #6",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 0.9,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "Underrated efsanelerde kaç/3?",
+  "quizzes": [
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Finallerin gizli kahramanı!",
+      "answer": "ÁNGEL DI MARÍA",
+      "answer_subtitle": "Arjantin • Kanat",
+      "fact": "Olimpiyat, Copa ve Dünya Kupası finalinde gol attı!",
+      "difficulty": "6/10",
+      "nodes": [
+        { "label": "BENFICA", "sublabel": "2007–10", "color": "#dc2626", "color2": "#f8fafc", "stripe": "solid" },
+        { "label": "REAL M.", "sublabel": "2010–14", "color": "#f8fafc", "color2": "#eab308", "stripe": "vertical" },
+        { "label": "MAN UTD", "sublabel": "2014–15", "color": "#b91c1c", "color2": "#111827", "stripe": "diagonal" },
+        { "label": "PSG", "sublabel": "2015–22", "color": "#172554", "color2": "#dc2626", "stripe": "horizontal" },
+        { "label": "JUVE", "sublabel": "2022–23", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
+        { "label": "BENFICA", "sublabel": "2023–25", "color": "#991b1b", "color2": "#f8fafc", "stripe": "solid" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "El Matador!",
+      "answer": "EDINSON CAVANI",
+      "answer_subtitle": "Uruguay • Forvet",
+      "fact": "PSG tarihinin en golcü isimlerinden!",
+      "difficulty": "7/10",
+      "nodes": [
+        { "label": "PALERMO", "sublabel": "2007–10", "color": "#ec4899", "color2": "#111827", "stripe": "diagonal" },
+        { "label": "NAPOLI", "sublabel": "2010–13", "color": "#0284c7", "color2": "#e0f2fe", "stripe": "solid" },
+        { "label": "PSG", "sublabel": "2013–20", "color": "#172554", "color2": "#dc2626", "stripe": "horizontal" },
+        { "label": "MAN UTD", "sublabel": "2020–22", "color": "#b91c1c", "color2": "#111827", "stripe": "diagonal" },
+        { "label": "VALENCIA", "sublabel": "2022–23", "color": "#f8fafc", "color2": "#ea580c", "stripe": "horizontal" },
+        { "label": "BOCA J.", "sublabel": "2023–...", "color": "#1d4ed8", "color2": "#facc15", "stripe": "horizontal" }
+      ]
+    },
+    {
+      "title": "BU FUTBOLCU KİM?",
+      "question": "Neden hep ben?",
+      "answer": "MARIO BALOTELLI",
+      "answer_subtitle": "İtalya • Forvet",
+      "fact": "Adana Demirspor'da da oynadı!",
+      "difficulty": "8/10",
+      "nodes": [
+        { "label": "INTER", "sublabel": "2007–10", "color": "#1d4ed8", "color2": "#111827", "stripe": "vertical" },
+        { "label": "MAN CITY", "sublabel": "2010–13", "color": "#38bdf8", "color2": "#f8fafc", "stripe": "horizontal" },
+        { "label": "MILAN", "sublabel": "2013–14", "color": "#b91c1c", "color2": "#111827", "stripe": "vertical" },
+        { "label": "LIV'POOL", "sublabel": "2014–16", "color": "#991b1b", "color2": "#f8fafc", "stripe": "solid" },
+        { "label": "NICE", "sublabel": "2016–19", "color": "#dc2626", "color2": "#111827", "stripe": "vertical" },
+        { "label": "ADANA D.", "sublabel": "2021–24", "color": "#1d4ed8", "color2": "#38bdf8", "stripe": "vertical" }
+      ]
+    }
+  ]
+}
