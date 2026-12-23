@@ -76,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = load_settings()
     if args.token_path is not None:
-        cfg = replace(cfg, youtube_token_path=args.token_path)
+        cfg = replace(cfg, token_path=args.token_path)
     cfg = replace(cfg, youtube_privacy_status=args.privacy, youtube_contains_synthetic_media=False)
 
     title, description, tags = _default_upload_metadata(specs)
