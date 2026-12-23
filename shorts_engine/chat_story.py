@@ -1,0 +1,295 @@
+"""Programmatic 9:16 Chat / Messaging Mini-Story Short generator ($0, zero AI images).
+
+Renders an authentic dark-mode phone chat screen with typing indicators,
+pop-in message bubbles, auto-scrolling, synthesized notification SFX, and
+a crisp twist/ending card using Pillow + raw FFmpeg pipe.
+
+Completely isolated from `orbit_quiz.py` and `auto_upload.py`.
+
+Usage:
+    python -m shorts_engine.chat_story shorts_engine/examples/chat_story_sample.json
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import math
+import struct
+import subprocess
+import tempfile
+import wave
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw, ImageFont
+
+from shorts_engine.config import resolve_ffmpeg_binary
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class ChatMessage:
+    sender: str  # "them" | "me" | "system"
+    text: str
+    time: str = "23:41"
+    typing_s: float = 0.9
+    hold_s: float = 1.6
+
+
+@dataclass(frozen=True)
+class ChatStorySpec:
+    contact_name: str
+    contact_status: str
+    hook: str
+    ending: str
+    messages: tuple[ChatMessage, ...]
+    width: int = 1080
+    height: int = 1920
+    fps: int = 30
+    intro_s: float = 0.9
+    outro_s: float = 2.0
+
+
+def load_chat_story(path: Path) -> ChatStorySpec:
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    msgs = tuple(
+        ChatMessage(
+            sender=str(m.get("sender", "them")),
+            text=str(m["text"]),
+            time=str(m.get("time", "23:41")),
+            typing_s=float(m.get("typing_s", 0.9)),
+            hold_s=float(m.get("hold_s", 1.6)),
+        )
+        for m in data["messages"]
+    )
+    return ChatStorySpec(
+        contact_name=str(data["contact_name"]),
+        contact_status=str(data.get("contact_status", "çevrimiçi")),
+        hook=str(data.get("hook", "")),
+        ending=str(data.get("ending", "")),
+        messages=msgs,
+        fps=int(data.get("fps", 30)),
+        intro_s=float(data.get("intro_s", 0.9)),
+        outro_s=float(data.get("outro_s", 2.0)),
+    )
+
+
+def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    candidates = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/arialbd.ttf" if bold else "C:/Windows/Fonts/arial.ttf",
+        "C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf",
+    ]
+    for p in candidates:
+        if Path(p).is_file():
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+
+def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, max_w: int) -> list[str]:
+    words = text.split()
+    lines: list[str] = []
+    cur = ""
+    for w in words:
+        test = f"{cur} {w}".strip()
+        if draw.textlength(test, font=font) <= max_w:
+            cur = test
+        else:
+            if cur:
+                lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines or [""]
+
+
+def _synth_sfx(events: list[tuple[float, str]], total_s: float, wav_path: Path, sr: int = 44100) -> None:
+    n_samples = max(1, int(total_s * sr))
+    buf = [0.0] * n_samples
+    for t0, kind in events:
+        start = int(t0 * sr)
+        dur = 0.09 if kind == "them" else 0.06
+        freq = 880.0 if kind == "them" else 520.0
+        length = int(dur * sr)
+        for i in range(length):
+            idx = start + i
+            if 0 <= idx < n_samples:
+                env = math.exp(-i / (sr * 0.025))
+                tone = math.sin(2.0 * math.pi * (freq + (180.0 * i / max(1, length))) * i / sr)
+                buf[idx] += 0.25 * env * tone
+    with wave.open(str(wav_path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        frames = bytearray()
+        for s in buf:
+            val = max(-1.0, min(1.0, s))
+            frames += struct.pack("<h", int(val * 32767))
+        wf.writeframes(bytes(frames))
+
+
+def render_chat_story(spec: ChatStorySpec, output_path: Path, ffmpeg_binary: str | None = None) -> Path:
+    ffmpeg_bin = ffmpeg_binary or resolve_ffmpeg_binary()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    w, h, fps = spec.width, spec.height, spec.fps
+
+    font_hook = _load_font(42, bold=True)
+    font_name = _load_font(40, bold=True)
+    font_status = _load_font(26, bold=False)
+    font_msg = _load_font(34, bold=False)
+    font_time = _load_font(20, bold=False)
+    font_end = _load_font(54, bold=True)
+
+    # Pre-build timeline
+    timeline: list[tuple[float, float, int, bool]] = []  # (t_start, t_end, msg_idx_shown, is_typing)
+    sfx_events: list[tuple[float, str]] = []
+    t = spec.intro_s
+    for idx, msg in enumerate(spec.messages):
+        if msg.sender == "them" and msg.typing_s > 0:
+            timeline.append((t, t + msg.typing_s, idx, True))
+            t += msg.typing_s
+        sfx_events.append((t, msg.sender))
+        timeline.append((t, t + msg.hold_s, idx + 1, False))
+        t += msg.hold_s
+    total_s = t + spec.outro_s
+    total_frames = int(total_s * fps)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        wav_path = Path(tmp) / "sfx.wav"
+        _synth_sfx(sfx_events, total_s, wav_path)
+
+        cmd = [
+            ffmpeg_bin, "-y",
+            "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
+            "-i", str(wav_path),
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20",
+            "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
+            str(output_path),
+        ]
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        assert proc.stdin is not None
+
+        chat_top, chat_bottom = 290, 1740
+        chat_left, chat_right = 54, w - 54
+        bubble_max_w = 700
+        dummy_draw = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+
+        # Pre-measure bubbles
+        measured = []
+        for msg in spec.messages:
+            lines = _wrap_text(dummy_draw, msg.text, font_msg, bubble_max_w - 56)
+            bw = int(max(dummy_draw.textlength(ln, font=font_msg) for ln in lines)) + 64
+            if msg.sender == "me":
+                bw = max(bw, 170)
+            bh = len(lines) * 44 + 48
+            measured.append((lines, bw, bh))
+
+        for fi in range(total_frames):
+            cur_t = fi / fps
+            img = Image.new("RGB", (w, h), (11, 20, 26))
+            draw = ImageDraw.Draw(img)
+
+            # Hook banner at top
+            if spec.hook:
+                draw.rounded_rectangle((40, 34, w - 40, 118), radius=24, fill=(30, 41, 59))
+                draw.text((w // 2, 76), spec.hook, font=font_hook, fill=(250, 204, 21), anchor="mm")
+
+            # Contact header bar
+            draw.rounded_rectangle((40, 138, w - 40, 264), radius=26, fill=(31, 44, 52))
+            draw.ellipse((68, 160, 152, 244), fill=(16, 185, 129))
+            draw.text((110, 202), spec.contact_name[:1].upper(), font=font_name, fill=(255, 255, 255), anchor="mm")
+            draw.text((178, 186), spec.contact_name, font=font_name, fill=(241, 245, 249), anchor="lm")
+
+            shown_count = 0
+            is_typing = False
+            for ts, te, cnt, typ in timeline:
+                if ts <= cur_t < te:
+                    shown_count = cnt
+                    is_typing = typ
+                    break
+            else:
+                if cur_t >= spec.intro_s:
+                    shown_count = len(spec.messages)
+
+            status_txt = "yazıyor..." if is_typing else spec.contact_status
+            status_col = (52, 211, 153) if is_typing else (148, 163, 184)
+            draw.text((178, 226), status_txt, font=font_status, fill=status_col, anchor="lm")
+
+            # Compute total height of visible messages for auto-scroll
+            total_mh = sum(measured[i][2] + 22 for i in range(shown_count))
+            if is_typing:
+                total_mh += 94
+            avail_h = chat_bottom - chat_top
+            y = chat_top + max(0, avail_h - total_mh) if total_mh < avail_h else chat_bottom - total_mh
+
+            for i in range(shown_count):
+                msg = spec.messages[i]
+                lines, bw, bh = measured[i]
+                if y + bh > chat_top - 20 and y < chat_bottom + 20:
+                    if msg.sender == "system":
+                        draw.rounded_rectangle((w // 2 - bw // 2, y, w // 2 + bw // 2, y + bh - 10), radius=18, fill=(30, 41, 59))
+                        draw.text((w // 2, y + (bh - 10) // 2), lines[0], font=font_status, fill=(226, 232, 240), anchor="mm")
+                    elif msg.sender == "me":
+                        x2 = chat_right
+                        x1 = x2 - bw
+                        draw.rounded_rectangle((x1, y, x2, y + bh), radius=26, fill=(0, 92, 75))
+                        for li, ln in enumerate(lines):
+                            draw.text((x1 + 26, y + 18 + li * 44), ln, font=font_msg, fill=(241, 245, 249))
+                        draw.text((x2 - 22, y + bh - 18), f"{msg.time} ✓✓", font=font_time, fill=(134, 239, 172), anchor="rm")
+                    else:
+                        x1 = chat_left
+                        x2 = x1 + bw
+                        draw.rounded_rectangle((x1, y, x2, y + bh), radius=26, fill=(32, 44, 51))
+                        for li, ln in enumerate(lines):
+                            draw.text((x1 + 26, y + 18 + li * 44), ln, font=font_msg, fill=(241, 245, 249))
+                        draw.text((x2 - 22, y + bh - 18), msg.time, font=font_time, fill=(148, 163, 184), anchor="rm")
+                y += bh + 22
+
+            # Typing bubble
+            if is_typing:
+                draw.rounded_rectangle((chat_left, y, chat_left + 168, y + 72), radius=26, fill=(32, 44, 51))
+                phase = (cur_t * 6.0) % 3.0
+                for d in range(3):
+                    dy = -6 if int(phase) == d else 0
+                    cx_d = chat_left + 44 + d * 40
+                    cy_d = y + 36 + dy
+                    draw.ellipse((cx_d - 9, cy_d - 9, cx_d + 9, cy_d + 9), fill=(148, 163, 184))
+
+            # Ending twist overlay
+            if cur_t >= total_s - spec.outro_s and spec.ending:
+                overlay = Image.new("RGBA", (w, h), (0, 0, 0, 170))
+                img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+                draw = ImageDraw.Draw(img)
+                end_lines = _wrap_text(draw, spec.ending, font_end, w - 140)
+                ey = h // 2 - (len(end_lines) * 68) // 2
+                for li, ln in enumerate(end_lines):
+                    draw.text((w // 2, ey + li * 68), ln, font=font_end, fill=(250, 204, 21), anchor="mm")
+
+            proc.stdin.write(img.tobytes())
+
+        proc.stdin.close()
+        stderr = proc.stderr.read().decode("utf-8", errors="replace") if proc.stderr else ""
+        if proc.wait() != 0:
+            raise RuntimeError(f"FFmpeg failed:\n{stderr[-1500:]}")
+    logger.info("Rendered Chat Story Short -> %s (%.1fs)", output_path, total_s)
+    return output_path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Render a 9:16 Chat / Messaging Mini-Story Short.")
+    parser.add_argument("spec_json", type=Path, help="Path to the chat story JSON file.")
+    parser.add_argument("-o", "--output", type=Path, default=None)
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
+
+    spec = load_chat_story(args.spec_json)
+    out = args.output or (Path("shorts_engine/output") / f"chat_{args.spec_json.stem}.mp4")
+    render_chat_story(spec, out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
