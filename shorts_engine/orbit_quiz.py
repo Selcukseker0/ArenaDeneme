@@ -934,9 +934,28 @@ def render_orbit_quiz_pack(
     return output_path
 
 
-def _default_upload_metadata(specs: Sequence[OrbitQuizSpec]) -> tuple[str, str, list[str]]:
+def _default_upload_metadata(
+    specs: Sequence[OrbitQuizSpec],
+    language: str = "tr",
+) -> tuple[str, str, list[str]]:
     first = specs[0]
     count = len(specs)
+    if language == "en":
+        series_prefix = first.series.split("•")[0].strip() if first.series else "GUESS THE PLAYER"
+        if count > 1:
+            title = f"{series_prefix} | Guess {count} Players! #shorts"
+        else:
+            title = f"{first.title}: {first.question} #shorts"
+        title = title[:100].strip()
+        description = (
+            f"{first.cta}\n\n"
+            f"{f'Can you guess all {count} players from their clubs?' if count > 1 else first.question}\n"
+            "Comment your score and which clue gave it away!\n\n"
+            "#shorts #quiz #football #soccer #guesstheplayer"
+        )
+        tags = ["shorts", "quiz", "football", "soccer", "guesstheplayer", "trivia"]
+        return title, description, tags
+
     series_prefix = first.series.split("•")[0].strip() if first.series else "TAHMİN ET"
     if count > 1:
         title = f"{series_prefix} | {count} Zor Soru! #shorts"
