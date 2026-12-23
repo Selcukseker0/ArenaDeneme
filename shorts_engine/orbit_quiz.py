@@ -497,11 +497,15 @@ def render_orbit_quiz(
     w, h, fps = spec.width, spec.height, spec.fps
     cx, cy = w / 2.0, h * 0.51
     radius = min(w, h) * 0.34
-    node_radius = 92
+    n_count = len(spec.nodes)
+    # Dynamically scale node radius & fonts so 6–12+ nodes never overlap.
+    chord = 2.0 * radius * math.sin(math.pi / max(2, n_count))
+    node_radius = max(44, min(92, int(chord * 0.42)))
     badge_diameter = int(node_radius * 2)
+    scale_ratio = node_radius / 92.0
 
     bg_base = _make_background(w, h, cx, cy, radius)
-    positions = _node_positions(len(spec.nodes), cx, cy, radius)
+    positions = _node_positions(n_count, cx, cy, radius)
     node_badges = [_make_striped_badge(n, badge_diameter) for n in spec.nodes]
     node_images = [_prepare_node_image(n.image_path, int(node_radius * 1.88)) for n in spec.nodes]
     confetti = _make_confetti()
@@ -510,8 +514,8 @@ def render_orbit_quiz(
     font_badge = _load_font(26, bold=True)
     font_title = _load_font(56, bold=True)
     font_question = _load_font(38, bold=False)
-    font_node = _load_font(30, bold=True)
-    font_sub = _load_font(23, bold=False)
+    font_node = _load_font(max(16, int(30 * scale_ratio)), bold=True)
+    font_sub = _load_font(max(13, int(23 * scale_ratio)), bold=False)
     font_countdown = _load_font(168, bold=True)
     font_answer = _load_font(66, bold=True)
     font_answer_sub = _load_font(34, bold=False)
@@ -736,7 +740,7 @@ def render_orbit_quiz(
                     if node_images[idx] is None:
                         _draw_text_with_shadow(
                             draw,
-                            (nx, ny - (11 if node.sublabel else 0)),
+                            (nx, ny - (int(11 * scale_ratio) if node.sublabel else 0)),
                             node.label,
                             font_node,
                             TEXT_WHITE,
@@ -745,7 +749,7 @@ def render_orbit_quiz(
                         if node.sublabel:
                             _draw_text_with_shadow(
                                 draw,
-                                (nx, ny + 26),
+                                (nx, ny + int(26 * scale_ratio)),
                                 node.sublabel,
                                 font_sub,
                                 (238, 244, 255),
