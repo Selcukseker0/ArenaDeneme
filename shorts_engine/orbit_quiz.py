@@ -1,16 +1,14 @@
-"""Programmatic 'Orbit Quiz' (Tahmin Çemberi) Shorts generator — Pro Edition.
+"""Programmatic 'Orbit Quiz' (Tahmin Çemberi) Shorts generator — v3 Studio Edition.
 
-Renders polished 9:16 (1080x1920) motion-graphics videos directly with Pillow
-and raw FFmpeg (no MoviePy, no extra packages) plus procedurally synthesized
-royalty-free sound effects (pop, countdown tick, reveal chime).
-
-Visual upgrades:
-- Radial spotlight background with subtle geometric grid texture
-- Soft neon glow/bloom on active paths, nodes, and moving orb
+Designed for maximum Shorts retention, comments, and 100% copyright safety:
+- Copyright-safe custom striped shield/badge renderer (team/theme colors + stripes)
+- Staggered entrance choreography in the first 0.6s (hook-ready for silent viewers)
+- Subtle sine-wave breathing micro-motion so frames never feel static
+- Radial spotlight background with subtle grid & blurred neon outer ring
 - Fading comet trail along quadratic Bezier arcs
-- Expanding ripple shockwave & elastic pop when the orb reaches each stop
+- Expanding ripple shockwaves & elastic pop on every stop
 - Circular shrinking neon countdown ring
-- Colorful confetti burst on answer reveal
+- Confetti burst + Answer + one-line surprising fact (boosts saves & replays)
 - Optional per-node circular image/logo masking via JSON ``"image"`` field
 """
 
@@ -28,7 +26,7 @@ import tempfile
 import wave
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Sequence
+from typing import Literal, Sequence
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
@@ -36,16 +34,18 @@ from shorts_engine.config import resolve_ffmpeg_binary
 
 logger = logging.getLogger(__name__)
 
+StripeStyle = Literal["solid", "vertical", "horizontal", "diagonal"]
+
 # Broadcast-style dark palette
 BG_OUTER = (7, 10, 22)
-BG_INNER = (22, 34, 68)
-GRID_COLOR = (55, 78, 125, 26)
-RING_BASE = (72, 96, 150, 120)
+BG_INNER = (22, 36, 72)
+GRID_COLOR = (60, 84, 138, 28)
+RING_BASE = (76, 102, 160, 125)
 GOLD = (255, 214, 70)
-GOLD_BRIGHT = (255, 244, 175)
+GOLD_BRIGHT = (255, 245, 180)
 GOLD_GLOW = (255, 160, 24)
 TEXT_WHITE = (248, 250, 255)
-TEXT_MUTED = (176, 190, 220)
+TEXT_MUTED = (182, 196, 228)
 ACCENT_DEFAULT = (96, 165, 250)
 
 
@@ -56,6 +56,8 @@ class OrbitNode:
     label: str
     sublabel: str = ""
     color: tuple[int, int, int] = ACCENT_DEFAULT
+    color2: tuple[int, int, int] | None = None
+    stripe: StripeStyle = "solid"
     image_path: Path | None = None
 
 
@@ -67,17 +69,19 @@ class OrbitQuizSpec:
     question: str
     answer: str
     answer_subtitle: str = ""
+    fact: str = ""
+    series: str = ""
     difficulty: str = "7/10"
     cta: str = "Kaçıncı adımda bildin? Yoruma yaz!"
     nodes: list[OrbitNode] = field(default_factory=list)
     width: int = 1080
     height: int = 1920
     fps: int = 30
-    intro_s: float = 0.9
-    step_s: float = 1.45
+    intro_s: float = 1.0
+    step_s: float = 1.35
     hold_s: float = 0.35
     countdown_s: float = 3.0
-    reveal_s: float = 3.4
+    reveal_s: float = 3.8
 
     @property
     def total_duration_s(self) -> float:
@@ -97,7 +101,6 @@ class _ConfettiPiece:
     speed: float
     size: float
     color: tuple[int, int, int]
-    spin: float
     drift: float
 
 
@@ -112,22 +115,28 @@ def _parse_hex_color(raw: str | Sequence[int] | None) -> tuple[int, int, int]:
     return ACCENT_DEFAULT
 
 
-def load_quiz_spec(path: Path) -> OrbitQuizSpec:
-    """Load an ``OrbitQuizSpec`` from a JSON file."""
-    data = json.loads(path.read_text(encoding="utf-8"))
-    base_dir = path.resolve().parent
+def _spec_from_dict(data: dict[str, object], base_dir: Path) -> OrbitQuizSpec:
+    raw_nodes = data["nodes"]
+    if not isinstance(raw_nodes, list):
+        raise ValueError("'nodes' must be a list.")
     nodes: list[OrbitNode] = []
-    for n in data["nodes"]:
+    for n in raw_nodes:
         raw_img = n.get("image")
         img_path: Path | None = None
         if raw_img:
             candidate = Path(str(raw_img))
             img_path = candidate if candidate.is_absolute() else (base_dir / candidate)
+        stripe_raw = str(n.get("stripe", "solid")).strip().lower()
+        stripe: StripeStyle = (
+            stripe_raw if stripe_raw in {"solid", "vertical", "horizontal", "diagonal"} else "solid"
+        )  # type: ignore[assignment]
         nodes.append(
             OrbitNode(
                 label=str(n["label"]),
                 sublabel=str(n.get("sublabel", "")),
                 color=_parse_hex_color(n.get("color")),
+                color2=_parse_hex_color(n["color2"]) if n.get("color2") else None,
+                stripe=stripe,
                 image_path=img_path,
             )
         )
@@ -138,12 +147,53 @@ def load_quiz_spec(path: Path) -> OrbitQuizSpec:
         question=str(data.get("question", "Bu kim?")),
         answer=str(data["answer"]),
         answer_subtitle=str(data.get("answer_subtitle", "")),
+        fact=str(data.get("fact", "")),
+        series=str(data.get("series", "")),
         difficulty=str(data.get("difficulty", "7/10")),
         cta=str(data.get("cta", "Kaçıncı adımda bildin? Yoruma yaz!")),
         nodes=nodes,
         fps=int(data.get("fps", 30)),
+        intro_s=float(data.get("intro_s", 1.0)),
+        step_s=float(data.get("step_s", 1.35)),
+        hold_s=float(data.get("hold_s", 0.35)),
         countdown_s=float(data.get("countdown_s", 3.0)),
+        reveal_s=float(data.get("reveal_s", 3.8)),
     )
+
+
+def load_quiz_spec(path: Path) -> OrbitQuizSpec:
+    """Load a single ``OrbitQuizSpec`` from a JSON file."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if "quizzes" in data:
+        return load_quiz_specs(path)[0]
+    return _spec_from_dict(data, path.resolve().parent)
+
+
+def load_quiz_specs(path: Path) -> list[OrbitQuizSpec]:
+    """Load one or more ``OrbitQuizSpec`` items from a JSON file.
+
+    Supports both single-quiz JSON and multi-question packs using a
+    top-level ``"quizzes": [...]`` array.
+    """
+    data = json.loads(path.read_text(encoding="utf-8"))
+    base_dir = path.resolve().parent
+    if "quizzes" not in data:
+        return [_spec_from_dict(data, base_dir)]
+
+    defaults: dict[str, object] = {
+        k: data[k]
+        for k in ("fps", "series", "cta", "intro_s", "step_s", "hold_s", "countdown_s", "reveal_s")
+        if k in data
+    }
+    specs: list[OrbitQuizSpec] = []
+    for idx, item in enumerate(data["quizzes"], start=1):
+        merged = {**defaults, **item}
+        if "series" not in item and data.get("series"):
+            merged["series"] = f"{data['series']} • {idx}/{len(data['quizzes'])}"
+        specs.append(_spec_from_dict(merged, base_dir))
+    if not specs:
+        raise ValueError("'quizzes' list must not be empty.")
+    return specs
 
 
 def _load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -182,6 +232,11 @@ def _ease_in_out_cubic(t: float) -> float:
     return 4 * t * t * t if t < 0.5 else 1 - ((-2 * t + 2) ** 3) / 2
 
 
+def _ease_out_cubic(t: float) -> float:
+    t = max(0.0, min(1.0, t))
+    return 1 - (1 - t) ** 3
+
+
 def _ease_out_back(t: float) -> float:
     t = max(0.0, min(1.0, t))
     c1 = 1.70158
@@ -193,17 +248,15 @@ def _make_background(width: int, height: int, cx: float, cy: float, radius: floa
     """Pre-render a cinematic radial spotlight background with subtle grid & orbit glow."""
     bg = Image.new("RGBA", (width, height), (*BG_OUTER, 255))
 
-    # Soft radial spotlight behind the orbit circle
     spot = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     sd = ImageDraw.Draw(spot)
     for step in range(8, 0, -1):
-        r = radius * (0.45 + step * 0.22)
+        r = radius * (0.48 + step * 0.22)
         alpha = int(28 + (8 - step) * 8)
         sd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(*BG_INNER, alpha))
     spot = spot.filter(ImageFilter.GaussianBlur(radius=65))
     bg = Image.alpha_composite(bg, spot)
 
-    # Subtle dotted grid texture
     grid = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     gd = ImageDraw.Draw(grid)
     spacing = 54
@@ -212,18 +265,16 @@ def _make_background(width: int, height: int, cx: float, cy: float, radius: floa
             gd.ellipse((gx - 1, gy - 1, gx + 1, gy + 1), fill=GRID_COLOR)
     bg = Image.alpha_composite(bg, grid)
 
-    # Soft blurred outer orbit ring glow
     ring_glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     rgd = ImageDraw.Draw(ring_glow)
     rgd.ellipse(
         (cx - radius, cy - radius, cx + radius, cy + radius),
-        outline=(110, 155, 255, 110),
+        outline=(110, 155, 255, 115),
         width=12,
     )
     ring_glow = ring_glow.filter(ImageFilter.GaussianBlur(radius=14))
     bg = Image.alpha_composite(bg, ring_glow)
 
-    # Crisp inner/outer reference rings
     rd = ImageDraw.Draw(bg)
     rd.ellipse(
         (cx - radius, cy - radius, cx + radius, cy + radius),
@@ -233,10 +284,47 @@ def _make_background(width: int, height: int, cx: float, cy: float, radius: floa
     inner_r = radius * 0.62
     rd.ellipse(
         (cx - inner_r, cy - inner_r, cx + inner_r, cy + inner_r),
-        outline=(72, 96, 150, 50),
+        outline=(72, 96, 150, 52),
         width=2,
     )
     return bg
+
+
+def _make_striped_badge(node: OrbitNode, diameter: int) -> Image.Image:
+    """Create a copyright-safe circular kit/theme badge using node colors & stripes."""
+    badge = Image.new("RGBA", (diameter, diameter), (*node.color, 255))
+    if node.color2 is not None and node.stripe != "solid":
+        bd = ImageDraw.Draw(badge)
+        if node.stripe == "vertical":
+            w_stripe = max(12, diameter // 5)
+            for x in range(0, diameter, w_stripe * 2):
+                bd.rectangle((x, 0, x + w_stripe, diameter), fill=(*node.color2, 235))
+        elif node.stripe == "horizontal":
+            h_stripe = max(12, diameter // 5)
+            for y in range(0, diameter, h_stripe * 2):
+                bd.rectangle((0, y, diameter, y + h_stripe), fill=(*node.color2, 235))
+        elif node.stripe == "diagonal":
+            step = max(22, diameter // 4)
+            for offset in range(-diameter, diameter * 2, step * 2):
+                bd.polygon(
+                    [
+                        (offset, 0),
+                        (offset + step, 0),
+                        (offset + step - diameter, diameter),
+                        (offset - diameter, diameter),
+                    ],
+                    fill=(*node.color2, 225),
+                )
+
+    # Subtle dark scrim for crisp label readability
+    scrim = Image.new("RGBA", (diameter, diameter), (8, 12, 24, 92))
+    badge = Image.alpha_composite(badge, scrim)
+
+    mask = Image.new("L", (diameter, diameter), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, diameter, diameter), fill=255)
+    out = Image.new("RGBA", (diameter, diameter), (0, 0, 0, 0))
+    out.paste(badge, (0, 0), mask)
+    return out
 
 
 def _prepare_node_image(image_path: Path | None, diameter: int) -> Image.Image | None:
@@ -293,7 +381,7 @@ def _control_point(
     return (mx + (cx - mx) * pull, my + (cy - my) * pull)
 
 
-def _make_confetti(count: int = 75, seed: int = 42) -> list[_ConfettiPiece]:
+def _make_confetti(count: int = 80, seed: int = 42) -> list[_ConfettiPiece]:
     rng = random.Random(seed)
     palette = [
         (255, 214, 70),
@@ -309,8 +397,7 @@ def _make_confetti(count: int = 75, seed: int = 42) -> list[_ConfettiPiece]:
             speed=rng.uniform(220, 620),
             size=rng.uniform(8, 16),
             color=rng.choice(palette),
-            spin=rng.uniform(-6, 6),
-            drift=rng.uniform(-40, 40),
+            drift=rng.uniform(-45, 45),
         )
         for _ in range(count)
     ]
@@ -341,7 +428,6 @@ def generate_sfx_wav(spec: OrbitQuizSpec, output_wav: Path, sample_rate: int = 4
     total_samples = max(1, int(spec.total_duration_s * sample_rate))
     samples = [0.0] * total_samples
 
-    # Node arrival pops
     t = spec.intro_s
     _mix_tone(samples, sample_rate, max(0.05, t - 0.1), 0.12, 320, 620, 0.22)
     for _ in range(len(spec.nodes) - 1):
@@ -349,15 +435,13 @@ def generate_sfx_wav(spec: OrbitQuizSpec, output_wav: Path, sample_rate: int = 4
         _mix_tone(samples, sample_rate, t, 0.11, 260, 580, 0.24)
         t += spec.hold_s
 
-    # Countdown ticks
     countdown_start = t + spec.hold_s
     for sec in range(int(math.ceil(spec.countdown_s))):
         _mix_tone(samples, sample_rate, countdown_start + sec, 0.08, 920, 740, 0.20)
 
-    # Reveal chime chord
     reveal_start = countdown_start + spec.countdown_s
     for freq in (523.25, 659.25, 783.99, 1046.5):
-        _mix_tone(samples, sample_rate, reveal_start, 0.70, freq, freq, 0.14)
+        _mix_tone(samples, sample_rate, reveal_start, 0.75, freq, freq, 0.14)
 
     output_wav.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(output_wav), "wb") as wf:
@@ -374,7 +458,7 @@ def generate_sfx_wav(spec: OrbitQuizSpec, output_wav: Path, sample_rate: int = 4
 
 def _draw_glowing_orb(draw: ImageDraw.ImageDraw, ox: float, oy: float, r: float = 18.0) -> None:
     """Draw a layered neon orb with soft outer bloom."""
-    for mult, alpha in ((3.0, 32), (2.2, 65), (1.55, 130)):
+    for mult, alpha in ((3.1, 30), (2.25, 65), (1.55, 130)):
         rr = r * mult
         draw.ellipse((ox - rr, oy - rr, ox + rr, oy + rr), fill=(*GOLD_GLOW, alpha))
     draw.ellipse((ox - r, oy - r, ox + r, oy + r), fill=(*GOLD, 255))
@@ -382,34 +466,57 @@ def _draw_glowing_orb(draw: ImageDraw.ImageDraw, ox: float, oy: float, r: float 
     draw.ellipse((ox - core, oy - core, ox + core, oy + core), fill=(*GOLD_BRIGHT, 255))
 
 
+def _draw_text_with_shadow(
+    draw: ImageDraw.ImageDraw,
+    xy: tuple[float, float],
+    text: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    fill: tuple[int, int, int] | tuple[int, int, int, int],
+    anchor: str = "mm",
+    shadow_offset: int = 3,
+) -> None:
+    draw.text(
+        (xy[0] + shadow_offset, xy[1] + shadow_offset),
+        text,
+        font=font,
+        fill=(0, 0, 0, 175),
+        anchor=anchor,
+    )
+    draw.text(xy, text, font=font, fill=fill, anchor=anchor)
+
+
 def render_orbit_quiz(
     spec: OrbitQuizSpec,
     output_path: Path,
     ffmpeg_binary: str | None = None,
 ) -> Path:
-    """Render an Orbit Quiz MP4 video using Pillow RGBA layers piped into FFmpeg."""
+    """Render a v3 Studio Edition Orbit Quiz MP4 video using Pillow + FFmpeg."""
     ffmpeg_bin = ffmpeg_binary or resolve_ffmpeg_binary()
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     w, h, fps = spec.width, spec.height, spec.fps
-    cx, cy = w / 2.0, h * 0.50
+    cx, cy = w / 2.0, h * 0.51
     radius = min(w, h) * 0.34
-    node_radius = 90
+    node_radius = 92
+    badge_diameter = int(node_radius * 2)
 
     bg_base = _make_background(w, h, cx, cy, radius)
     positions = _node_positions(len(spec.nodes), cx, cy, radius)
-    node_images = [_prepare_node_image(n.image_path, int(node_radius * 1.9)) for n in spec.nodes]
+    node_badges = [_make_striped_badge(n, badge_diameter) for n in spec.nodes]
+    node_images = [_prepare_node_image(n.image_path, int(node_radius * 1.88)) for n in spec.nodes]
     confetti = _make_confetti()
 
-    font_title = _load_font(58, bold=True)
-    font_question = _load_font(40, bold=False)
-    font_badge = _load_font(28, bold=True)
+    font_series = _load_font(24, bold=True)
+    font_badge = _load_font(26, bold=True)
+    font_title = _load_font(56, bold=True)
+    font_question = _load_font(38, bold=False)
     font_node = _load_font(30, bold=True)
-    font_sub = _load_font(24, bold=False)
+    font_sub = _load_font(23, bold=False)
     font_countdown = _load_font(168, bold=True)
-    font_answer = _load_font(68, bold=True)
-    font_answer_sub = _load_font(36, bold=False)
-    font_cta = _load_font(36, bold=True)
+    font_answer = _load_font(66, bold=True)
+    font_answer_sub = _load_font(34, bold=False)
+    font_fact = _load_font(28, bold=True)
+    font_cta = _load_font(34, bold=True)
 
     hops = max(0, len(spec.nodes) - 1)
     hop_starts: list[float] = []
@@ -470,18 +577,60 @@ def render_orbit_quiz(
             overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             draw = ImageDraw.Draw(overlay)
 
-            # Header badge & title
-            badge_text = f"ZORLUK: {spec.difficulty}"
-            draw.rounded_rectangle(
-                (w / 2 - 165, 92, w / 2 + 165, 148),
-                radius=28,
-                fill=(32, 46, 86, 220),
-                outline=(*GOLD, 230),
-                width=3,
-            )
-            draw.text((w / 2, 120), badge_text, font=font_badge, fill=GOLD, anchor="mm")
-            draw.text((w / 2, 218), spec.title, font=font_title, fill=TEXT_WHITE, anchor="mm")
-            draw.text((w / 2, 286), spec.question, font=font_question, fill=TEXT_MUTED, anchor="mm")
+            # Staggered entrance offsets (in seconds)
+            y_badge = 114 - (1 - _ease_out_cubic(min(1.0, t / 0.35))) * 30
+            y_title = 216 - (1 - _ease_out_cubic(min(1.0, max(0.0, t - 0.08) / 0.4))) * 32
+            y_question = 286 - (1 - _ease_out_cubic(min(1.0, max(0.0, t - 0.16) / 0.4))) * 26
+
+            # Top pills: optional series + difficulty
+            pill_y = y_badge
+            if spec.series:
+                draw.rounded_rectangle(
+                    (w / 2 - 360, pill_y - 24, w / 2 - 18, pill_y + 24),
+                    radius=24,
+                    fill=(28, 42, 78, 225),
+                    outline=(120, 155, 235, 200),
+                    width=2,
+                )
+                draw.text(
+                    (w / 2 - 189, pill_y),
+                    spec.series,
+                    font=font_series,
+                    fill=TEXT_WHITE,
+                    anchor="mm",
+                )
+                draw.rounded_rectangle(
+                    (w / 2 + 18, pill_y - 24, w / 2 + 340, pill_y + 24),
+                    radius=24,
+                    fill=(32, 46, 86, 225),
+                    outline=(*GOLD, 235),
+                    width=3,
+                )
+                draw.text(
+                    (w / 2 + 179, pill_y),
+                    f"ZORLUK: {spec.difficulty}",
+                    font=font_badge,
+                    fill=GOLD,
+                    anchor="mm",
+                )
+            else:
+                draw.rounded_rectangle(
+                    (w / 2 - 165, pill_y - 24, w / 2 + 165, pill_y + 24),
+                    radius=24,
+                    fill=(32, 46, 86, 225),
+                    outline=(*GOLD, 235),
+                    width=3,
+                )
+                draw.text(
+                    (w / 2, pill_y),
+                    f"ZORLUK: {spec.difficulty}",
+                    font=font_badge,
+                    fill=GOLD,
+                    anchor="mm",
+                )
+
+            _draw_text_with_shadow(draw, (w / 2, y_title), spec.title, font_title, TEXT_WHITE)
+            _draw_text_with_shadow(draw, (w / 2, y_question), spec.question, font_question, TEXT_MUTED, shadow_offset=2)
 
             # Active paths, comet trail, and orb position
             visited_up_to = 0
@@ -511,9 +660,8 @@ def render_orbit_quiz(
                         draw.line(pts, fill=(*GOLD_GLOW, 75), width=18)
                         draw.line(pts, fill=(*GOLD, 240), width=7)
                         orb_pos = _quad_bezier(positions[i], ctrl, positions[i + 1], prog)
-                        # Build fading comet trail behind the orb
-                        for k in range(1, 13):
-                            tp = max(0.0, prog - k * 0.028)
+                        for k in range(1, 14):
+                            tp = max(0.0, prog - k * 0.026)
                             trail_pts.append(_quad_bezier(positions[i], ctrl, positions[i + 1], tp))
                         break
 
@@ -523,67 +671,64 @@ def render_orbit_quiz(
                 if 0.0 <= dt <= 0.65 and idx <= visited_up_to:
                     nx, ny = positions[idx]
                     rp = dt / 0.65
-                    rr = node_radius * (1.0 + rp * 0.85)
-                    alpha = int(200 * (1.0 - rp))
+                    rr = node_radius * (1.0 + rp * 0.88)
+                    alpha = int(205 * (1.0 - rp))
                     draw.ellipse(
                         (nx - rr, ny - rr, nx + rr, ny + rr),
                         outline=(*GOLD, alpha),
                         width=max(2, int(8 * (1.0 - rp))),
                     )
 
-            # Nodes around the circle
+            # Nodes around the circle with breathing micro-motion & striped badges
             for idx, (node, (nx, ny)) in enumerate(zip(spec.nodes, positions)):
                 is_active = idx <= visited_up_to
                 arr_t = node_arrival_times[idx]
-                pop_scale = 1.0
+                breathe = 1.0 + 0.018 * math.sin(t * 2.8 + idx * 0.9)
+                pop_scale = breathe
                 if is_active and 0.0 <= (t - arr_t) <= 0.35:
-                    pop_scale = 0.85 + 0.27 * _ease_out_back((t - arr_t) / 0.35)
+                    pop_scale = 0.84 + 0.28 * _ease_out_back((t - arr_t) / 0.35)
                 elif is_active and idx == visited_up_to and t < reveal_start:
-                    pop_scale = 1.08
+                    pop_scale = 1.08 * breathe
 
                 nr = node_radius * pop_scale
                 if is_active:
-                    # Soft outer node glow
                     gr = nr * 1.28
-                    draw.ellipse(
-                        (nx - gr, ny - gr, nx + gr, ny + gr),
-                        fill=(*node.color, 55),
-                    )
-                    fill_col = (*node.color, 255)
-                    outline_col = (*GOLD, 255)
-                else:
-                    fill_col = (26, 34, 56, 235)
-                    outline_col = (78, 96, 138, 180)
-
-                draw.ellipse(
-                    (nx - nr, ny - nr, nx + nr, ny + nr),
-                    fill=fill_col,
-                    outline=outline_col,
-                    width=6 if is_active else 3,
-                )
-
-                node_img = node_images[idx]
-                if is_active and node_img is not None:
-                    d = int(nr * 1.85)
-                    resized = node_img.resize((d, d), Image.Resampling.LANCZOS)
+                    draw.ellipse((nx - gr, ny - gr, nx + gr, ny + gr), fill=(*node.color, 55))
+                    badge_img = node_images[idx] or node_badges[idx]
+                    d = max(1, int(nr * 2))
+                    resized = badge_img.resize((d, d), Image.Resampling.LANCZOS)
                     overlay.alpha_composite(resized, (int(nx - d / 2), int(ny - d / 2)))
-                else:
-                    label_text = node.label if is_active else "?"
-                    draw.text(
-                        (nx, ny - (11 if node.sublabel and is_active else 0)),
-                        label_text,
-                        font=font_node,
-                        fill=TEXT_WHITE,
-                        anchor="mm",
+                    draw.ellipse(
+                        (nx - nr, ny - nr, nx + nr, ny + nr),
+                        outline=(*GOLD, 255),
+                        width=6,
                     )
-                    if node.sublabel and is_active:
-                        draw.text(
-                            (nx, ny + 26),
-                            node.sublabel,
-                            font=font_sub,
-                            fill=(235, 242, 255),
-                            anchor="mm",
+                    if node_images[idx] is None:
+                        _draw_text_with_shadow(
+                            draw,
+                            (nx, ny - (11 if node.sublabel else 0)),
+                            node.label,
+                            font_node,
+                            TEXT_WHITE,
+                            shadow_offset=2,
                         )
+                        if node.sublabel:
+                            _draw_text_with_shadow(
+                                draw,
+                                (nx, ny + 26),
+                                node.sublabel,
+                                font_sub,
+                                (238, 244, 255),
+                                shadow_offset=2,
+                            )
+                else:
+                    draw.ellipse(
+                        (nx - nr, ny - nr, nx + nr, ny + nr),
+                        fill=(26, 34, 56, 235),
+                        outline=(78, 96, 138, 180),
+                        width=3,
+                    )
+                    draw.text((nx, ny), "?", font=font_node, fill=TEXT_MUTED, anchor="mm")
 
             # Comet trail & glowing orb
             if orb_pos is not None and t < reveal_start:
@@ -592,51 +737,48 @@ def render_orbit_quiz(
                     tr = max(3.0, 14.0 * ratio)
                     draw.ellipse(
                         (tx - tr, ty - tr, tx + tr, ty + tr),
-                        fill=(*GOLD_BRIGHT, int(150 * ratio)),
+                        fill=(*GOLD_BRIGHT, int(155 * ratio)),
                     )
                 _draw_glowing_orb(draw, orb_pos[0], orb_pos[1], r=18.0)
 
-            # Center: circular countdown ring or answer reveal + confetti
+            # Center: circular countdown ring or answer reveal + fact + confetti
             if countdown_start <= t < reveal_start:
                 elapsed_cd = t - countdown_start
                 rem_ratio = max(0.0, 1.0 - (elapsed_cd / max(0.01, spec.countdown_s)))
                 ring_r = 128
                 draw.ellipse(
                     (cx - ring_r, cy - ring_r, cx + ring_r, cy + ring_r),
-                    fill=(14, 22, 44, 210),
+                    fill=(14, 22, 44, 215),
                     outline=(70, 92, 138, 160),
                     width=10,
                 )
-                end_angle = -90 + 360 * rem_ratio
                 draw.arc(
                     (cx - ring_r, cy - ring_r, cx + ring_r, cy + ring_r),
                     start=-90,
-                    end=end_angle,
+                    end=-90 + 360 * rem_ratio,
                     fill=(*GOLD, 255),
                     width=12,
                 )
                 remaining = max(1, int(math.ceil(reveal_start - t)))
-                draw.text((cx, cy), str(remaining), font=font_countdown, fill=GOLD, anchor="mm")
+                _draw_text_with_shadow(draw, (cx, cy), str(remaining), font_countdown, GOLD)
             elif t >= reveal_start:
                 rev_dt = t - reveal_start
                 rev_prog = min(1.0, rev_dt / 0.38)
                 scale = 0.72 + 0.28 * _ease_out_back(rev_prog)
 
-                # Confetti burst
-                if rev_dt <= 2.4:
-                    fade = max(0.0, 1.0 - rev_dt / 2.4)
+                if rev_dt <= 2.5:
+                    fade = max(0.0, 1.0 - rev_dt / 2.5)
                     for piece in confetti:
                         px = cx + math.cos(piece.angle) * piece.speed * rev_dt + piece.drift * rev_dt
-                        py = cy + math.sin(piece.angle) * piece.speed * rev_dt + 180 * rev_dt * rev_dt
+                        py = cy + math.sin(piece.angle) * piece.speed * rev_dt + 185 * rev_dt * rev_dt
                         s = piece.size * (0.6 + 0.4 * fade)
                         draw.rectangle(
                             (px - s, py - s * 0.6, px + s, py + s * 0.6),
                             fill=(*piece.color, int(235 * fade)),
                         )
 
-                box_w = 435 * scale
-                box_h = 142 * scale
-                # Glow behind answer card
+                box_w = 450 * scale
+                box_h = (176 if spec.fact else 142) * scale
                 draw.rounded_rectangle(
                     (cx - box_w - 14, cy - box_h - 14, cx + box_w + 14, cy + box_h + 14),
                     radius=44,
@@ -649,14 +791,25 @@ def render_orbit_quiz(
                     outline=(*GOLD, 255),
                     width=6,
                 )
-                draw.text((cx, cy - 24), spec.answer, font=font_answer, fill=GOLD, anchor="mm")
+                y_ans = cy - (44 if spec.fact else 22)
+                _draw_text_with_shadow(draw, (cx, y_ans), spec.answer, font_answer, GOLD)
                 if spec.answer_subtitle:
-                    draw.text(
-                        (cx, cy + 48),
+                    _draw_text_with_shadow(
+                        draw,
+                        (cx, y_ans + 66),
                         spec.answer_subtitle,
-                        font=font_answer_sub,
-                        fill=TEXT_WHITE,
-                        anchor="mm",
+                        font_answer_sub,
+                        TEXT_WHITE,
+                        shadow_offset=2,
+                    )
+                if spec.fact:
+                    _draw_text_with_shadow(
+                        draw,
+                        (cx, y_ans + 124),
+                        spec.fact,
+                        font_fact,
+                        (125, 211, 252),
+                        shadow_offset=2,
                     )
 
             # Bottom progress bar & CTA
@@ -673,7 +826,7 @@ def render_orbit_quiz(
                     radius=7,
                     fill=(*GOLD, 255),
                 )
-            draw.text((w / 2, h - 145), spec.cta, font=font_cta, fill=TEXT_WHITE, anchor="mm")
+            _draw_text_with_shadow(draw, (w / 2, h - 145), spec.cta, font_cta, TEXT_WHITE, shadow_offset=2)
 
             composed = Image.alpha_composite(frame, overlay).convert("RGB")
             proc.stdin.write(composed.tobytes())
@@ -690,9 +843,66 @@ def render_orbit_quiz(
     return output_path
 
 
+def render_orbit_quiz_pack(
+    specs: Sequence[OrbitQuizSpec],
+    output_path: Path,
+    ffmpeg_binary: str | None = None,
+) -> Path:
+    """Render 1 or more Orbit Quiz questions into a single seamless MP4 Reel."""
+    if not specs:
+        raise ValueError("specs must not be empty.")
+    if len(specs) == 1:
+        return render_orbit_quiz(specs[0], output_path, ffmpeg_binary=ffmpeg_binary)
+
+    ffmpeg_bin = ffmpeg_binary or resolve_ffmpeg_binary()
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        clips: list[Path] = []
+        for idx, spec in enumerate(specs):
+            clip = tmp_dir / f"part_{idx:02d}.mp4"
+            logger.info("Rendering quiz %d/%d: %s", idx + 1, len(specs), spec.answer)
+            render_orbit_quiz(spec, clip, ffmpeg_binary=ffmpeg_bin)
+            clips.append(clip)
+
+        concat_file = tmp_dir / "concat.txt"
+        lines = [f"file '{c.as_posix()}'" for c in clips]
+        concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+        cmd = [
+            ffmpeg_bin,
+            "-y",
+            "-hide_banner",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(concat_file),
+            "-c",
+            "copy",
+            "-movflags",
+            "+faststart",
+            str(output_path),
+        ]
+        completed = subprocess.run(cmd, capture_output=True, text=True)
+        if completed.returncode != 0:
+            raise RuntimeError(
+                f"FFmpeg concat failed (exit {completed.returncode}):\n{completed.stderr[-2000:]}"
+            )
+
+    logger.info(
+        "Orbit quiz pack (%d questions) rendered: %s (%d bytes)",
+        len(specs),
+        output_path,
+        output_path.stat().st_size,
+    )
+    return output_path
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Render an animated Orbit Quiz (Tahmin Çemberi) Short."
+        description="Render an animated Orbit Quiz (Tahmin Çemberi) Short (single or multi-question pack)."
     )
     parser.add_argument("spec_json", type=Path, help="Path to the quiz JSON specification.")
     parser.add_argument(
@@ -705,9 +915,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
 
-    spec = load_quiz_spec(args.spec_json)
+    specs = load_quiz_specs(args.spec_json)
     out = args.output or (Path("shorts_engine/output") / f"orbit_{args.spec_json.stem}.mp4")
-    render_orbit_quiz(spec, out)
+    render_orbit_quiz_pack(specs, out)
     return 0
 
 
