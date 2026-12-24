@@ -274,31 +274,43 @@
       ctx.fillText(LIMITS[i].toLocaleString('tr-TR'), CX, CY - RING_RADII[i] - 10);
     }
 
-    // Active ring border
+    // Active ring border with soft glow
+    ctx.save();
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 24;
     ctx.beginPath();
     ctx.arc(CX, CY, ringR, 0, Math.PI * 2);
-    ctx.strokeStyle = '#7dd3fc';
+    ctx.strokeStyle = '#e0f2fe';
     ctx.lineWidth = 4;
     ctx.stroke();
+    ctx.restore();
 
-    // Vertical oscillating bars & thin horizontal guides
-    ctx.strokeStyle = 'rgba(56,189,248,0.35)';
-    ctx.lineWidth = 1.5;
-    for (const fy of [-0.55, 0, 0.55]) {
-      const gy = CY + fy * ringR;
-      const gx = Math.sqrt(Math.max(0, ringR * ringR - (gy - CY) * (gy - CY)));
-      ctx.beginPath();
-      ctx.moveTo(CX - gx, gy); ctx.lineTo(barLeft, gy);
-      ctx.moveTo(barRight, gy); ctx.lineTo(CX + gx, gy);
-      ctx.stroke();
+    // Vertical metallic gate bars with inner LED meter
+    const barH = Math.max(80, barBot - barTop);
+    const ledFrac = Math.min(1, count / Math.max(1, LIMITS[Math.min(stage, 3)]));
+    for (const bxPos of [barLeft, barRight]) {
+      const grad = ctx.createLinearGradient(bxPos - 14, 0, bxPos + 14, 0);
+      grad.addColorStop(0, '#334155');
+      grad.addColorStop(0.5, '#cbd5e1');
+      grad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(bxPos - 13, barTop, 26, barH);
+      ctx.strokeRect(bxPos - 13, barTop, 26, barH);
+
+      // LED groove inside each bar
+      const innerH = barH - 28;
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(bxPos - 5, barTop + 14, 10, innerH);
+      const litH = innerH * ledFrac;
+      const ledGrad = ctx.createLinearGradient(0, barTop + 14 + innerH, 0, barTop + 14);
+      ledGrad.addColorStop(0, '#22d3ee');
+      ledGrad.addColorStop(0.5, '#facc15');
+      ledGrad.addColorStop(1, '#f43f5e');
+      ctx.fillStyle = ledGrad;
+      ctx.fillRect(bxPos - 5, barTop + 14 + (innerH - litH), 10, litH);
     }
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(barLeft, barTop); ctx.lineTo(barLeft, barBot);
-    ctx.moveTo(barRight, barTop); ctx.lineTo(barRight, barBot);
-    ctx.stroke();
 
     // Draw balls using pre-rendered sprites
     const d = r * 2;

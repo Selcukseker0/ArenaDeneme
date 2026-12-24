@@ -162,40 +162,77 @@
     ctx.font = 'bold 48px system-ui, sans-serif';
     ctx.fillText(simTime < 35 ? 'ALTIN TOPU TAKİP ET' : (simTime < 38 ? 'HANGİSİ?' : `BARDAK #${cups[ballCupId].slot + 1}`), W / 2, 182);
 
-    // Board frame
+    // Board frame — clean corner brackets instead of a full box
     ctx.strokeStyle = lvl.color;
     ctx.lineWidth = 4;
-    ctx.strokeRect(48, 286, W - 96, 710);
+    ctx.lineCap = 'round';
+    const fx = 48, fy = 286, fw = W - 96, fh = 710, bl = 42;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy + bl); ctx.lineTo(fx, fy); ctx.lineTo(fx + bl, fy);
+    ctx.moveTo(fx + fw - bl, fy); ctx.lineTo(fx + fw, fy); ctx.lineTo(fx + fw, fy + bl);
+    ctx.moveTo(fx, fy + fh - bl); ctx.lineTo(fx, fy + fh); ctx.lineTo(fx + bl, fy + fh);
+    ctx.moveTo(fx + fw - bl, fy + fh); ctx.lineTo(fx + fw, fy + fh); ctx.lineTo(fx + fw, fy + fh - bl);
+    ctx.stroke();
 
     // Sort cups by Y so lower cups draw in front of upper cups
     const sorted = [...cups].sort((a, b) => a.y - b.y);
     for (const c of sorted) {
       const dim = simTime >= 38.0 && c.id !== ballCupId;
-      ctx.globalAlpha = dim ? 0.28 : 1.0;
+      ctx.globalAlpha = dim ? 0.25 : 1.0;
+
+      // Ground contact shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.52)';
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + 30, 44, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       // Golden ball underneath when lifted
       if (c.id === ballCupId && c.lift > 2) {
-        const bg = ctx.createRadialGradient(c.x - 6, c.y + 8, 3, c.x, c.y + 12, 20);
+        const bg = ctx.createRadialGradient(c.x - 6, c.y + 8, 3, c.x, c.y + 12, 22);
         bg.addColorStop(0, '#fef08a');
         bg.addColorStop(0.5, '#facc15');
         bg.addColorStop(1, '#a16207');
         ctx.fillStyle = bg;
         ctx.beginPath();
-        ctx.arc(c.x, c.y + 12, 20, 0, Math.PI * 2);
+        ctx.arc(c.x, c.y + 12, 22, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Cup body (inverted trapezoid)
+      // 3D brushed-metal cup body
       const cy = c.y - c.lift;
-      ctx.fillStyle = (simTime >= 38.0 && c.id === ballCupId) ? '#facc15' : '#1e293b';
+      const bodyGrad = ctx.createLinearGradient(c.x - 42, cy, c.x + 42, cy);
+      if (simTime >= 38.0 && c.id === ballCupId) {
+        bodyGrad.addColorStop(0, '#92400e');
+        bodyGrad.addColorStop(0.32, '#fef08a');
+        bodyGrad.addColorStop(0.55, '#facc15');
+        bodyGrad.addColorStop(1, '#78350f');
+      } else {
+        bodyGrad.addColorStop(0, '#0f172a');
+        bodyGrad.addColorStop(0.28, '#475569');
+        bodyGrad.addColorStop(0.42, '#e2e8f0');
+        bodyGrad.addColorStop(0.62, '#1e293b');
+        bodyGrad.addColorStop(1, '#090d16');
+      }
+      ctx.fillStyle = bodyGrad;
       ctx.strokeStyle = (simTime >= 38.0 && c.id === ballCupId) ? '#fef08a' : lvl.color;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(c.x - 28, cy - 32);
-      ctx.lineTo(c.x + 28, cy - 32);
-      ctx.lineTo(c.x + 40, cy + 28);
-      ctx.lineTo(c.x - 40, cy + 28);
+      ctx.moveTo(c.x - 30, cy - 30);
+      ctx.lineTo(c.x + 30, cy - 30);
+      ctx.lineTo(c.x + 42, cy + 24);
+      ctx.ellipse(c.x, cy + 24, 42, 11, 0, 0, Math.PI);
       ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Brushed-metal top lid
+      const topGrad = ctx.createRadialGradient(c.x - 8, cy - 32, 2, c.x, cy - 30, 32);
+      topGrad.addColorStop(0, '#f8fafc');
+      topGrad.addColorStop(0.45, '#94a3b8');
+      topGrad.addColorStop(1, '#334155');
+      ctx.fillStyle = topGrad;
+      ctx.beginPath();
+      ctx.ellipse(c.x, cy - 30, 30, 9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
@@ -203,21 +240,30 @@
       if (simTime >= 35.0) {
         ctx.fillStyle = (simTime >= 38.0 && c.id === ballCupId) ? '#090d16' : '#f8fafc';
         ctx.font = 'bold 28px system-ui, sans-serif';
-        ctx.fillText(String(c.slot + 1), c.x, cy + 8);
+        ctx.fillText(String(c.slot + 1), c.x, cy + 6);
       }
       ctx.globalAlpha = 1.0;
     }
 
-    // Bottom progress bar & timer
+    // Bottom circular countdown ring
     const rem = Math.max(0, TOTAL_S - simTime);
-    const barW = W - 120;
-    ctx.fillStyle = 'rgba(148,163,184,0.2)';
-    ctx.fillRect(60, 1080, barW, 20);
-    ctx.fillStyle = lvl.color;
-    ctx.fillRect(60, 1080, barW * (rem / TOTAL_S), 20);
-    ctx.fillStyle = '#e2e8f0';
+    const ringCx = W / 2, ringCy = 1110, ringRad = 48;
+    ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(ringCx, ringCy, ringRad, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const frac = simTime >= 35 && simTime < 38 ? (38 - simTime) / 3 : (rem / TOTAL_S);
+    ctx.strokeStyle = lvl.color;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(ringCx, ringCy, ringRad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
     ctx.font = 'bold 34px system-ui, sans-serif';
-    ctx.fillText(simTime >= 35 && simTime < 38 ? String(Math.ceil(38 - simTime)) : `${rem.toFixed(1)}s`, W / 2, 1160);
+    ctx.fillText(simTime >= 35 && simTime < 38 ? String(Math.ceil(38 - simTime)) : String(Math.ceil(rem)), ringCx, ringCy + 11);
   }
 
   window.__TOTAL_FRAMES = Math.round(TOTAL_S / DT);
