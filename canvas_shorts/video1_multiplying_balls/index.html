@@ -93,10 +93,11 @@
 
   function targetCountForTime(t) {
     if (t < 3.0) return 1;
-    if (t < 6.0) return Math.round(1 + 8 * Math.pow((t - 3.0) / 3.0, 1.2));
-    if (t < 9.5) return Math.round(9 + 90 * Math.pow((t - 6.0) / 3.5, 1.4));
-    if (t < 13.0) return Math.round(99 + 900 * Math.pow((t - 9.5) / 3.5, 1.5));
-    if (t < 22.8) return Math.round(999 + 9001 * Math.pow((t - 13.0) / 9.8, 1.7));
+    if (t < 6.0) return Math.round(1 + 8 * Math.pow((t - 3.0) / 3.0, 1.15));
+    if (t < 9.0) return Math.round(9 + 90 * Math.pow((t - 6.0) / 3.0, 1.35));
+    if (t < 13.0) return Math.round(99 + 900 * Math.pow((t - 9.0) / 4.0, 1.5));
+    if (t < 22.0) return Math.round(999 + 9000 * Math.pow((t - 13.0) / 9.0, 1.65));
+    if (t < 23.0) return Math.round(9999 + (t - 22.0));
     return 10000;
   }
 
@@ -147,13 +148,14 @@
       ringR = ringStartR + (ringTargetR - ringStartR) * easeOutCubic(ringAnimT);
     }
 
-    // Oscillating vertical bars (period ~1.5s)
-    const barHalfGap = 24 + 38 * (0.5 + 0.5 * Math.sin(simTime * (2 * Math.PI / 1.5)));
+    // Short centered vertical bars (55% of ring diameter) — wide open top & bottom gaps!
+    const barHalfGap = 28 + 42 * (0.5 + 0.5 * Math.sin(simTime * (2 * Math.PI / 1.5)));
     const barLeft = CX - barHalfGap;
     const barRight = CX + barHalfGap;
-    const barNear = barHalfGap < 38;
-    const barTop = CY - Math.sqrt(Math.max(0, ringR * ringR - barHalfGap * barHalfGap));
-    const barBot = CY + Math.sqrt(Math.max(0, ringR * ringR - barHalfGap * barHalfGap));
+    const barNear = barHalfGap < 42;
+    const barHalfH = ringR * 0.55;
+    const barTop = CY - barHalfH;
+    const barBot = CY + barHalfH;
 
     const r = ballRadiusForStage(stage, count);
     const maxR = ringR - r - 2;
