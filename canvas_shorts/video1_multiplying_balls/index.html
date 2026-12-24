@@ -171,8 +171,8 @@
       let vy = bvy[i];
       if (bcd[i] > 0) bcd[i] -= DT;
 
-      // Vertical bar collision + gate duplication
-      if (y > barTop && y < barBot) {
+      // Vertical bar collision + gate duplication (disabled once ring explodes!)
+      if (!shockActive && y > barTop && y < barBot) {
         if (Math.abs(x - barLeft) < r + 3) {
           vx = (x < barLeft ? -Math.abs(vx) : Math.abs(vx));
           x = barLeft + (x < barLeft ? -(r + 3) : (r + 3));
