@@ -943,7 +943,8 @@ def _default_upload_metadata(
     if language == "en":
         series_prefix = first.series.split("•")[0].strip() if first.series else "GUESS THE PLAYER"
         if count > 1:
-            title = f"{series_prefix} | Guess {count} Players! #shorts"
+            hook = (first.cta or "").strip().rstrip("!")
+            title = f"{hook}! ({series_prefix}) #shorts" if hook else f"Can You Get 3/3? | {series_prefix} #shorts"
         else:
             title = f"{first.title}: {first.question} #shorts"
         title = title[:100].strip()
@@ -958,7 +959,8 @@ def _default_upload_metadata(
 
     series_prefix = first.series.split("•")[0].strip() if first.series else "TAHMİN ET"
     if count > 1:
-        title = f"{series_prefix} | {count} Zor Soru! #shorts"
+        hook = (first.cta or "").strip().rstrip("!?")
+        title = f"{hook}! ({series_prefix}) #shorts" if hook else f"3'te 3 Yapabilir misin? | {series_prefix} #shorts"
     else:
         title = f"{first.title}: {first.question} #shorts"
     title = title[:100].strip()
