@@ -11,6 +11,16 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const puppeteer = require("puppeteer");
 
+function resolveFfmpeg() {
+  const probe = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" });
+  if (probe.status === 0) return "ffmpeg";
+  const py = spawnSync("python", ["-c", "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"], {
+    encoding: "utf-8",
+  });
+  if (py.status === 0 && py.stdout.trim()) return py.stdout.trim();
+  throw new Error("Could not find ffmpeg in PATH or via imageio-ffmpeg.");
+}
+
 async function main() {
   const name = process.argv[2];
   if (!name) throw new Error("Usage: node canvas_shorts/render.js <folder> [--duration 5] [--seed 42]");
