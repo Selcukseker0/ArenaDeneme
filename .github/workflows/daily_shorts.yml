@@ -12,12 +12,12 @@ on:
           - tr
           - en
   schedule:
-    # TR: 13:00 TRT (10:00 UTC) and 20:00 TRT (17:00 UTC) — shifted off :00 for faster GitHub runner pickup
-    - cron: "7 10 * * *"
-    - cron: "7 17 * * *"
-    # UK/EN: 15:00 TRT (12:00 UTC) and 22:00 TRT (19:00 UTC)
-    - cron: "13 12 * * *"
-    - cron: "13 19 * * *"
+    # TR: 10:07 TRT (07:07 UTC) and 16:07 TRT (13:07 UTC)
+    - cron: "7 7 * * *"
+    - cron: "7 13 * * *"
+    # UK/EN: 11:13 TRT (08:13 UTC) and 17:13 TRT (14:13 UTC)
+    - cron: "13 8 * * *"
+    - cron: "13 14 * * *"
 
 permissions:
   contents: write
@@ -43,13 +43,10 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             CHANNEL="${{ inputs.channel }}"
+          elif [ "${{ github.event.schedule }}" = "7 7 * * *" ] || [ "${{ github.event.schedule }}" = "7 13 * * *" ]; then
+            CHANNEL="tr"
           else
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" = "10" ] || [ "$HOUR" = "17" ]; then
-              CHANNEL="tr"
-            else
-              CHANNEL="en"
-            fi
+            CHANNEL="en"
           fi
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           if [ "$CHANNEL" = "tr" ]; then

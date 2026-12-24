@@ -3,9 +3,9 @@ name: Daily Chat Story Shorts
 on:
   workflow_dispatch:
   schedule:
-    # TR Story channel: 18:00 TRT (15:00 UTC) and 22:30 TRT (19:30 UTC)
-    - cron: "0 15 * * *"
-    - cron: "30 19 * * *"
+    # TR Story channel: 12:07 TRT (09:07 UTC) and 18:07 TRT (15:07 UTC)
+    - cron: "7 9 * * *"
+    - cron: "7 15 * * *"
 
 permissions:
   contents: write
