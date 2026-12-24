@@ -189,20 +189,22 @@
         }
       }
 
-      // Ring boundary bounce
-      const dx = x - CX, dy = y - CY;
-      const d2 = dx * dx + dy * dy;
-      if (d2 > maxR2) {
-        const d = Math.sqrt(d2) || 1;
-        const nx = dx / d, ny = dy / d;
-        const dot = vx * nx + vy * ny;
-        if (dot > 0) {
-          vx -= 2 * dot * nx;
-          vy -= 2 * dot * ny;
+      // Ring boundary bounce (disabled once ring shatters so balls fly OUT!)
+      if (!shockActive) {
+        const dx = x - CX, dy = y - CY;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > maxR2) {
+          const d = Math.sqrt(d2) || 1;
+          const nx = dx / d, ny = dy / d;
+          const dot = vx * nx + vy * ny;
+          if (dot > 0) {
+            vx -= 2 * dot * nx;
+            vy -= 2 * dot * ny;
+          }
+          x = CX + nx * maxR;
+          y = CY + ny * maxR;
+          bounced = true;
         }
-        x = CX + nx * maxR;
-        y = CY + ny * maxR;
-        bounced = true;
       }
 
       bx[i] = x; by[i] = y; bvx[i] = vx; bvy[i] = vy;
