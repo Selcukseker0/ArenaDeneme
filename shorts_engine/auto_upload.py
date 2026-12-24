@@ -84,6 +84,9 @@ def main(argv: list[str] | None = None) -> int:
         cfg = replace(cfg, youtube_default_language="en")
     video_id = upload_video(video_path=out, title=title, description=description, tags=tags, settings=cfg)
 
+    from shorts_engine.services.notifier import send_telegram_upload_alert
+    send_telegram_upload_alert(channel=args.channel.upper(), title=title, video_id=video_id)
+
     history.setdefault(args.channel, []).append(
         {
             "pack": pack.as_posix(),

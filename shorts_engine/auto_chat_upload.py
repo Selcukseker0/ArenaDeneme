@@ -93,6 +93,9 @@ def main(argv: list[str] | None = None) -> int:
     tags = ["shorts", "hikaye", "gerilim", "mesaj", "minidizi", "whatsapp"]
     video_id = upload_video(video_path=out, title=title, description=description, tags=tags, settings=cfg)
 
+    from shorts_engine.services.notifier import send_telegram_upload_alert
+    send_telegram_upload_alert(channel="TR HİKÂYE", title=title, video_id=video_id)
+
     history.append(
         {
             "episode": ep.as_posix(),

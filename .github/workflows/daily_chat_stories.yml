@@ -32,6 +32,9 @@ jobs:
           YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
 
       - name: Render & upload next episode
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python -m shorts_engine.auto_chat_upload \
             --token-path shorts_engine/token_story.json \

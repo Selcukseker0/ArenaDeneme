@@ -64,6 +64,9 @@ jobs:
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
 
       - name: Render & upload next pack
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python -m shorts_engine.auto_upload \
             --channel "${{ steps.cfg.outputs.channel }}" \
