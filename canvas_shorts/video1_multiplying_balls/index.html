@@ -241,37 +241,54 @@
   }
 
   function render(barLeft, barRight, barTop, barBot, r) {
-    ctx.fillStyle = '#070b14';
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle radial backdrop
-    const bg = ctx.createRadialGradient(CX, CY, 40, CX, CY, 480);
-    bg.addColorStop(0, '#131d36');
-    bg.addColorStop(1, '#070b14');
+    // Vibrant mobile-arcade gradient backdrop (purple -> navy -> turquoise)
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#311b6e');
+    bg.addColorStop(0.5, '#0f2557');
+    bg.addColorStop(1, '#0c4a6e');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Counter & MAX limit
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 92px system-ui, -apple-system, sans-serif';
-    ctx.fillText(count.toLocaleString('tr-TR'), CX, 150);
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
-    ctx.fillText(`MAX ${LIMITS[Math.min(stage, 3)].toLocaleString('tr-TR')}`, CX, 198);
+    // Soft center spotlight bloom
+    const spot = ctx.createRadialGradient(CX, CY, 30, CX, CY, 440);
+    spot.addColorStop(0, 'rgba(56,189,248,0.28)');
+    spot.addColorStop(0.6, 'rgba(192,132,252,0.10)');
+    spot.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, W, H);
 
-    // Concentric rings
+    // Counter with pop scale pulse + sleek MAX pill
+    const pop = 1 + Math.min(0.14, (count % 10 === 0 && count > 1 ? 0.08 : 0) + flashAlpha * 0.15);
+    ctx.save();
+    ctx.translate(CX, 148);
+    ctx.scale(pop, pop);
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(56,189,248,0.65)';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 94px system-ui, -apple-system, sans-serif';
+    ctx.fillText(count.toLocaleString('tr-TR'), 0, 0);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath(); ctx.roundRect(CX - 98, 174, 196, 40, 20); ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`MAX ${LIMITS[Math.min(stage, 3)].toLocaleString('tr-TR')}`, CX, 202);
+
+    // Subtle concentric rings (cleaner, less distracting)
     for (let i = 0; i < RING_RADII.length; i++) {
       const active = i === stage;
       ctx.beginPath();
       ctx.arc(CX, CY, RING_RADII[i], 0, Math.PI * 2);
-      ctx.strokeStyle = active ? '#38bdf8' : 'rgba(148,163,184,0.22)';
-      ctx.lineWidth = active ? 5 : 2;
+      ctx.strokeStyle = active ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = active ? 4 : 1.5;
       ctx.stroke();
 
-      ctx.fillStyle = active ? '#e0f2fe' : 'rgba(148,163,184,0.45)';
-      ctx.font = active ? 'bold 20px sans-serif' : '16px sans-serif';
-      ctx.fillText(LIMITS[i].toLocaleString('tr-TR'), CX, CY - RING_RADII[i] - 10);
+      ctx.fillStyle = active ? '#fde047' : 'rgba(255,255,255,0.38)';
+      ctx.font = active ? 'bold 20px sans-serif' : '15px sans-serif';
+      ctx.fillText(LIMITS[i].toLocaleString('tr-TR'), CX, CY + RING_RADII[i] + 22);
     }
 
     // Active ring border with soft glow
