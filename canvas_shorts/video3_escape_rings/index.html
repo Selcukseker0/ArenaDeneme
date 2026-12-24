@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Kırılan Halkalar</title>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,CX=W/2,CY=H*0.52,DT=1/60,TOTAL_S=24;
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'7',10))>>>0;
+  const rand=()=>{seed+=0x6D2B79F5;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  window.__AUDIO_EVENTS=[];
+  const COLORS=['#38bdf8','#22d3ee','#34d399','#a3e635','#facc15','#fb923c','#f43f5e','#c084fc'];
+  const rings=Array.from({length:8},(_,i)=>({
+    r:85+i*30, ang:i*0.65, spd:(i%2?1:-1)*(0.55+i*0.09), gap:0.58, alive:true, color:COLORS[i]
+  }));
+  let bx=CX,by=CY-20,bvx=165,bvy=210,br=12,t=0,broken=0;
+  const sparks=[];
+  function step(){
+    t+=DT;
+    bvy+=260*DT; bx+=bvx*DT; by+=bvy*DT;
+    for(const ring of rings){
+      if(!ring.alive) continue;
+      ring.ang+=ring.spd*DT;
+      const dx=bx-CX,dy=by-CY,d=Math.hypot(dx,dy)||1;
+      if(d+br>=ring.r){
+        let a=Math.atan2(dy,dx);
+        let diff=((a-ring.ang+Math.PI*3)%(Math.PI*2))-Math.PI;
+        if(Math.abs(diff)<ring.gap/2){
+          ring.alive=false; broken++;
+          bvx*=1.04; bvy*=1.04;
+          window.__AUDIO_EVENTS.push({t,type:'ding'});
+          for(let k=0;k<22;k++){
+            const sa=rand()*Math.PI*2,sp=80+rand()*260;
+            sparks.push({x:CX+Math.cos(sa)*ring.r,y:CY+Math.sin(sa)*ring.r,vx:Math.cos(sa)*sp,vy:Math.sin(sa)*sp,life:0.6,col:ring.color});
+          }
+        } else {
+          const nx=dx/d,ny=dy/d,dot=bvx*nx+bvy*ny;
+          if(dot>0){bvx-=2*dot*nx;bvy-=2*dot*ny;}
+          bx=CX+nx*(ring.r-br-1); by=CY+ny*(ring.r-br-1);
+          window.__AUDIO_EVENTS.push({t,type:'tick'});
+        }
+        break;
+      }
+    }
+    if(Math.hypot(bx-CX,by-CY)>360){bvx*=-0.9;bvy*=-0.9;}
+    for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.x+=s.vx*DT;s.y+=s.vy*DT;s.life-=DT;if(s.life<=0)sparks.splice(i,1);}
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.fillStyle='#f8fafc'; ctx.font='bold 48px system-ui,sans-serif';
+    ctx.fillText('KIRILAN HALKALAR',CX,130);
+    ctx.fillStyle='#38bdf8'; ctx.font='bold 34px system-ui,sans-serif';
+    ctx.fillText(`${broken} / ${rings.length}`,CX,185);
+    for(const ring of rings){
+      if(!ring.alive) continue;
+      ctx.save(); ctx.shadowColor=ring.color; ctx.shadowBlur=14;
+      ctx.strokeStyle=ring.color; ctx.lineWidth=7; ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(CX,CY,ring.r,ring.ang+ring.gap/2,ring.ang+Math.PI*2-ring.gap/2); ctx.stroke();
+      ctx.restore();
+    }
+    for(const s of sparks){ctx.globalAlpha=Math.max(0,s.life/0.6);ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(s.x,s.y,4,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(bx,by,br,0,Math.PI*2); ctx.fill();
+  }
+  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>

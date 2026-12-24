@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Her Sekmede Büyüyen Top</title>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,CX=W/2,CY=H*0.52,ARENA_R=300,DT=1/60,TOTAL_S=20;
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  window.__AUDIO_EVENTS=[];
+  let bx=CX-40,by=CY-80,bvx=240,bvy=160,br=16,bounces=0,t=0;
+  function step(){
+    t+=DT;
+    bvy+=520*DT; bx+=bvx*DT; by+=bvy*DT;
+    const dx=bx-CX,dy=by-CY,d=Math.hypot(dx,dy)||1;
+    if(d+br>ARENA_R){
+      const nx=dx/d,ny=dy/d,dot=bvx*nx+bvy*ny;
+      if(dot>0){bvx-=2*dot*nx;bvy-=2*dot*ny;}
+      bx=CX+nx*Math.max(0,ARENA_R-br); by=CY+ny*Math.max(0,ARENA_R-br);
+      bounces++; br=Math.min(ARENA_R-2,br+5.5);
+      bvx*=1.03; bvy*=1.03;
+      window.__AUDIO_EVENTS.push({t,type:br>=ARENA_R-4?'boom':'tick'});
+    }
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
+    ctx.fillText('HER SEKMEDE BÜYÜR',CX,125);
+    ctx.fillStyle='#facc15'; ctx.font='bold 38px system-ui,sans-serif';
+    ctx.fillText(`SEKME: ${bounces}`,CX,185);
+    ctx.save(); ctx.shadowColor='#38bdf8'; ctx.shadowBlur=20;
+    ctx.strokeStyle='#38bdf8'; ctx.lineWidth=6;
+    ctx.beginPath(); ctx.arc(CX,CY,ARENA_R,0,Math.PI*2); ctx.stroke(); ctx.restore();
+    const grad=ctx.createRadialGradient(bx-br*0.3,by-br*0.3,br*0.1,bx,by,br);
+    grad.addColorStop(0,'#fef08a'); grad.addColorStop(0.5,`hsl(${(bounces*12)%360},90%,60%)`); grad.addColorStop(1,'#0f172a');
+    ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(bx,by,br,0,Math.PI*2); ctx.fill();
+  }
+  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>

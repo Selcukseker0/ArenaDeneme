@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Müzikli Sarkaç Dalgası</title>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const N=16,COLORS=Array.from({length:N},(_,i)=>`hsl(${190+i*10},92%,64%)`);
+  const prevSign=new Array(N).fill(1);
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  window.__AUDIO_EVENTS=[]; let t=0;
+  function step(){
+    t+=DT;
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.fillStyle='#f8fafc'; ctx.font='bold 46px system-ui,sans-serif';
+    ctx.fillText('SARKAÇ DALGASI',W/2,125);
+    ctx.fillStyle='#38bdf8'; ctx.font='bold 26px system-ui,sans-serif';
+    ctx.fillText('POLYRHYTHM • 16 TOP',W/2,175);
+    const pivotY=240;
+    for(let i=0;i<N;i++){
+      const freq=0.45+i*0.045;
+      const len=220+i*48;
+      const ang=Math.sin(t*freq*Math.PI*2)*0.48;
+      const x=W/2+Math.sin(ang)*len;
+      const y=pivotY+Math.cos(ang)*len;
+      const s=Math.sign(ang)||1;
+      if(s!==prevSign[i]){prevSign[i]=s;window.__AUDIO_EVENTS.push({t,type:'tick'});}
+      ctx.strokeStyle='rgba(148,163,184,0.22)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(W/2,pivotY); ctx.lineTo(x,y); ctx.stroke();
+      ctx.save(); ctx.shadowColor=COLORS[i]; ctx.shadowBlur=18;
+      ctx.fillStyle=COLORS[i]; ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.arc(W/2,pivotY,8,0,Math.PI*2); ctx.fill();
+  }
+  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>
