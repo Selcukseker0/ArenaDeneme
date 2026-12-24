@@ -149,18 +149,32 @@
 
   function render(lvlIdx) {
     const lvl = LEVELS[lvlIdx];
-    ctx.fillStyle = '#090d16';
+    // Vibrant gradient backdrop (purple -> navy -> turquoise)
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#2e1065');
+    bgGrad.addColorStop(0.5, '#0f172a');
+    bgGrad.addColorStop(1, '#083344');
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Header
-    ctx.textAlign = 'center';
-    ctx.fillStyle = lvl.color;
-    ctx.font = 'bold 30px system-ui, sans-serif';
-    ctx.fillText(simTime < 35 ? lvl.name : (simTime < 38 ? 'HAZIR MISIN?' : 'DOĞRU CEVAP!'), W / 2, 118);
+    // Ambient center glow
+    const amb = ctx.createRadialGradient(W / 2, 640, 40, W / 2, 640, 460);
+    amb.addColorStop(0, 'rgba(56,189,248,0.22)');
+    amb.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = amb;
+    ctx.fillRect(0, 0, W, H);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 48px system-ui, sans-serif';
-    ctx.fillText(simTime < 35 ? 'ALTIN TOPU TAKİP ET' : (simTime < 38 ? 'HANGİSİ?' : `BARDAK #${cups[ballCupId].slot + 1}`), W / 2, 182);
+    // Stylish pill for difficulty + bold Turkish title
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath(); ctx.roundRect(W / 2 - 120, 76, 240, 42, 21); ctx.fill();
+    ctx.fillStyle = lvl.color;
+    ctx.font = 'bold 26px system-ui, sans-serif';
+    ctx.fillText(simTime < 35 ? lvl.name : (simTime < 38 ? 'HAZIR MISIN?' : 'DOĞRU CEVAP!'), W / 2, 106);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 46px system-ui, sans-serif';
+    ctx.fillText(simTime < 35 ? 'ALTIN TOPU TAKİP ET!' : (simTime < 38 ? 'SENCE HANGİSİ?' : `BARDAK #${cups[ballCupId].slot + 1}`), W / 2, 178);
 
     // Board frame — clean corner brackets instead of a full box
     ctx.strokeStyle = lvl.color;
