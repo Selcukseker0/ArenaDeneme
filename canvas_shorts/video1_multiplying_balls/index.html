@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Çoğalan Toplar</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #070b14; overflow: hidden; }
+    canvas { display: block; width: 720px; height: 1280px; }
+  </style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W = 720, H = 1280, CX = W / 2, CY = H * 0.54;
+  const DT = 1 / 60;
+  const TOTAL_S = 26.0;
+  const LIMITS = [9, 99, 999, 9999];
+  const RING_RADII = [135, 195, 255, 315];
+  const MAX_BALLS = 10000;
+  const PALETTE = [
+    '#38bdf8', '#22d3ee', '#34d399', '#a3e635',
+    '#facc15', '#fb923c', '#f43f5e', '#c084fc'
+  ];
+
+  // Seeded PRNG (mulberry32)
+  const params = new URLSearchParams(location.search);
+  let seed = parseInt(params.get('seed') || '42', 10) >>> 0;
+  function rand() {
+    seed += 0x6D2B79F5;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  // Typed arrays for up to 10,000 balls
+  const bx = new Float32Array(MAX_BALLS);
+  const by = new Float32Array(MAX_BALLS);
+  const bvx = new Float32Array(MAX_BALLS);
+  const bvy = new Float32Array(MAX_BALLS);
+  const bcol = new Uint8Array(MAX_BALLS);
+  const bcd = new Float32Array(MAX_BALLS); // duplication cooldown
+
+  // Pre-rendered ball sprites (never draw gradients per frame)
+  const sprites = PALETTE.map(hex => {
+    const sc = document.createElement('canvas');
+    sc.width = 32; sc.height = 32;
+    const g = sc.getContext('2d');
+    const grad = g.createRadialGradient(11, 10, 2, 16, 16, 14);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.28, hex);
+    grad.addColorStop(1, '#0f172a');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.arc(16, 16, 14, 0, Math.PI * 2);
+    g.fill();
+    return sc;
+  });
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // Audio event log
+  window.__AUDIO_EVENTS = [];
+  let lastBounceSfx = -1;
+
+  // Simulation state
+  let count = 1;
+  let stage = 0; // 0..3
+  let ringR = RING_RADII[0];
+  let ringTargetR = RING_RADII[0];
+  let ringStartR = RING_RADII[0];
+  let ringAnimT = 1.0;
+  let flashAlpha = 0.0;
+  let shockR = 0.0;
+  let shockActive = false;
+  let simTime = 0;
+  let genColor = 0;
+  let resetDone = false;
+
+  function initSingleBall() {
+    count = 1;
+    bx[0] = CX - 40;
+    by[0] = CY - 20;
+    const ang = 0.35;
+    bvx[0] = Math.cos(ang) * 260;
+    bvy[0] = Math.sin(ang) * 260;
+    bcol[0] = 0;
+    bcd[0] = 0.6;
+  }
+  initSingleBall();
+
+  function targetCountForTime(t) {
+    if (t < 3.0) return 1;
+    if (t < 6.0) return Math.round(1 + 8 * Math.pow((t - 3.0) / 3.0, 1.2));
+    if (t < 9.5) return Math.round(9 + 90 * Math.pow((t - 6.0) / 3.5, 1.4));
+    if (t < 13.0) return Math.round(99 + 900 * Math.pow((t - 9.5) / 3.5, 1.5));
+    if (t < 22.8) return Math.round(999 + 9001 * Math.pow((t - 13.0) / 9.8, 1.7));
+    return 10000;
+  }
+
+  function ballRadiusForStage(st, cnt) {
+    if (st === 0) return 14;
+    if (st === 1) return 9.5;
+    if (st === 2) return 5.5;
+    return cnt > 3500 ? 2.6 : 3.4;
+  }
+
+  function spawnCopy(srcIdx) {
+    if (count >= MAX_BALLS) return;
+    const idx = count++;
+    const baseAng = Math.atan2(bvy[srcIdx], bvx[srcIdx]);
+    const spread = (rand() - 0.5) * 0.9;
+    const spd = Math.hypot(bvx[srcIdx], bvy[srcIdx]) * (0.94 + rand() * 0.14);
+    bx[idx] = bx[srcIdx] + (rand() - 0.5) * 4;
+    by[idx] = by[srcIdx] + (rand() - 0.5) * 4;
+    bvx[idx] = Math.cos(baseAng + spread) * spd;
+    bvy[idx] = Math.sin(baseAng + spread) * spd;
+    bcol[idx] = genColor % PALETTE.length;
+    bcd[idx] = 0.55;
+  }
+
+  function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+
+  function step() {
+    simTime += DT;
+
+    // Seamless reset near end
+    if (simTime >= 24.4 && !resetDone) {
+      resetDone = true;
+      stage = 0;
+      ringStartR = ringR;
+      ringTargetR = RING_RADII[0];
+      ringAnimT = 0;
+      initSingleBall();
+    }
+
+    // Ring smooth expansion
+    if (ringAnimT < 1.0) {
+      ringAnimT = Math.min(1.0, ringAnimT + DT / 0.4);
+      ringR = ringStartR + (ringTargetR - ringStartR) * easeOutCubic(ringAnimT);
+    }
+
+    // Oscillating vertical bars (period ~1.5s)
+    const barHalfGap = 24 + 38 * (0.5 + 0.5 * Math.sin(simTime * (2 * Math.PI / 1.5)));
+    const barLeft = CX - barHalfGap;
+    const barRight = CX + barHalfGap;
+    const barNear = barHalfGap < 38;
+    const barTop = CY - Math.sqrt(Math.max(0, ringR * ringR - barHalfGap * barHalfGap));
+    const barBot = CY + Math.sqrt(Math.max(0, ringR * ringR - barHalfGap * barHalfGap));
+
+    const r = ballRadiusForStage(stage, count);
+    const maxR = ringR - r - 2;
+    const maxR2 = maxR * maxR;
+    const desired = resetDone ? 1 : targetCountForTime(simTime);
+    const dupProb = (!resetDone && count < desired) ? Math.min(1.0, (desired - count) / Math.max(4, count * 0.25)) : 0;
+
+    let bounced = false;
+    for (let i = 0; i < count; i++) {
+      let x = bx[i] + bvx[i] * DT;
+      let y = by[i] + bvy[i] * DT;
+      let vx = bvx[i];
+      let vy = bvy[i];
+      if (bcd[i] > 0) bcd[i] -= DT;
+
+      // Vertical bar collision + gate duplication
+      if (y > barTop && y < barBot) {
+        if (Math.abs(x - barLeft) < r + 3) {
+          vx = (x < barLeft ? -Math.abs(vx) : Math.abs(vx));
+          x = barLeft + (x < barLeft ? -(r + 3) : (r + 3));
+          bounced = true;
+        } else if (Math.abs(x - barRight) < r + 3) {
+          vx = (x < barRight ? -Math.abs(vx) : Math.abs(vx));
+          x = barRight + (x < barRight ? -(r + 3) : (r + 3));
+          bounced = true;
+        } else if (barNear && x > barLeft && x < barRight && bcd[i] <= 0 && !resetDone && count < MAX_BALLS) {
+          if (rand() < Math.max(0.22, dupProb)) {
+            bcd[i] = 0.65;
+            genColor++;
+            const copies = count < 9 ? 2 : 1;
+            for (let k = 0; k < copies; k++) spawnCopy(i);
+          }
+        }
+      }
+
+      // Ring boundary bounce
+      const dx = x - CX, dy = y - CY;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > maxR2) {
+        const d = Math.sqrt(d2) || 1;
+        const nx = dx / d, ny = dy / d;
+        const dot = vx * nx + vy * ny;
+        if (dot > 0) {
+          vx -= 2 * dot * nx;
+          vy -= 2 * dot * ny;
+        }
+        x = CX + nx * maxR;
+        y = CY + ny * maxR;
+        bounced = true;
+      }
+
+      bx[i] = x; by[i] = y; bvx[i] = vx; bvy[i] = vy;
+    }
+
+    // Ensure curve tracking for 9->99->999->10000
+    if (!resetDone && count < desired) {
+      const need = Math.min(desired - count, Math.max(1, Math.ceil((desired - count) * 0.14)));
+      for (let k = 0; k < need && count < MAX_BALLS; k++) {
+        const src = Math.floor(rand() * count);
+        spawnCopy(src);
+      }
+      if (simTime > 3) genColor++;
+    }
+
+    // Stage expansion
+    if (!resetDone && stage < 3 && count >= LIMITS[stage]) {
+      stage++;
+      ringStartR = ringR;
+      ringTargetR = RING_RADII[stage];
+      ringAnimT = 0;
+      window.__AUDIO_EVENTS.push({ t: simTime, type: 'ring_up' });
+    }
+
+    // Final 10,000 flash & shockwave
+    if (!resetDone && count >= 10000 && !shockActive) {
+      shockActive = true;
+      shockR = ringR;
+      flashAlpha = 0.92;
+      window.__AUDIO_EVENTS.push({ t: simTime, type: 'boom' });
+    }
+
+    if (bounced && simTime - lastBounceSfx > 0.09) {
+      lastBounceSfx = simTime;
+      window.__AUDIO_EVENTS.push({ t: simTime, type: 'tick' });
+    }
+    if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - DT * 1.4);
+    if (shockActive) shockR += DT * 560;
+
+    render(barLeft, barRight, barTop, barBot, r);
+  }
+
+  function render(barLeft, barRight, barTop, barBot, r) {
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial backdrop
+    const bg = ctx.createRadialGradient(CX, CY, 40, CX, CY, 480);
+    bg.addColorStop(0, '#131d36');
+    bg.addColorStop(1, '#070b14');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Counter & MAX limit
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 92px system-ui, -apple-system, sans-serif';
+    ctx.fillText(count.toLocaleString('tr-TR'), CX, 150);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`MAX ${LIMITS[Math.min(stage, 3)].toLocaleString('tr-TR')}`, CX, 198);
+
+    // Concentric rings
+    for (let i = 0; i < RING_RADII.length; i++) {
+      const active = i === stage;
+      ctx.beginPath();
+      ctx.arc(CX, CY, RING_RADII[i], 0, Math.PI * 2);
+      ctx.strokeStyle = active ? '#38bdf8' : 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = active ? 5 : 2;
+      ctx.stroke();
+
+      ctx.fillStyle = active ? '#e0f2fe' : 'rgba(148,163,184,0.45)';
+      ctx.font = active ? 'bold 20px sans-serif' : '16px sans-serif';
+      ctx.fillText(LIMITS[i].toLocaleString('tr-TR'), CX, CY - RING_RADII[i] - 10);
+    }
+
+    // Active ring border
+    ctx.beginPath();
+    ctx.arc(CX, CY, ringR, 0, Math.PI * 2);
+    ctx.strokeStyle = '#7dd3fc';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Vertical oscillating bars & thin horizontal guides
+    ctx.strokeStyle = 'rgba(56,189,248,0.35)';
+    ctx.lineWidth = 1.5;
+    for (const fy of [-0.55, 0, 0.55]) {
+      const gy = CY + fy * ringR;
+      const gx = Math.sqrt(Math.max(0, ringR * ringR - (gy - CY) * (gy - CY)));
+      ctx.beginPath();
+      ctx.moveTo(CX - gx, gy); ctx.lineTo(barLeft, gy);
+      ctx.moveTo(barRight, gy); ctx.lineTo(CX + gx, gy);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(barLeft, barTop); ctx.lineTo(barLeft, barBot);
+    ctx.moveTo(barRight, barTop); ctx.lineTo(barRight, barBot);
+    ctx.stroke();
+
+    // Draw balls using pre-rendered sprites
+    const d = r * 2;
+    for (let i = 0; i < count; i++) {
+      ctx.drawImage(sprites[bcol[i]], bx[i] - r, by[i] - r, d, d);
+    }
+
+    // Shockwave & white flash
+    if (shockActive && shockR < 900) {
+      ctx.beginPath();
+      ctx.arc(CX, CY, shockR, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255,255,255,${Math.max(0, 1 - shockR / 900)})`;
+      ctx.lineWidth = 14;
+      ctx.stroke();
+    }
+    if (flashAlpha > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  window.__TOTAL_FRAMES = Math.round(TOTAL_S / DT);
+  window.__stepFrame = step;
+  step(); // initial frame
+})();
+</script>
+</body>
+</html>
