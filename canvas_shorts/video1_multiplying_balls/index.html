@@ -101,10 +101,10 @@
   }
 
   function ballRadiusForStage(st, cnt) {
-    if (st === 0) return 14;
-    if (st === 1) return 9.5;
-    if (st === 2) return 5.5;
-    return cnt > 3500 ? 2.6 : 3.4;
+    if (st === 0) return 15;
+    if (st === 1) return 11;
+    if (st === 2) return 7.5;
+    return cnt > 4500 ? 4.5 : 5.4;
   }
 
   function spawnCopy(srcIdx) {
@@ -126,14 +126,19 @@
   function step() {
     simTime += DT;
 
-    // Seamless reset near end
-    if (simTime >= 24.4 && !resetDone) {
-      resetDone = true;
-      stage = 0;
-      ringStartR = ringR;
-      ringTargetR = RING_RADII[0];
-      ringAnimT = 0;
-      initSingleBall();
+    // Keep climax explosion dramatic instead of dead idle wait
+    if (simTime >= 22.0 && !shockActive) {
+      shockActive = true;
+      shockR = ringR;
+      flashAlpha = 0.95;
+      window.__AUDIO_EVENTS.push({ t: simTime, type: 'boom' });
+      // Radial burst out of the shattered ring!
+      for (let i = 0; i < count; i++) {
+        const dx = bx[i] - CX, dy = by[i] - CY;
+        const d = Math.hypot(dx, dy) || 1;
+        bvx[i] = (dx / d) * (320 + rand() * 520);
+        bvy[i] = (dy / d) * (320 + rand() * 520);
+      }
     }
 
     // Ring smooth expansion
