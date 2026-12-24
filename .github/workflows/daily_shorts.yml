@@ -76,5 +76,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -f shorts_engine/upload_history.json ]; then
             git add shorts_engine/upload_history.json
-            git diff --cached --quiet || (git commit -m "Update upload history [skip ci]" && git push)
+            git diff --cached --quiet || (git commit -m "Update upload history [skip ci]" && git pull --rebase origin main && git push)
           fi
