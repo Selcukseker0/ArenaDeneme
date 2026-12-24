@@ -153,7 +153,7 @@
     const barLeft = CX - barHalfGap;
     const barRight = CX + barHalfGap;
     const barNear = barHalfGap < 42;
-    const barHalfH = ringR * 0.55;
+    const barHalfH = ringR * 0.68;
     const barTop = CY - barHalfH;
     const barBot = CY + barHalfH;
 
@@ -311,31 +311,38 @@
     ctx.stroke();
     ctx.restore();
 
-    // Vertical metallic gate bars with inner LED meter
-    const barH = Math.max(80, barBot - barTop);
+    // Vertical metallic gate bars with inner LED meter (fade & shrink away on explosion!)
+    const barAlpha = shockActive ? Math.max(0, 1 - (shockR - ringR) / 260) : 1.0;
+    const barH = Math.max(80, barBot - barTop) * barAlpha;
     const ledFrac = Math.min(1, count / Math.max(1, LIMITS[Math.min(stage, 3)]));
-    for (const bxPos of [barLeft, barRight]) {
-      const grad = ctx.createLinearGradient(bxPos - 14, 0, bxPos + 14, 0);
-      grad.addColorStop(0, '#334155');
-      grad.addColorStop(0.5, '#cbd5e1');
-      grad.addColorStop(1, '#1e293b');
-      ctx.fillStyle = grad;
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(bxPos - 13, barTop, 26, barH);
-      ctx.strokeRect(bxPos - 13, barTop, 26, barH);
+    if (barAlpha > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = barAlpha;
+      const drawTop = CY - barH / 2;
+      for (const bxPos of [barLeft, barRight]) {
+        const grad = ctx.createLinearGradient(bxPos - 14, 0, bxPos + 14, 0);
+        grad.addColorStop(0, '#334155');
+        grad.addColorStop(0.5, '#cbd5e1');
+        grad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(bxPos - 13, drawTop, 26, barH);
+        ctx.strokeRect(bxPos - 13, drawTop, 26, barH);
 
-      // LED groove inside each bar
-      const innerH = barH - 28;
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(bxPos - 5, barTop + 14, 10, innerH);
-      const litH = innerH * ledFrac;
-      const ledGrad = ctx.createLinearGradient(0, barTop + 14 + innerH, 0, barTop + 14);
-      ledGrad.addColorStop(0, '#22d3ee');
-      ledGrad.addColorStop(0.5, '#facc15');
-      ledGrad.addColorStop(1, '#f43f5e');
-      ctx.fillStyle = ledGrad;
-      ctx.fillRect(bxPos - 5, barTop + 14 + (innerH - litH), 10, litH);
+        // LED groove inside each bar
+        const innerH = Math.max(10, barH - 28);
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(bxPos - 5, drawTop + 14, 10, innerH);
+        const litH = innerH * ledFrac;
+        const ledGrad = ctx.createLinearGradient(0, drawTop + 14 + innerH, 0, drawTop + 14);
+        ledGrad.addColorStop(0, '#22d3ee');
+        ledGrad.addColorStop(0.5, '#facc15');
+        ledGrad.addColorStop(1, '#f43f5e');
+        ctx.fillStyle = ledGrad;
+        ctx.fillRect(bxPos - 5, drawTop + 14 + (innerH - litH), 10, litH);
+      }
+      ctx.restore();
     }
 
     // Draw balls using pre-rendered sprites
