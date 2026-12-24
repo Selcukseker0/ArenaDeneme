@@ -259,25 +259,21 @@
       ctx.globalAlpha = 1.0;
     }
 
-    // Bottom circular countdown ring
+    // Bottom bold italic timer + glowing segmented progress bar
     const rem = Math.max(0, TOTAL_S - simTime);
-    const ringCx = W / 2, ringCy = 1110, ringRad = 48;
-    ctx.strokeStyle = 'rgba(148,163,184,0.22)';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(ringCx, ringCy, ringRad, 0, Math.PI * 2);
-    ctx.stroke();
-
     const frac = simTime >= 35 && simTime < 38 ? (38 - simTime) / 3 : (rem / TOTAL_S);
-    ctx.strokeStyle = lvl.color;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(ringCx, ringCy, ringRad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-    ctx.stroke();
-
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 34px system-ui, sans-serif';
-    ctx.fillText(simTime >= 35 && simTime < 38 ? String(Math.ceil(38 - simTime)) : String(Math.ceil(rem)), ringCx, ringCy + 11);
+    ctx.font = 'italic 900 54px system-ui, sans-serif';
+    ctx.fillText(simTime >= 35 && simTime < 38 ? String(Math.ceil(38 - simTime)) : `${Math.ceil(rem)}s`, W / 2, 1104);
+
+    const segCount = 24, segW = 16, segGap = 6, totalBarW = segCount * (segW + segGap) - segGap;
+    const barX0 = (W - totalBarW) / 2, barY = 1134;
+    const litCount = Math.round(frac * segCount);
+    for (let s = 0; s < segCount; s++) {
+      ctx.fillStyle = s < litCount ? lvl.color : 'rgba(255,255,255,0.14)';
+      ctx.beginPath(); ctx.roundRect(barX0 + s * (segW + segGap), barY, segW, 18, 5); ctx.fill();
+    }
   }
 
   window.__TOTAL_FRAMES = Math.round(TOTAL_S / DT);
