@@ -64,7 +64,8 @@ async function main() {
   fs.writeFileSync(eventsPath, JSON.stringify(events, null, 2));
 
   spawnSync("python", [path.join(__dirname, "synth_audio.py"), eventsPath, String(framesToRender / 60), wavPath], { stdio: "inherit" });
-  const res = spawnSync("ffmpeg", [
+  const ffmpegBin = resolveFfmpeg();
+  const res = spawnSync(ffmpegBin, [
     "-y",
     "-framerate", "60",
     "-i", path.join(framesDir, "f_%05d.png"),
@@ -72,9 +73,13 @@ async function main() {
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20",
     "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
     mp4Path,
-  ], { stdio: "inherit" });
+  ], { encoding: "utf-8" });
 
-  if (res.status !== 0) throw new Error("ffmpeg failed");
+  if (res.error || res.status !== 0) {
+    console.error("ffmpeg error:", res.error || "");
+    console.error("ffmpeg stderr:", (res.stderr || "").slice(-1500));
+    throw new Error(`ffmpeg failed (status=${res.status})`);
+  }
   console.log("Done ->", mp4Path);
 }
 
