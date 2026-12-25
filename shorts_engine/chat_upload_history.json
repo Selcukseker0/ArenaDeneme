@@ -18,5 +18,10 @@
     "episode": "shorts_engine/examples/chat_series/daire4/part4.json",
     "video_id": "nypVMK9B0jI",
     "uploaded_at": "2026-12-25T10:16:14.249349+00:00"
+  },
+  {
+    "episode": "shorts_engine/examples/chat_series/son_durak/part1.json",
+    "video_id": "_RL0eMtWHc8",
+    "uploaded_at": "2026-12-25T15:01:55.263436+00:00"
   }
 ]
