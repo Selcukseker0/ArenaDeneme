@@ -2,10 +2,6 @@ name: Daily Canvas Shorts
 
 on:
   workflow_dispatch:
-  schedule:
-    # Canvas Animations channel: 14:17 TRT (11:17 UTC) and 20:17 TRT (17:17 UTC)
-    - cron: "17 11 * * *"
-    - cron: "17 17 * * *"
 
 permissions:
   contents: write

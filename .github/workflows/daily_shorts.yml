@@ -11,13 +11,6 @@ on:
         options:
           - tr
           - en
-  schedule:
-    # TR: 10:07 TRT (07:07 UTC) and 16:07 TRT (13:07 UTC)
-    - cron: "7 7 * * *"
-    - cron: "7 13 * * *"
-    # UK/EN: 11:13 TRT (08:13 UTC) and 17:13 TRT (14:13 UTC)
-    - cron: "13 8 * * *"
-    - cron: "13 14 * * *"
 
 permissions:
   contents: write
