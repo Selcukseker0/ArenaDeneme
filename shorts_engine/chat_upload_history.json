@@ -28,5 +28,10 @@
     "episode": "shorts_engine/examples/chat_series/son_durak/part2.json",
     "video_id": "xJbiSGYNJos",
     "uploaded_at": "2026-12-26T09:01:52.487128+00:00"
+  },
+  {
+    "episode": "shorts_engine/examples/chat_series/son_durak/part3.json",
+    "video_id": "Z6GWpQjtkLo",
+    "uploaded_at": "2026-12-26T15:02:12.497056+00:00"
   }
 ]
