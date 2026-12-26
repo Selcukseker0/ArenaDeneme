@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Veri Shorts Template</title>
+  <style>
+    html, body { margin: 0; background: #0b0f19; overflow: hidden; }
+    canvas { display: block; width: 1080px; height: 1920px; }
+  </style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // Inline fallback so file:// works without CORS; replaced by fetch('./data.json') when served.
+  let DATA = null;
+  let currentT = 0;
+
+  function easeOutCubic(x) {
+    return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+  }
+
+  function formatNumber(val, fmt) {
+    const n = Math.round(val);
+    if (fmt === 'compact') {
+      if (n >= 1e12) return '1 TRILLION';
+      if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+      return n.toLocaleString('en-US');
+    }
+    if (fmt === 'comma') return n.toLocaleString('en-US');
+    return String(n);
+  }
+
+  function drawVisual(kind, cx, cy, localT, dur, accent, pal) {
+    const p = easeOutCubic(Math.min(1, localT / 0.6));
+    const bob = Math.sin(localT * 2.4) * 10;
+    ctx.save();
+    ctx.translate(cx, cy + (1 - p) * 50 + bob);
+    ctx.globalAlpha = p;
+
+    if (kind === 'question_bill') {
+      // Glowing single bill card with bold ?
+      ctx.fillStyle = pal.surface;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.roundRect(-240, -125, 480, 250, 28); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.font = '900 170px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('?', 0, 8);
+    } else if (kind === 'single_bill') {
+      ctx.fillStyle = '#14532d';
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.roundRect(-250, -120, 500, 240, 20); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(-220, -90, 440, 180, 12); ctx.stroke();
+      ctx.fillStyle = '#dcfce7';
+      ctx.font = '900 110px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('$1', 0, 6);
+    } else if (kind === 'car_bag') {
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.roundRect(-180, -30, 360, 110, 28); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-110, -105, 220, 85, 24); ctx.fill();
+      ctx.fillStyle = pal.bg;
+      ctx.beginPath(); ctx.arc(-105, 85, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(105, 85, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.arc(-105, 85, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(105, 85, 20, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'pallets') {
+      const cols = 4, rows = 3, bw = 110, bh = 58, gap = 14;
+      const sx = -((cols * bw + (cols - 1) * gap) / 2);
+      const sy = -((rows * bh + (rows - 1) * gap) / 2);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          ctx.fillStyle = (r + c) % 2 === 0 ? '#16a34a' : '#22c55e';
+          ctx.beginPath();
+          ctx.roundRect(sx + c * (bw + gap), sy + r * (bh + gap), bw, bh, 10);
+          ctx.fill();
+        }
+      }
+    } else if (kind === 'scale_eiffel') {
+      const tilt = Math.sin(localT * 1.4) * 0.08;
+      ctx.strokeStyle = pal.muted; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(0, 170); ctx.lineTo(0, -120); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-120, 170); ctx.lineTo(120, 170); ctx.stroke();
+      ctx.rotate(tilt);
+      ctx.strokeStyle = pal.text; ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.moveTo(-260, -90); ctx.lineTo(260, -90); ctx.stroke();
+      // Left: $1T block
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath(); ctx.roundRect(-250, -180, 140, 90, 14); ctx.fill();
+      ctx.fillStyle = '#052e16'; ctx.font = '900 40px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('$1T', -180, -122);
+      // Right: Eiffel silhouette triangle
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.moveTo(180, -250); ctx.lineTo(115, -90); ctx.lineTo(245, -90); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pal.text; ctx.font = '900 34px system-ui';
+      ctx.fillText('×99', 180, -40);
+    } else if (kind === 'space_stack') {
+      // Earth at bottom, vertical line upward, ISS marker
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath(); ctx.arc(0, 190, 95, 0, Math.PI * 2); ctx.fill();
+      const lineH = 380 * Math.min(1, localT / 1.5);
+      ctx.strokeStyle = accent; ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.moveTo(0, 95); ctx.lineTo(0, 95 - lineH); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 36px system-ui'; ctx.textAlign = 'left';
+      ctx.fillText('ISS (408 km)', 28, 30);
+      ctx.fillStyle = accent;
+      ctx.fillText('STACK (109,000 km)', 28, 95 - Math.max(80, lineH));
+    }
+    ctx.restore();
+  }
+
+  function drawCaption(text, localT, dur, accent, pal) {
+    const words = text.split(' ');
+    const activeIdx = Math.min(words.length - 1, Math.floor((localT / Math.max(0.5, dur)) * words.length));
+    const maxPerLine = 4;
+    const lines = [];
+    for (let i = 0; i < words.length; i += maxPerLine) {
+      lines.push(words.slice(i, i + maxPerLine));
+    }
+    ctx.font = '800 60px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const startY = 1400 - (lines.length - 1) * 42;
+    let globalWordIdx = 0;
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li];
+      const widths = line.map(w => ctx.measureText(w + ' ').width);
+      const totalW = widths.reduce((a, b) => a + b, 0);
+      let x = W / 2 - totalW / 2;
+      for (let wi = 0; wi < line.length; wi++) {
+        const w = line[wi];
+        const isActive = globalWordIdx === activeIdx;
+        ctx.fillStyle = isActive ? accent : pal.text;
+        ctx.textAlign = 'left';
+        ctx.fillText(w, x, startY + li * 84);
+        x += widths[wi];
+        globalWordIdx++;
+      }
+    }
+  }
+
+  function render(t) {
+    if (!DATA) return;
+    currentT = t;
+    const pal = DATA.palette;
+    const sc = DATA.scenes.find(s => t >= s.start && t < s.end) || DATA.scenes[DATA.scenes.length - 1];
+    const dur = sc.end - sc.start;
+    const localT = Math.max(0, t - sc.start);
+    const accent = sc.tone === 'shock' ? pal.shock : pal.normal;
+
+    // Dark background
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle radial glow behind middle visual
+    const g = ctx.createRadialGradient(W / 2, 920, 40, W / 2, 920, 520);
+    g.addColorStop(0, accent + '28');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // 1. Top tag (chapter label)
+    ctx.textAlign = 'center';
+    ctx.fillStyle = accent;
+    ctx.font = '800 34px system-ui, sans-serif';
+    ctx.fillText(sc.tag, W / 2, 210);
+
+    // 2. Big animated number + result
+    const countP = easeOutCubic(Math.min(1, localT / 1.1));
+    const curVal = sc.bigFrom + (sc.bigTo - sc.bigFrom) * countP;
+    const bigStr = (sc.bigPrefix || '') + formatNumber(curVal, sc.bigFormat) + (sc.bigSuffix || '');
+    ctx.fillStyle = pal.text;
+    ctx.font = '900 112px system-ui, sans-serif';
+    ctx.fillText(bigStr, W / 2, 360);
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = '700 52px system-ui, sans-serif';
+    ctx.fillText(sc.result, W / 2, 455);
+
+    // 3. Single middle visual
+    drawVisual(sc.visual, W / 2, 900, localT, dur, accent, pal);
+
+    // 4. Lower-middle caption (bottom 15% = y > 1632 stays completely empty!)
+    drawCaption(sc.caption, localT, dur, accent, pal);
+
+    // Progress bar safely above bottom 15% (at y=1590)
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fillRect(90, 1590, W - 180, 10);
+    ctx.fillStyle = accent;
+    ctx.fillRect(90, 1590, (W - 180) * Math.min(1, t / DATA.duration), 10);
+  }
+
+  window.__renderAt = render;
+  window.__stepFrame = () => render(currentT + 1 / (DATA ? DATA.fps : 30));
+
+  fetch('./data.json')
+    .then(r => r.json())
+    .then(d => {
+      DATA = d;
+      window.__TOTAL_FRAMES = Math.round(d.duration * d.fps);
+      render(0);
+    });
+})();
+</script>
+</body>
+</html>

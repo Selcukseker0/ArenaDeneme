@@ -10,11 +10,11 @@
 (() => {
   const W=720,H=1280,DT=1/60,TOTAL_S=24;
   const SCENES=[
-    {s:0, e:4.5, bg1:'#1e1b4b', bg2:'#0f172a', accent:'#facc15', cap:'Bir adam her gün', hi:'1 SAATİNİ', cap2:'satıyordu.', pose:'walk'},
-    {s:4.5, e:9.5, bg1:'#0c4a6e', bg2:'#090d16', accent:'#38bdf8', cap:'Karşılığında cebine', hi:'1.000 TL', cap2:'giriyordu.', pose:'coin'},
-    {s:9.5, e:14.5, bg1:'#3b0764', bg2:'#090d16', accent:'#c084fc', cap:'Yıllar geçti.', hi:'SAÇLARI AĞARDI', cap2:'ama zengindi.', pose:'clock'},
-    {s:14.5, e:19.5, bg1:'#450a0a', bg2:'#090d16', accent:'#f43f5e', cap:'Sonunda geri almak için', hi:'TÜM SERVETİNİ', cap2:'teklif etti.', pose:'plead'},
-    {s:19.5, e:24.0, bg1:'#020617', bg2:'#0f172a', accent:'#facc15', cap:'Satıcı gülümsedi:', hi:'SATILIK DEĞİL', cap2:'dedi.', pose:'end'},
+    {s:0, e:4.5, bg1:'#1e1b4b', bg2:'#0f172a', accent:'#facc15', cap:'Bir mühendis yanlışlıkla', hi:'50.000 DOLAR', cap2:'zarar ettirdi.', pose:'walk'},
+    {s:4.5, e:9.5, bg1:'#0c4a6e', bg2:'#090d16', accent:'#38bdf8', cap:'Ertesi sabah eşyalarını', hi:'KOLİYE KOYDU', cap2:'kovulmayı bekledi.', pose:'coin'},
+    {s:9.5, e:14.5, bg1:'#3b0764', bg2:'#090d16', accent:'#c084fc', cap:'Müdür içeri girdi ve', hi:'TEK SORU', cap2:'sordu: İstifa mı?', pose:'clock'},
+    {s:14.5, e:19.5, bg1:'#450a0a', bg2:'#090d16', accent:'#f43f5e', cap:'Mühendis titreyerek', hi:'EVET', cap2:'dedi.', pose:'plead'},
+    {s:19.5, e:24.0, bg1:'#020617', bg2:'#0f172a', accent:'#22c55e', cap:'Müdür güldü:', hi:'50.000$ EĞİTİMİNE', cap2:'harcadık. Gitme!', pose:'end'},
   ];
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
   window.__AUDIO_EVENTS=[
@@ -82,7 +82,7 @@
     ctx.fillStyle='rgba(255,255,255,0.12)';
     ctx.beginPath(); ctx.roundRect(W/2-115,92,230,40,20); ctx.fill();
     ctx.fillStyle=sc.accent; ctx.font='bold 22px system-ui,sans-serif';
-    ctx.fillText('ZAMANI SATAN ADAM',W/2,119);
+    ctx.fillText('50.000$ HATA',W/2,119);
     // Smooth zoom
     const zoom=1.0+Math.min(0.08,local*0.02);
     drawCharacter(W/2,540,zoom,sc.pose,sc.accent,t);
