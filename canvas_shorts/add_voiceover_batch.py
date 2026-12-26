@@ -8,7 +8,18 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-FOLDERS = ["data_shorts", "data_shorts_seconds", "data_shorts_gold"]
+FOLDERS = [
+    "data_shorts",
+    "data_shorts_seconds",
+    "data_shorts_gold",
+    "data_shorts_steps",
+    "data_shorts_heartbeat",
+    "data_shorts_water",
+    "data_shorts_fold",
+    "data_shorts_sun",
+    "data_shorts_lightning",
+    "data_shorts_ants",
+]
 VOICE = "en-US-AndrewMultilingualNeural"
 
 

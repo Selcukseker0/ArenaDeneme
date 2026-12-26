@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><title>1 Billion Steps</title>
+  <style>html,body{margin:0;width:720px;height:1280px;background:#0b0f19;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W=1080,H=1920,canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  const DATA = {"fps": 30, "duration": 25.0, "palette": {"bg": "#0b0f19", "surface": "#151c2e", "text": "#f8fafc", "muted": "#94a3b8", "normal": "#38bdf8", "shock": "#f43f5e"}, "scenes": [{"start": 0.0, "end": 5.0, "tag": "STEPS CHECK", "bigFrom": 0, "bigTo": 1, "bigSuffix": " BILLION STEPS", "bigFormat": "int", "result": "HOW FAR IS IT?", "tone": "shock", "caption": "How far is one billion steps?"}, {"start": 5.0, "end": 10.0, "tag": "ONE STEP", "bigFrom": 0, "bigTo": 75, "bigSuffix": " CM", "bigFormat": "int", "result": "Average adult stride", "tone": "normal", "caption": "One average step is seventy five centimeters"}, {"start": 10.0, "end": 15.0, "tag": "1 MILLION", "bigFrom": 0, "bigTo": 750, "bigSuffix": " KM", "bigFormat": "int", "result": "Across a whole country", "tone": "normal", "caption": "One million steps is seven hundred fifty kilometers"}, {"start": 15.0, "end": 20.0, "tag": "1 BILLION", "bigFrom": 750, "bigTo": 750000, "bigSuffix": " KM", "bigFormat": "comma", "result": "18.7\u00d7 around Earth", "tone": "shock", "caption": "One billion steps circles Earth eighteen times"}, {"start": 20.0, "end": 25.0, "tag": "TWIST", "bigFrom": 750000, "bigTo": 750000, "bigSuffix": " KM", "bigFormat": "comma", "result": "To the Moon and back", "tone": "shock", "caption": "That is all the way to the Moon and back"}]};
+  let currentT=0;
+  const easeOut=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+  const fmt=(v,f)=>f==='comma'?Math.round(v).toLocaleString('en-US'):String(Math.round(v));
+  function drawRing(cx,cy,lt,accent,progress){
+    ctx.save(); ctx.translate(cx,cy);
+    ctx.strokeStyle='rgba(255,255,255,0.10)'; ctx.lineWidth=26;
+    ctx.beginPath(); ctx.arc(0,0,220,0,Math.PI*2); ctx.stroke();
+    const g=ctx.createLinearGradient(-220,-220,220,220);
+    g.addColorStop(0,'#f8fafc'); g.addColorStop(1,accent);
+    ctx.strokeStyle=g; ctx.lineWidth=26; ctx.lineCap='round';
+    ctx.shadowColor=accent; ctx.shadowBlur=30;
+    const ang=-Math.PI/2+Math.PI*2*progress;
+    ctx.beginPath(); ctx.arc(0,0,220,-Math.PI/2,ang); ctx.stroke();
+    ctx.shadowBlur=0;
+    // Orbiting spark
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.arc(Math.cos(ang)*220,Math.sin(ang)*220,18,0,Math.PI*2); ctx.fill();
+    // Center pulse
+    const pulse=52+Math.sin(lt*4)*8;
+    ctx.fillStyle=accent+'33'; ctx.beginPath(); ctx.arc(0,0,pulse*1.8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=accent; ctx.beginPath(); ctx.arc(0,0,pulse,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  function drawCaption(text,lt,dur,accent,pal){
+    const words=text.split(' '),active=Math.min(words.length-1,Math.floor((lt/Math.max(0.5,dur))*words.length));
+    const lines=[]; for(let i=0;i<words.length;i+=4) lines.push(words.slice(i,i+4));
+    ctx.font='800 56px system-ui'; ctx.textBaseline='middle';
+    const sy=1400-(lines.length-1)*40; let gi=0;
+    for(let li=0;li<lines.length;li++){
+      const line=lines[li],ws=line.map(w=>ctx.measureText(w+' ').width),tot=ws.reduce((a,b)=>a+b,0);
+      let x=W/2-tot/2;
+      for(let wi=0;wi<line.length;wi++){
+        ctx.fillStyle=gi===active?accent:pal.text; ctx.textAlign='left'; ctx.fillText(line[wi],x,sy+li*80);
+        x+=ws[wi]; gi++;
+      }
+    }
+  }
+  function render(t){
+    currentT=t; const pal=DATA.palette;
+    const sc=DATA.scenes.find(s=>t>=s.start&&t<s.end)||DATA.scenes[DATA.scenes.length-1];
+    const dur=sc.end-sc.start,lt=Math.max(0,t-sc.start),accent=sc.tone==='shock'?pal.shock:pal.normal;
+    ctx.fillStyle=pal.bg; ctx.fillRect(0,0,W,H);
+    const g=ctx.createRadialGradient(W/2,900,40,W/2,900,560); g.addColorStop(0,accent+'30'); g.addColorStop(1,'transparent');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.fillStyle=accent; ctx.font='800 34px system-ui'; ctx.fillText(sc.tag,W/2,210);
+    const val=sc.bigFrom+(sc.bigTo-sc.bigFrom)*easeOut(lt/1.1);
+    ctx.fillStyle=pal.text; ctx.font='900 98px system-ui'; ctx.fillText(fmt(val,sc.bigFormat)+sc.bigSuffix,W/2,360);
+    ctx.fillStyle=pal.muted; ctx.font='700 50px system-ui'; ctx.fillText(sc.result,W/2,455);
+    const p=Math.min(1,0.18+(t/DATA.duration)*0.82);
+    drawRing(W/2,900,lt,accent,p);
+    drawCaption(sc.caption,lt,dur,accent,pal);
+    ctx.fillStyle='rgba(255,255,255,0.12)'; ctx.fillRect(90,1590,W-180,10);
+    ctx.fillStyle=accent; ctx.fillRect(90,1590,(W-180)*Math.min(1,t/DATA.duration),10);
+  }
+  window.__renderAt=render; window.__stepFrame=()=>render(currentT+1/DATA.fps);
+  window.__AUDIO_EVENTS=DATA.scenes.map((s,i)=>({t:s.start+0.05,type:i===0?'ding':(s.tone==='shock'?'boom':'whoosh')}));
+  window.__TOTAL_FRAMES=Math.round(DATA.duration*DATA.fps); render(0);
+})();
+</script>
+</body>
+</html>

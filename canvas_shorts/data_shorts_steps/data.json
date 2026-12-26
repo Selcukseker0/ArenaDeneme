@@ -1,0 +1,74 @@
+{
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#f43f5e"
+  },
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "STEPS CHECK",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " BILLION STEPS",
+      "bigFormat": "int",
+      "result": "HOW FAR IS IT?",
+      "tone": "shock",
+      "caption": "How far is one billion steps?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "ONE STEP",
+      "bigFrom": 0,
+      "bigTo": 75,
+      "bigSuffix": " CM",
+      "bigFormat": "int",
+      "result": "Average adult stride",
+      "tone": "normal",
+      "caption": "One average step is seventy five centimeters"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "1 MILLION",
+      "bigFrom": 0,
+      "bigTo": 750,
+      "bigSuffix": " KM",
+      "bigFormat": "int",
+      "result": "Across a whole country",
+      "tone": "normal",
+      "caption": "One million steps is seven hundred fifty kilometers"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "1 BILLION",
+      "bigFrom": 750,
+      "bigTo": 750000,
+      "bigSuffix": " KM",
+      "bigFormat": "comma",
+      "result": "18.7\u00d7 around Earth",
+      "tone": "shock",
+      "caption": "One billion steps circles Earth eighteen times"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "TWIST",
+      "bigFrom": 750000,
+      "bigTo": 750000,
+      "bigSuffix": " KM",
+      "bigFormat": "comma",
+      "result": "To the Moon and back",
+      "tone": "shock",
+      "caption": "That is all the way to the Moon and back"
+    }
+  ]
+}

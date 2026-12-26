@@ -1,0 +1,74 @@
+{
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#f43f5e"
+  },
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "NATURE CHECK",
+      "bigFrom": 0,
+      "bigTo": 20,
+      "bigSuffix": " QUADRILLION",
+      "bigFormat": "int",
+      "result": "HOW MANY ANTS?",
+      "tone": "shock",
+      "caption": "How many ants live on planet Earth?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "PER HUMAN",
+      "bigFrom": 0,
+      "bigTo": 2500000,
+      "bigSuffix": " ANTS",
+      "bigFormat": "comma",
+      "result": "For every single person",
+      "tone": "normal",
+      "caption": "Two point five million ants for every human"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "TOTAL WEIGHT",
+      "bigFrom": 0,
+      "bigTo": 12000000,
+      "bigSuffix": " TONS",
+      "bigFormat": "comma",
+      "result": "Dry carbon mass",
+      "tone": "shock",
+      "caption": "They weigh about twelve million tons combined"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "MORE THAN",
+      "bigFrom": 0,
+      "bigTo": 100,
+      "bigSuffix": "% BIRDS",
+      "bigFormat": "int",
+      "result": "Wild birds & mammals",
+      "tone": "shock",
+      "caption": "More than all wild birds and mammals combined"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "SMALL BUT",
+      "bigFrom": 20,
+      "bigTo": 20,
+      "bigSuffix": " QUADRILLION",
+      "bigFormat": "int",
+      "result": "Running the planet",
+      "tone": "shock",
+      "caption": "Tiny creatures carrying the entire ecosystem"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#facc15"
+  },
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "STORM CHECK",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " BOLT",
+      "bigFormat": "int",
+      "result": "HOW HOT IS IT?",
+      "tone": "shock",
+      "caption": "How hot is a single bolt of lightning?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "SUN SURFACE",
+      "bigFrom": 0,
+      "bigTo": 5500,
+      "bigSuffix": " \u00b0C",
+      "bigFormat": "comma",
+      "result": "Already blinding hot",
+      "tone": "normal",
+      "caption": "The Sun surface is fifty five hundred degrees"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "LIGHTNING",
+      "bigFrom": 5500,
+      "bigTo": 30000,
+      "bigSuffix": " \u00b0C",
+      "bigFormat": "comma",
+      "result": "5\u00d7 hotter than Sun!",
+      "tone": "shock",
+      "caption": "Lightning hits thirty thousand degrees celsius"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "SPEED",
+      "bigFrom": 0,
+      "bigTo": 300000,
+      "bigSuffix": " KM/H",
+      "bigFormat": "comma",
+      "result": "Faster than jets",
+      "tone": "normal",
+      "caption": "It travels faster than any jet ever built"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "BLINK",
+      "bigFrom": 30000,
+      "bigTo": 30000,
+      "bigSuffix": " \u00b0C",
+      "bigFormat": "comma",
+      "result": "In one millisecond",
+      "tone": "shock",
+      "caption": "All of that energy in a single blink"
+    }
+  ]
+}
