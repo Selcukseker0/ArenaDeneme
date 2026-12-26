@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><title>All the Gold Ever Mined — Veri Shorts</title>
+  <style>html,body{margin:0;width:720px;height:1280px;background:#0b0f19;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W=1080,H=1920,canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  const DATA = {
+    fps: 30, duration: 28,
+    palette: { bg:'#0b0f19', surface:'#151c2e', text:'#f8fafc', muted:'#94a3b8', normal:'#38bdf8', shock:'#facc15' },
+    scenes: [
+      { id:'hook', start:0.0, end:4.0, tag:'GOLD CHECK', bigFrom:0, bigTo:100, bigSuffix:'% OF GOLD', bigFormat:'int', result:'HOW BIG IS IT?', tone:'shock', visual:'gold_bar', caption:'How big is all the gold ever mined?' },
+      { id:'weight', start:4.0, end:9.0, tag:'TOTAL MINED', bigFrom:0, bigTo:212000, bigSuffix:' TONS', bigFormat:'comma', result:'Throughout all history', tone:'normal', visual:'gold_bar', caption:'Around two hundred twelve thousand tons total' },
+      { id:'cube', start:9.0, end:16.0, tag:'MELTED TOGETHER', bigFrom:0, bigTo:22, bigSuffix:' METERS', bigFormat:'int', result:'One single solid cube', tone:'shock', visual:'gold_cube', caption:'Melted into a cube just twenty two meters wide' },
+      { id:'pools', start:16.0, end:24.0, tag:'EASY COMPARISON', bigFrom:0, bigTo:3, bigSuffix:'.5 POOLS', bigFormat:'int', result:'Olympic swimming pools', tone:'shock', visual:'pools', caption:'It fills less than four Olympic swimming pools' },
+      { id:'loop', start:24.0, end:28.0, tag:'GOLD CHECK', bigFrom:100, bigTo:100, bigSuffix:'% OF GOLD', bigFormat:'int', result:'HOW BIG IS IT?', tone:'shock', visual:'gold_bar', caption:'Every ring and bar fits right here' }
+    ]
+  };
+  let currentT=0;
+  const easeOut=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+  const fmt=(v,f)=>f==='comma'?Math.round(v).toLocaleString('en-US'):String(Math.round(v));
+  function drawVisual(kind,cx,cy,lt,accent,pal){
+    const p=easeOut(lt/0.55); ctx.save(); ctx.translate(cx,cy+(1-p)*45+Math.sin(lt*2.2)*8); ctx.globalAlpha=p;
+    if(kind==='gold_bar'){
+      ctx.fillStyle='#ca8a04'; ctx.beginPath(); ctx.moveTo(-210,80); ctx.lineTo(-155,-70); ctx.lineTo(155,-70); ctx.lineTo(210,80); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#facc15'; ctx.shadowColor='#facc15'; ctx.shadowBlur=28;
+      ctx.beginPath(); ctx.moveTo(-175,45); ctx.lineTo(-135,-55); ctx.lineTo(135,-55); ctx.lineTo(175,45); ctx.closePath(); ctx.fill(); ctx.shadowBlur=0;
+      ctx.fillStyle='#713f12'; ctx.font='900 58px system-ui'; ctx.textAlign='center'; ctx.fillText('999.9',0,15);
+    } else if(kind==='gold_cube'){
+      // 3D isometric gold cube
+      ctx.fillStyle='#fde047'; ctx.beginPath(); ctx.moveTo(0,-185); ctx.lineTo(170,-90); ctx.lineTo(0,5); ctx.lineTo(-170,-90); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#eab308'; ctx.beginPath(); ctx.moveTo(-170,-90); ctx.lineTo(0,5); ctx.lineTo(0,185); ctx.lineTo(-170,90); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#a16207'; ctx.beginPath(); ctx.moveTo(170,-90); ctx.lineTo(0,5); ctx.lineTo(0,185); ctx.lineTo(170,90); ctx.closePath(); ctx.fill();
+      ctx.fillStyle=pal.text; ctx.font='900 40px system-ui'; ctx.textAlign='center'; ctx.fillText('22m × 22m × 22m',0,245);
+    } else if(kind==='pools'){
+      for(let i=0;i<4;i++){
+        const py=-165+i*95;
+        ctx.fillStyle='#0284c7'; ctx.beginPath(); ctx.roundRect(-240,py,480,68,14); ctx.fill();
+        ctx.fillStyle=i<3?'#facc15':'#facc15aa';
+        ctx.beginPath(); ctx.roundRect(-240,py,i<3?480:240,68,14); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  function drawCaption(text,lt,dur,accent,pal){
+    const words=text.split(' '),active=Math.min(words.length-1,Math.floor((lt/Math.max(0.5,dur))*words.length));
+    const lines=[]; for(let i=0;i<words.length;i+=4) lines.push(words.slice(i,i+4));
+    ctx.font='800 56px system-ui'; ctx.textBaseline='middle';
+    const sy=1400-(lines.length-1)*40; let gi=0;
+    for(let li=0;li<lines.length;li++){
+      const line=lines[li],ws=line.map(w=>ctx.measureText(w+' ').width),tot=ws.reduce((a,b)=>a+b,0);
+      let x=W/2-tot/2;
+      for(let wi=0;wi<line.length;wi++){
+        ctx.fillStyle=gi===active?accent:pal.text; ctx.textAlign='left'; ctx.fillText(line[wi],x,sy+li*80);
+        x+=ws[wi]; gi++;
+      }
+    }
+  }
+  function render(t){
+    currentT=t; const pal=DATA.palette;
+    const sc=DATA.scenes.find(s=>t>=s.start&&t<s.end)||DATA.scenes[DATA.scenes.length-1];
+    const dur=sc.end-sc.start,lt=Math.max(0,t-sc.start),accent=sc.tone==='shock'?pal.shock:pal.normal;
+    ctx.fillStyle=pal.bg; ctx.fillRect(0,0,W,H);
+    const g=ctx.createRadialGradient(W/2,900,40,W/2,900,520); g.addColorStop(0,accent+'28'); g.addColorStop(1,'transparent');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.fillStyle=accent; ctx.font='800 34px system-ui'; ctx.fillText(sc.tag,W/2,210);
+    const val=sc.bigFrom+(sc.bigTo-sc.bigFrom)*easeOut(lt/1.1);
+    ctx.fillStyle=pal.text; ctx.font='900 100px system-ui'; ctx.fillText(fmt(val,sc.bigFormat)+sc.bigSuffix,W/2,360);
+    ctx.fillStyle=pal.muted; ctx.font='700 50px system-ui'; ctx.fillText(sc.result,W/2,455);
+    drawVisual(sc.visual,W/2,900,lt,accent,pal);
+    drawCaption(sc.caption,lt,dur,accent,pal);
+    ctx.fillStyle='rgba(255,255,255,0.12)'; ctx.fillRect(90,1590,W-180,10);
+    ctx.fillStyle=accent; ctx.fillRect(90,1590,(W-180)*Math.min(1,t/DATA.duration),10);
+  }
+  window.__renderAt=render; window.__stepFrame=()=>render(currentT+1/DATA.fps);
+  window.__AUDIO_EVENTS=DATA.scenes.map((s,i)=>({t:s.start+0.05,type:i===0?'ding':(s.tone==='shock'?'boom':'whoosh')}));
+  window.__TOTAL_FRAMES=Math.round(DATA.duration*DATA.fps); render(0);
+})();
+</script>
+</body>
+</html>

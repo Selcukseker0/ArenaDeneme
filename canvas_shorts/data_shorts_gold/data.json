@@ -1,0 +1,19 @@
+{
+  "fps": 30,
+  "duration": 28,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#facc15"
+  },
+  "scenes": [
+    { "id": "hook", "start": 0.0, "end": 4.0, "tag": "GOLD CHECK", "bigPrefix": "", "bigFrom": 0, "bigTo": 100, "bigSuffix": "% OF GOLD", "bigFormat": "int", "result": "HOW BIG IS IT?", "tone": "shock", "visual": "gold_bar", "caption": "How big is all the gold ever mined?" },
+    { "id": "weight", "start": 4.0, "end": 9.0, "tag": "TOTAL MINED", "bigPrefix": "", "bigFrom": 0, "bigTo": 212000, "bigSuffix": " TONS", "bigFormat": "comma", "result": "Throughout all history", "tone": "normal", "visual": "gold_bar", "caption": "Around two hundred twelve thousand tons total" },
+    { "id": "cube", "start": 9.0, "end": 16.0, "tag": "MELTED TOGETHER", "bigPrefix": "", "bigFrom": 0, "bigTo": 22, "bigSuffix": " METERS", "bigFormat": "int", "result": "One single solid cube", "tone": "shock", "visual": "gold_cube", "caption": "Melted into a cube just twenty two meters wide" },
+    { "id": "pools", "start": 16.0, "end": 24.0, "tag": "EASY COMPARISON", "bigPrefix": "", "bigFrom": 0, "bigTo": 3, "bigSuffix": ".5 POOLS", "bigFormat": "int", "result": "Olympic swimming pools", "tone": "shock", "visual": "pools", "caption": "It fills less than four Olympic swimming pools" },
+    { "id": "loop", "start": 24.0, "end": 28.0, "tag": "GOLD CHECK", "bigPrefix": "", "bigFrom": 100, "bigTo": 100, "bigSuffix": "% OF GOLD", "bigFormat": "int", "result": "HOW BIG IS IT?", "tone": "shock", "visual": "gold_bar", "caption": "Every ring and bar fits right here" }
+  ]
+}
