@@ -203,15 +203,13 @@
   }
 
   window.__renderAt = render;
-  window.__stepFrame = () => render(currentT + 1 / (DATA ? DATA.fps : 30));
-
-  fetch('./data.json')
-    .then(r => r.json())
-    .then(d => {
-      DATA = d;
-      window.__TOTAL_FRAMES = Math.round(d.duration * d.fps);
-      render(0);
-    });
+  window.__stepFrame = () => render(currentT + 1 / DATA.fps);
+  window.__AUDIO_EVENTS = DATA.scenes.map((s, i) => ({
+    t: s.start + 0.05,
+    type: i === 0 ? 'ding' : (s.tone === 'shock' ? 'boom' : 'whoosh')
+  }));
+  window.__TOTAL_FRAMES = Math.round(DATA.duration * DATA.fps);
+  render(0);
 })();
 </script>
 </body>
