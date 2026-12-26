@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><title>1 Trillion Seconds — Veri Shorts</title>
+  <style>html,body{margin:0;width:720px;height:1280px;background:#0b0f19;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W=1080,H=1920,canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  const DATA = {
+    fps: 30, duration: 29,
+    palette: { bg:'#0b0f19', surface:'#151c2e', text:'#f8fafc', muted:'#94a3b8', normal:'#38bdf8', shock:'#f59e0b' },
+    scenes: [
+      { id:'hook', start:0.0, end:4.0, tag:'TIME SCALE', bigFrom:0, bigTo:1, bigSuffix:' TRILLION SEC', bigFormat:'int', result:'HOW LONG IS IT?', tone:'shock', visual:'clock_big', caption:'How long is one trillion seconds?' },
+      { id:'thousand', start:4.0, end:8.0, tag:'1,000 SECONDS', bigFrom:0, bigTo:17, bigSuffix:' MINUTES', bigFormat:'int', result:'One coffee break', tone:'normal', visual:'coffee', caption:'One thousand seconds is seventeen minutes' },
+      { id:'million', start:8.0, end:12.5, tag:'1,000,000 SECONDS', bigFrom:0, bigTo:11, bigSuffix:' DAYS', bigFormat:'int', result:'Less than two weeks', tone:'normal', visual:'calendar', caption:'One million seconds is eleven days' },
+      { id:'billion', start:12.5, end:17.5, tag:'1,000,000,000 SECONDS', bigFrom:1, bigTo:32, bigSuffix:' YEARS', bigFormat:'int', result:'Nearly half a lifetime', tone:'normal', visual:'hourglass', caption:'One billion seconds is thirty two years' },
+      { id:'trillion', start:17.5, end:25.0, tag:'1,000,000,000,000 SECONDS', bigFrom:32, bigTo:31709, bigSuffix:' YEARS', bigFormat:'comma', result:'Older than human farming', tone:'shock', visual:'timeline', caption:'One trillion seconds is thirty one thousand years' },
+      { id:'loop', start:25.0, end:29.0, tag:'TIME SCALE', bigFrom:1, bigTo:1, bigSuffix:' TRILLION SEC', bigFormat:'int', result:'HOW LONG IS IT?', tone:'shock', visual:'clock_big', caption:'Now think about that again' }
+    ]
+  };
+  let currentT=0;
+  const easeOut=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+  const fmt=(v,f)=>f==='comma'?Math.round(v).toLocaleString('en-US'):String(Math.round(v));
+  function drawVisual(kind,cx,cy,lt,accent,pal){
+    const p=easeOut(lt/0.55); ctx.save(); ctx.translate(cx,cy+(1-p)*45+Math.sin(lt*2.2)*8); ctx.globalAlpha=p;
+    if(kind==='clock_big'){
+      ctx.strokeStyle=accent; ctx.lineWidth=14; ctx.shadowColor=accent; ctx.shadowBlur=28;
+      ctx.beginPath(); ctx.arc(0,0,175,0,Math.PI*2); ctx.stroke(); ctx.shadowBlur=0;
+      ctx.strokeStyle=pal.text; ctx.lineWidth=10; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(lt*3-1.5)*110,Math.sin(lt*3-1.5)*110); ctx.stroke();
+      ctx.strokeStyle=accent; ctx.lineWidth=7;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(lt*12-1.5)*140,Math.sin(lt*12-1.5)*140); ctx.stroke();
+    } else if(kind==='coffee'){
+      ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.roundRect(-100,-70,200,190,26); ctx.fill();
+      ctx.strokeStyle='#f8fafc'; ctx.lineWidth=18; ctx.beginPath(); ctx.arc(110,20,46,-1.2,1.2); ctx.stroke();
+      ctx.fillStyle='#92400e'; ctx.fillRect(-85,-55,170,26);
+    } else if(kind==='calendar'){
+      ctx.fillStyle=pal.surface; ctx.strokeStyle=accent; ctx.lineWidth=10;
+      ctx.beginPath(); ctx.roundRect(-155,-145,310,290,26); ctx.fill(); ctx.stroke();
+      ctx.fillStyle=accent; ctx.fillRect(-155,-145,310,76);
+      ctx.fillStyle=pal.text; ctx.font='900 130px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('11',0,42);
+    } else if(kind==='hourglass'){
+      ctx.strokeStyle=accent; ctx.lineWidth=14; ctx.fillStyle='rgba(56,189,248,0.22)';
+      ctx.beginPath(); ctx.moveTo(-120,-160); ctx.lineTo(120,-160); ctx.lineTo(0,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-120,160); ctx.lineTo(120,160); ctx.lineTo(0,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if(kind==='timeline'){
+      ctx.strokeStyle=pal.muted; ctx.lineWidth=12; ctx.beginPath(); ctx.moveTo(-360,0); ctx.lineTo(360,0); ctx.stroke();
+      ctx.strokeStyle=accent; ctx.lineWidth=14; ctx.beginPath(); ctx.moveTo(-360,0); ctx.lineTo(-360+720*easeOut(lt/1.8),0); ctx.stroke();
+      ctx.fillStyle=accent; ctx.beginPath(); ctx.arc(-360,0,22,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(360,0,26,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=pal.text; ctx.font='800 32px system-ui'; ctx.textAlign='center';
+      ctx.fillText('31,709 BC',-290,62); ctx.fillText('TODAY',300,62);
+    }
+    ctx.restore();
+  }
+  function drawCaption(text,lt,dur,accent,pal){
+    const words=text.split(' '),active=Math.min(words.length-1,Math.floor((lt/Math.max(0.5,dur))*words.length));
+    const lines=[]; for(let i=0;i<words.length;i+=4) lines.push(words.slice(i,i+4));
+    ctx.font='800 56px system-ui'; ctx.textBaseline='middle';
+    const sy=1400-(lines.length-1)*40; let gi=0;
+    for(let li=0;li<lines.length;li++){
+      const line=lines[li],ws=line.map(w=>ctx.measureText(w+' ').width),tot=ws.reduce((a,b)=>a+b,0);
+      let x=W/2-tot/2;
+      for(let wi=0;wi<line.length;wi++){
+        ctx.fillStyle=gi===active?accent:pal.text; ctx.textAlign='left'; ctx.fillText(line[wi],x,sy+li*80);
+        x+=ws[wi]; gi++;
+      }
+    }
+  }
+  function render(t){
+    currentT=t; const pal=DATA.palette;
+    const sc=DATA.scenes.find(s=>t>=s.start&&t<s.end)||DATA.scenes[DATA.scenes.length-1];
+    const dur=sc.end-sc.start,lt=Math.max(0,t-sc.start),accent=sc.tone==='shock'?pal.shock:pal.normal;
+    ctx.fillStyle=pal.bg; ctx.fillRect(0,0,W,H);
+    const g=ctx.createRadialGradient(W/2,900,40,W/2,900,520); g.addColorStop(0,accent+'28'); g.addColorStop(1,'transparent');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.fillStyle=accent; ctx.font='800 34px system-ui'; ctx.fillText(sc.tag,W/2,210);
+    const val=sc.bigFrom+(sc.bigTo-sc.bigFrom)*easeOut(lt/1.1);
+    ctx.fillStyle=pal.text; ctx.font='900 100px system-ui'; ctx.fillText(fmt(val,sc.bigFormat)+sc.bigSuffix,W/2,360);
+    ctx.fillStyle=pal.muted; ctx.font='700 50px system-ui'; ctx.fillText(sc.result,W/2,455);
+    drawVisual(sc.visual,W/2,900,lt,accent,pal);
+    drawCaption(sc.caption,lt,dur,accent,pal);
+    ctx.fillStyle='rgba(255,255,255,0.12)'; ctx.fillRect(90,1590,W-180,10);
+    ctx.fillStyle=accent; ctx.fillRect(90,1590,(W-180)*Math.min(1,t/DATA.duration),10);
+  }
+  window.__renderAt=render; window.__stepFrame=()=>render(currentT+1/DATA.fps);
+  window.__AUDIO_EVENTS=DATA.scenes.map((s,i)=>({t:s.start+0.05,type:i===0?'ding':(s.tone==='shock'?'boom':'whoosh')}));
+  window.__TOTAL_FRAMES=Math.round(DATA.duration*DATA.fps); render(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "fps": 30,
+  "duration": 29,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#f59e0b"
+  },
+  "scenes": [
+    { "id": "hook", "start": 0.0, "end": 4.0, "tag": "TIME SCALE", "bigPrefix": "", "bigFrom": 0, "bigTo": 1, "bigSuffix": " TRILLION SEC", "bigFormat": "int", "result": "HOW LONG IS IT?", "tone": "shock", "visual": "clock_big", "caption": "How long is one trillion seconds?" },
+    { "id": "thousand", "start": 4.0, "end": 8.0, "tag": "1,000 SECONDS", "bigPrefix": "", "bigFrom": 0, "bigTo": 17, "bigSuffix": " MINUTES", "bigFormat": "int", "result": "One coffee break", "tone": "normal", "visual": "coffee", "caption": "One thousand seconds is seventeen minutes" },
+    { "id": "million", "start": 8.0, "end": 12.5, "tag": "1,000,000 SECONDS", "bigPrefix": "", "bigFrom": 0, "bigTo": 11, "bigSuffix": " DAYS", "bigFormat": "int", "result": "Less than two weeks", "tone": "normal", "visual": "calendar", "caption": "One million seconds is eleven days" },
+    { "id": "billion", "start": 12.5, "end": 17.5, "tag": "1,000,000,000 SECONDS", "bigPrefix": "", "bigFrom": 1, "bigTo": 32, "bigSuffix": " YEARS", "bigFormat": "int", "result": "Nearly half a lifetime", "tone": "normal", "visual": "hourglass", "caption": "One billion seconds is thirty two years" },
+    { "id": "trillion", "start": 17.5, "end": 25.0, "tag": "1,000,000,000,000 SECONDS", "bigPrefix": "", "bigFrom": 32, "bigTo": 31709, "bigSuffix": " YEARS", "bigFormat": "comma", "result": "Older than human farming", "tone": "shock", "visual": "timeline", "caption": "One trillion seconds is thirty one thousand years" },
+    { "id": "loop", "start": 25.0, "end": 29.0, "tag": "TIME SCALE", "bigPrefix": "", "bigFrom": 1, "bigTo": 1, "bigSuffix": " TRILLION SEC", "bigFormat": "int", "result": "HOW LONG IS IT?", "tone": "shock", "visual": "clock_big", "caption": "Now think about that again" }
+  ]
+}
