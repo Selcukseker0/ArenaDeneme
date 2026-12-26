@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Vektör Storytelling — Zamanı Satan Adam</title>
+  <style>html,body{margin:0;background:#090d16;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const SCENES=[
+    {s:0, e:4.5, bg1:'#1e1b4b', bg2:'#0f172a', accent:'#facc15', cap:'Bir adam her gün', hi:'1 SAATİNİ', cap2:'satıyordu.', pose:'walk'},
+    {s:4.5, e:9.5, bg1:'#0c4a6e', bg2:'#090d16', accent:'#38bdf8', cap:'Karşılığında cebine', hi:'1.000 TL', cap2:'giriyordu.', pose:'coin'},
+    {s:9.5, e:14.5, bg1:'#3b0764', bg2:'#090d16', accent:'#c084fc', cap:'Yıllar geçti.', hi:'SAÇLARI AĞARDI', cap2:'ama zengindi.', pose:'clock'},
+    {s:14.5, e:19.5, bg1:'#450a0a', bg2:'#090d16', accent:'#f43f5e', cap:'Sonunda geri almak için', hi:'TÜM SERVETİNİ', cap2:'teklif etti.', pose:'plead'},
+    {s:19.5, e:24.0, bg1:'#020617', bg2:'#0f172a', accent:'#facc15', cap:'Satıcı gülümsedi:', hi:'SATILIK DEĞİL', cap2:'dedi.', pose:'end'},
+  ];
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  window.__AUDIO_EVENTS=[
+    {t:0.1,type:'ding'},{t:4.5,type:'tick'},{t:9.5,type:'whoosh'},{t:14.5,type:'beep'},{t:19.5,type:'boom'}
+  ];
+  let t=0;
+  function drawCharacter(cx,cy,scale,pose,accent,time){
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.scale(scale,scale);
+    // Soft shadow under character
+    ctx.fillStyle='rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(0,175,68,16,0,0,Math.PI*2); ctx.fill();
+    // Subtle breathing
+    const breath=Math.sin(time*2.6)*4;
+    // Scarf / glow accent
+    ctx.fillStyle=accent;
+    ctx.beginPath(); ctx.roundRect(-24,-10+breath,48,18,8); ctx.fill();
+    // Coat body (clean silhouette)
+    ctx.fillStyle='#f8fafc';
+    ctx.beginPath(); ctx.roundRect(-34,4+breath,68,118,22); ctx.fill();
+    // Legs (animated walk on scene 1)
+    const swing=pose==='walk'?Math.sin(time*6)*18:0;
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=14; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-16,118+breath); ctx.lineTo(-16+swing,170); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(16,118+breath); ctx.lineTo(16-swing,170); ctx.stroke();
+    // Head
+    ctx.fillStyle='#f8fafc';
+    ctx.beginPath(); ctx.arc(0,-48+breath,36,0,Math.PI*2); ctx.fill();
+    // Expressive minimal eyes
+    ctx.fillStyle='#0f172a';
+    ctx.beginPath(); ctx.arc(-12,-50+breath,4.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(12,-50+breath,4.5,0,Math.PI*2); ctx.fill();
+    // Scene props
+    if(pose==='coin'){
+      ctx.fillStyle='#facc15'; ctx.shadowColor='#facc15'; ctx.shadowBlur=22;
+      ctx.beginPath(); ctx.arc(76,-10+Math.sin(time*4)*12,24,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur=0;
+    } else if(pose==='clock'){
+      ctx.strokeStyle=accent; ctx.lineWidth=6;
+      ctx.beginPath(); ctx.arc(0,-145,42,0,Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,-145); ctx.lineTo(Math.cos(time*5)*28,-145+Math.sin(time*5)*28); ctx.stroke();
+    } else if(pose==='plead'){
+      ctx.strokeStyle='#f8fafc'; ctx.lineWidth=12;
+      ctx.beginPath(); ctx.moveTo(28,28+breath); ctx.lineTo(78,-12+breath); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function step(){
+    t+=DT;
+    const sc=SCENES.find(s=>t>=s.s&&t<s.e)||SCENES[SCENES.length-1];
+    const local=t-sc.s;
+    const grad=ctx.createLinearGradient(0,0,W,H);
+    grad.addColorStop(0,sc.bg1); grad.addColorStop(1,sc.bg2);
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+    // Subtle drifting bokeh
+    for(let i=0;i<28;i++){
+      const bx=(i*193+Math.floor(t*16))%W;
+      const by=(i*277+Math.floor(t*22))%H;
+      ctx.fillStyle=`rgba(255,255,255,${0.05+(i%3)*0.04})`;
+      ctx.beginPath(); ctx.arc(bx,by,2+(i%5),0,Math.PI*2); ctx.fill();
+    }
+    // Scene number pill
+    ctx.textAlign='center';
+    ctx.fillStyle='rgba(255,255,255,0.12)';
+    ctx.beginPath(); ctx.roundRect(W/2-115,92,230,40,20); ctx.fill();
+    ctx.fillStyle=sc.accent; ctx.font='bold 22px system-ui,sans-serif';
+    ctx.fillText('ZAMANI SATAN ADAM',W/2,119);
+    // Smooth zoom
+    const zoom=1.0+Math.min(0.08,local*0.02);
+    drawCharacter(W/2,540,zoom,sc.pose,sc.accent,t);
+    // Kinetic caption block
+    const fade=Math.min(1,local/0.35);
+    ctx.globalAlpha=fade;
+    ctx.fillStyle='#e2e8f0'; ctx.font='bold 42px system-ui,sans-serif';
+    ctx.fillText(sc.cap,W/2,920);
+    ctx.save(); ctx.shadowColor=sc.accent; ctx.shadowBlur=18;
+    ctx.fillStyle=sc.accent; ctx.font='900 58px system-ui,sans-serif';
+    ctx.fillText(sc.hi,W/2,994);
+    ctx.restore();
+    ctx.fillStyle='#e2e8f0'; ctx.font='bold 42px system-ui,sans-serif';
+    ctx.fillText(sc.cap2,W/2,1064);
+    ctx.globalAlpha=1;
+    // Bottom progress bar
+    ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(80,1170,W-160,8);
+    ctx.fillStyle=sc.accent; ctx.fillRect(80,1170,(W-160)*Math.min(1,t/TOTAL_S),8);
+  }
+  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>
