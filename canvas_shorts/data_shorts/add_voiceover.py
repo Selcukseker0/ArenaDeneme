@@ -3,8 +3,20 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
 import subprocess
 from pathlib import Path
+
+
+def resolve_ffmpeg() -> str:
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
 
 ROOT = Path(__file__).resolve().parent
 DATA = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
@@ -29,7 +41,7 @@ def main() -> int:
         return 1
     asyncio.run(synth())
     cmd = [
-        "ffmpeg", "-y",
+        resolve_ffmpeg(), "-y",
         "-i", str(VIDEO_IN),
         "-i", str(VOICE_MP3),
         "-filter_complex", "[0:a]volume=0.32[sfx];[1:a]volume=1.0[vo];[sfx][vo]amix=inputs=2:duration=first[a]",
