@@ -27,33 +27,74 @@
   function drawVisual(kind,cx,cy,lt,accent,pal){
     const p=easeOut(lt/0.55); ctx.save(); ctx.translate(cx,cy+(1-p)*45+Math.sin(lt*2.2)*8); ctx.globalAlpha=p;
     if(kind==='clock_big'){
-      ctx.strokeStyle=accent; ctx.lineWidth=14; ctx.shadowColor=accent; ctx.shadowBlur=28;
-      ctx.beginPath(); ctx.arc(0,0,175,0,Math.PI*2); ctx.stroke(); ctx.shadowBlur=0;
-      ctx.strokeStyle=pal.text; ctx.lineWidth=10; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(lt*3-1.5)*110,Math.sin(lt*3-1.5)*110); ctx.stroke();
-      ctx.strokeStyle=accent; ctx.lineWidth=7;
-      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(lt*12-1.5)*140,Math.sin(lt*12-1.5)*140); ctx.stroke();
+      // Outer metallic bezel + radial dial
+      const bezel=ctx.createLinearGradient(-190,-190,190,190);
+      bezel.addColorStop(0,'#fde68a'); bezel.addColorStop(0.5,accent); bezel.addColorStop(1,'#78350f');
+      ctx.fillStyle='#0f172a'; ctx.strokeStyle=bezel; ctx.lineWidth=18;
+      ctx.shadowColor=accent; ctx.shadowBlur=32;
+      ctx.beginPath(); ctx.arc(0,0,185,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.shadowBlur=0;
+      // 12 crisp tick marks
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI/6,r1=i%3===0?140:154,r2=166;
+        ctx.strokeStyle=i%3===0?'#f8fafc':'#64748b'; ctx.lineWidth=i%3===0?8:4;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a)*r1,Math.sin(a)*r1); ctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2); ctx.stroke();
+      }
+      ctx.strokeStyle=pal.text; ctx.lineWidth=11; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(lt*1.5-1.5)*95,Math.sin(lt*1.5-1.5)*95); ctx.stroke();
+      ctx.strokeStyle=accent; ctx.lineWidth=6;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(lt*9-1.5)*136,Math.sin(lt*9-1.5)*136); ctx.stroke();
+      ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.arc(0,0,12,0,Math.PI*2); ctx.fill();
     } else if(kind==='coffee'){
-      ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.roundRect(-100,-70,200,190,26); ctx.fill();
-      ctx.strokeStyle='#f8fafc'; ctx.lineWidth=18; ctx.beginPath(); ctx.arc(110,20,46,-1.2,1.2); ctx.stroke();
-      ctx.fillStyle='#92400e'; ctx.fillRect(-85,-55,170,26);
+      // Saucer + ceramic cup gradient + animated steam curls
+      ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(0,138,165,24,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#cbd5e1'; ctx.beginPath(); ctx.ellipse(0,126,155,22,0,0,Math.PI*2); ctx.fill();
+      const cupG=ctx.createLinearGradient(-105,0,105,0);
+      cupG.addColorStop(0,'#e2e8f0'); cupG.addColorStop(0.35,'#ffffff'); cupG.addColorStop(1,'#94a3b8');
+      ctx.fillStyle=cupG; ctx.beginPath(); ctx.roundRect(-105,-65,210,185,[14,14,48,48]); ctx.fill();
+      ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=20; ctx.beginPath(); ctx.arc(112,20,44,-1.25,1.25); ctx.stroke();
+      ctx.fillStyle='#451a03'; ctx.beginPath(); ctx.ellipse(0,-58,92,16,0,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.45)'; ctx.lineWidth=7; ctx.lineCap='round';
+      for(let s=-1;s<=1;s++){
+        const sy=Math.sin(lt*3+s)*12;
+        ctx.beginPath(); ctx.moveTo(s*42,-88); ctx.bezierCurveTo(s*42-16,-125+sy,s*42+16,-155-sy,s*42,-185); ctx.stroke();
+      }
     } else if(kind==='calendar'){
-      ctx.fillStyle=pal.surface; ctx.strokeStyle=accent; ctx.lineWidth=10;
-      ctx.beginPath(); ctx.roundRect(-155,-145,310,290,26); ctx.fill(); ctx.stroke();
-      ctx.fillStyle=accent; ctx.fillRect(-155,-145,310,76);
-      ctx.fillStyle=pal.text; ctx.font='900 130px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('11',0,42);
+      ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.roundRect(-152,-130,320,300,28); ctx.fill();
+      ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.roundRect(-160,-145,320,295,28); ctx.fill();
+      ctx.fillStyle=accent; ctx.beginPath(); ctx.roundRect(-160,-145,320,82,[28,28,0,0]); ctx.fill();
+      // Binding rings
+      ctx.fillStyle='#0f172a';
+      ctx.beginPath(); ctx.roundRect(-95,-168,26,46,12); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(69,-168,26,46,12); ctx.fill();
+      ctx.fillStyle='#ffffff'; ctx.font='800 32px system-ui'; ctx.textAlign='center'; ctx.fillText('DAYS',0,-102);
+      ctx.fillStyle='#0f172a'; ctx.font='900 148px system-ui'; ctx.textBaseline='middle'; ctx.fillText('11',0,48);
     } else if(kind==='hourglass'){
-      ctx.strokeStyle=accent; ctx.lineWidth=14; ctx.fillStyle='rgba(56,189,248,0.22)';
-      ctx.beginPath(); ctx.moveTo(-120,-160); ctx.lineTo(120,-160); ctx.lineTo(0,0); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-120,160); ctx.lineTo(120,160); ctx.lineTo(0,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Wooden caps + glass bulbs + glowing sand flow
+      ctx.fillStyle='#b45309';
+      ctx.beginPath(); ctx.roundRect(-150,-182,300,28,10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(-150,154,300,28,10); ctx.fill();
+      ctx.fillStyle='rgba(56,189,248,0.12)'; ctx.strokeStyle='#bae6fd'; ctx.lineWidth=8;
+      ctx.beginPath(); ctx.moveTo(-125,-154); ctx.lineTo(125,-154); ctx.quadraticCurveTo(95,-45,10,0); ctx.lineTo(-10,0); ctx.quadraticCurveTo(-95,-45,-125,-154); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-125,154); ctx.lineTo(125,154); ctx.quadraticCurveTo(95,45,10,0); ctx.lineTo(-10,0); ctx.quadraticCurveTo(-95,45,-125,154); ctx.fill(); ctx.stroke();
+      // Sand
+      ctx.fillStyle='#facc15';
+      ctx.beginPath(); ctx.moveTo(-78,-85); ctx.lineTo(78,-85); ctx.lineTo(0,-12); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-98,150); ctx.lineTo(98,150); ctx.lineTo(0,68); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-3,-10,6,92);
     } else if(kind==='timeline'){
-      ctx.strokeStyle=pal.muted; ctx.lineWidth=12; ctx.beginPath(); ctx.moveTo(-360,0); ctx.lineTo(360,0); ctx.stroke();
-      ctx.strokeStyle=accent; ctx.lineWidth=14; ctx.beginPath(); ctx.moveTo(-360,0); ctx.lineTo(-360+720*easeOut(lt/1.8),0); ctx.stroke();
-      ctx.fillStyle=accent; ctx.beginPath(); ctx.arc(-360,0,22,0,Math.PI*2); ctx.fill();
-      ctx.beginPath(); ctx.arc(360,0,26,0,Math.PI*2); ctx.fill();
+      const prog=easeOut(lt/1.8);
+      ctx.strokeStyle='#334155'; ctx.lineWidth=14; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-360,0); ctx.lineTo(360,0); ctx.stroke();
+      const lg=ctx.createLinearGradient(-360,0,360,0);
+      lg.addColorStop(0,'#f59e0b'); lg.addColorStop(1,'#f43f5e');
+      ctx.strokeStyle=lg; ctx.lineWidth=16; ctx.shadowColor=accent; ctx.shadowBlur=22;
+      ctx.beginPath(); ctx.moveTo(-360,0); ctx.lineTo(-360+720*prog,0); ctx.stroke(); ctx.shadowBlur=0;
+      ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.arc(-360,0,22,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#f43f5e'; ctx.beginPath(); ctx.arc(-360+720*prog,0,26,0,Math.PI*2); ctx.fill();
       ctx.fillStyle=pal.text; ctx.font='800 32px system-ui'; ctx.textAlign='center';
-      ctx.fillText('31,709 BC',-290,62); ctx.fillText('TODAY',300,62);
+      ctx.fillText('31,709 BC',-290,68); ctx.fillText('TODAY',300,68);
+      ctx.fillStyle='#94a3b8'; ctx.font='700 26px system-ui';
+      ctx.fillText('Ice Age Era',-290,108); ctx.fillText('Modern Era',300,108);
     }
     ctx.restore();
   }
