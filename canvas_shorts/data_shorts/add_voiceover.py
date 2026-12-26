@@ -29,7 +29,7 @@ def main() -> int:
         return 1
     asyncio.run(synth())
     cmd = [
-        "ffmpeg", "-y",
+        resolve_ffmpeg(), "-y",
         "-i", str(VIDEO_IN),
         "-i", str(VOICE_MP3),
         "-filter_complex", "[0:a]volume=0.32[sfx];[1:a]volume=1.0[vo];[sfx][vo]amix=inputs=2:duration=first[a]",
