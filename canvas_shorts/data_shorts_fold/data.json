@@ -1,0 +1,74 @@
+{
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#a855f7"
+  },
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "MATH CHECK",
+      "bigFrom": 0,
+      "bigTo": 42,
+      "bigSuffix": " FOLDS",
+      "bigFormat": "int",
+      "result": "HOW TALL IS IT?",
+      "tone": "shock",
+      "caption": "What happens if you fold paper forty two times?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "START",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " MM",
+      "bigFormat": "int",
+      "result": "One normal sheet",
+      "tone": "normal",
+      "caption": "One sheet is just zero point one millimeters thick"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "10 FOLDS",
+      "bigFrom": 1,
+      "bigTo": 10,
+      "bigSuffix": " CM",
+      "bigFormat": "int",
+      "result": "About a hand width",
+      "tone": "normal",
+      "caption": "After ten folds it is ten centimeters thick"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "23 FOLDS",
+      "bigFrom": 10,
+      "bigTo": 1,
+      "bigSuffix": " KM",
+      "bigFormat": "int",
+      "result": "Taller than buildings",
+      "tone": "normal",
+      "caption": "After twenty three folds it reaches one kilometer"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "42 FOLDS",
+      "bigFrom": 1,
+      "bigTo": 440000,
+      "bigSuffix": " KM",
+      "bigFormat": "comma",
+      "result": "Past the Moon!",
+      "tone": "shock",
+      "caption": "At forty two folds it reaches past the Moon"
+    }
+  ]
+}

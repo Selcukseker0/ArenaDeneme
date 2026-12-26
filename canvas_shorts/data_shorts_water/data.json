@@ -1,0 +1,74 @@
+{
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#22c55e"
+  },
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "WATER CHECK",
+      "bigFrom": 0,
+      "bigTo": 71,
+      "bigSuffix": "% OCEAN",
+      "bigFormat": "int",
+      "result": "IS IT DRINKABLE?",
+      "tone": "shock",
+      "caption": "Earth is seventy one percent water"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "SALT WATER",
+      "bigFrom": 0,
+      "bigTo": 97,
+      "bigSuffix": "% SALTY",
+      "bigFormat": "int",
+      "result": "Cannot drink directly",
+      "tone": "normal",
+      "caption": "Ninety seven percent of it is salty ocean water"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "FROZEN",
+      "bigFrom": 0,
+      "bigTo": 2,
+      "bigSuffix": "% ICE",
+      "bigFormat": "int",
+      "result": "Locked in glaciers",
+      "tone": "normal",
+      "caption": "Another two percent is frozen in glaciers"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "FRESH LIQUID",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": "% LEFT",
+      "bigFormat": "int",
+      "result": "All lakes and rivers",
+      "tone": "shock",
+      "caption": "Less than one percent is liquid fresh water"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "PROTECT IT",
+      "bigFrom": 1,
+      "bigTo": 1,
+      "bigSuffix": "% LEFT",
+      "bigFormat": "int",
+      "result": "For 8 billion people",
+      "tone": "shock",
+      "caption": "Shared by eight billion people on Earth"
+    }
+  ]
+}

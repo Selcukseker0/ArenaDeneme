@@ -1,0 +1,74 @@
+{
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#f43f5e"
+  },
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "BODY CHECK",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " LIFETIME",
+      "bigFormat": "int",
+      "result": "HOW MANY BEATS?",
+      "tone": "shock",
+      "caption": "How many times does your heart beat?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "ONE MINUTE",
+      "bigFrom": 0,
+      "bigTo": 70,
+      "bigSuffix": " BPM",
+      "bigFormat": "int",
+      "result": "Resting average",
+      "tone": "normal",
+      "caption": "Your heart beats around seventy times a minute"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "ONE DAY",
+      "bigFrom": 70,
+      "bigTo": 100000,
+      "bigSuffix": " BEATS",
+      "bigFormat": "comma",
+      "result": "Every single day",
+      "tone": "normal",
+      "caption": "That is one hundred thousand beats every day"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "80 YEARS",
+      "bigFrom": 100000,
+      "bigTo": 2900000000,
+      "bigSuffix": " BEATS",
+      "bigFormat": "comma",
+      "result": "Nearly 3 billion",
+      "tone": "shock",
+      "caption": "In eighty years that is nearly three billion beats"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "NONSTOP",
+      "bigFrom": 2900000000,
+      "bigTo": 2900000000,
+      "bigSuffix": " BEATS",
+      "bigFormat": "comma",
+      "result": "Zero days off",
+      "tone": "shock",
+      "caption": "Without ever taking a single day off"
+    }
+  ]
+}

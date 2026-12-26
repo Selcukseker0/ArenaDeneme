@@ -14,21 +14,16 @@ HISTORY_PATH = ROOT / "shorts_engine" / "data_upload_history.json"
 TOKEN_EN = ROOT / "youtube_token_en.json"
 
 QUEUE = [
-    {
-        "folder": "data_shorts",
-        "title": "How Heavy Is $1 Trillion in $1 Bills? #shorts",
-        "description": "1 gram per bill adds up fast — 99 Eiffel Towers heavy and 109,000 km tall! #data #facts #science #shorts",
-    },
-    {
-        "folder": "data_shorts_seconds",
-        "title": "How Long Is 1 Trillion Seconds? #shorts",
-        "description": "1 million seconds is 11 days. 1 trillion seconds is 31,709 years! #data #time #facts #shorts",
-    },
-    {
-        "folder": "data_shorts_gold",
-        "title": "How Big Is ALL the Gold Ever Mined? #shorts",
-        "description": "All 212,000 tons of gold ever mined fit in a single 22-meter cube — less than 4 Olympic pools! #gold #facts #shorts",
-    },
+    {"folder": "data_shorts", "title": "How Heavy Is $1 Trillion in $1 Bills? #shorts", "description": "1 gram per bill adds up fast — 99 Eiffel Towers heavy and 109,000 km tall! #data #facts #science #shorts"},
+    {"folder": "data_shorts_seconds", "title": "How Long Is 1 Trillion Seconds? #shorts", "description": "1 million seconds is 11 days. 1 trillion seconds is 31,709 years! #data #time #facts #shorts"},
+    {"folder": "data_shorts_gold", "title": "How Big Is ALL the Gold Ever Mined? #shorts", "description": "All 212,000 tons of gold ever mined fit in a single 22-meter cube — less than 4 Olympic pools! #gold #facts #shorts"},
+    {"folder": "data_shorts_steps", "title": "How Far Is 1 Billion Steps? #shorts", "description": "1 billion steps equals 750,000 km — around Earth 18 times, or to the Moon and back! #facts #data #shorts"},
+    {"folder": "data_shorts_heartbeat", "title": "How Many Heartbeats in a Lifetime? #shorts", "description": "Around 2.9 billion beats in 80 years — without a single day off! #science #body #facts #shorts"},
+    {"folder": "data_shorts_water", "title": "How Much of Earth's Water Is Drinkable? #shorts", "description": "Earth is 71% water, yet less than 1% is accessible liquid fresh water. #earth #facts #shorts"},
+    {"folder": "data_shorts_fold", "title": "Fold Paper 42 Times — Where Does It Reach? #shorts", "description": "Exponential math is wild: 42 folds reach past the Moon! #math #science #facts #shorts"},
+    {"folder": "data_shorts_sun", "title": "How Many Earths Fit Inside the Sun? #shorts", "description": "About 1.3 million Earths fit inside the Sun! #space #science #facts #shorts"},
+    {"folder": "data_shorts_lightning", "title": "How Hot Is a Single Bolt of Lightning? #shorts", "description": "30,000°C — 5× hotter than the surface of the Sun! #weather #science #facts #shorts"},
+    {"folder": "data_shorts_ants", "title": "How Many Ants Live on Earth? #shorts", "description": "20 quadrillion ants — 2.5 million for every human! #nature #facts #shorts"},
 ]
 
 

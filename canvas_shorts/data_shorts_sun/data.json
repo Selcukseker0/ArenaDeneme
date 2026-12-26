@@ -1,0 +1,74 @@
+{
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#f97316"
+  },
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "SPACE CHECK",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " SUN",
+      "bigFormat": "int",
+      "result": "HOW HUGE IS IT?",
+      "tone": "shock",
+      "caption": "How many Earths fit inside the Sun?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "WIDTH",
+      "bigFrom": 0,
+      "bigTo": 109,
+      "bigSuffix": " EARTHS",
+      "bigFormat": "int",
+      "result": "Lined up across",
+      "tone": "normal",
+      "caption": "One hundred nine Earths fit across the Sun"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "SURFACE",
+      "bigFrom": 109,
+      "bigTo": 12000,
+      "bigSuffix": " EARTHS",
+      "bigFormat": "comma",
+      "result": "Covering the outside",
+      "tone": "normal",
+      "caption": "Twelve thousand Earths cover its surface"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "INSIDE",
+      "bigFrom": 12000,
+      "bigTo": 1300000,
+      "bigSuffix": " EARTHS",
+      "bigFormat": "comma",
+      "result": "Total volume",
+      "tone": "shock",
+      "caption": "One point three million Earths fit inside the Sun"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "MASS",
+      "bigFrom": 0,
+      "bigTo": 99,
+      "bigSuffix": "% MASS",
+      "bigFormat": "int",
+      "result": "Of our solar system",
+      "tone": "shock",
+      "caption": "The Sun holds ninety nine percent of all mass"
+    }
+  ]
+}
