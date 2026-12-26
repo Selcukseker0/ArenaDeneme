@@ -108,35 +108,74 @@
         }
       }
     } else if (kind === 'scale_eiffel') {
-      const tilt = Math.sin(localT * 1.4) * 0.08;
-      ctx.strokeStyle = pal.muted; ctx.lineWidth = 10;
-      ctx.beginPath(); ctx.moveTo(0, 170); ctx.lineTo(0, -120); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-120, 170); ctx.lineTo(120, 170); ctx.stroke();
+      const tilt = Math.sin(localT * 1.4) * 0.06;
+      // Pedestal
+      ctx.fillStyle = pal.muted; ctx.fillRect(-130, 175, 260, 16);
+      ctx.fillRect(-14, -100, 28, 280);
       ctx.rotate(tilt);
-      ctx.strokeStyle = pal.text; ctx.lineWidth = 12;
-      ctx.beginPath(); ctx.moveTo(-260, -90); ctx.lineTo(260, -90); ctx.stroke();
-      // Left: $1T block
-      ctx.fillStyle = '#22c55e';
-      ctx.beginPath(); ctx.roundRect(-250, -180, 140, 90, 14); ctx.fill();
-      ctx.fillStyle = '#052e16'; ctx.font = '900 40px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('$1T', -180, -122);
-      // Right: Eiffel silhouette triangle
-      ctx.fillStyle = accent;
-      ctx.beginPath(); ctx.moveTo(180, -250); ctx.lineTo(115, -90); ctx.lineTo(245, -90); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = pal.text; ctx.font = '900 34px system-ui';
-      ctx.fillText('×99', 180, -40);
+      // Balance beam
+      ctx.strokeStyle = pal.text; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-280, -90); ctx.lineTo(280, -90); ctx.stroke();
+      // Left: 3D stack of $1T cash
+      ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.roundRect(-270, -210, 160, 120, 12); ctx.fill();
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.roundRect(-260, -222, 160, 110, 12); ctx.fill();
+      ctx.fillStyle = '#052e16'; ctx.font = '900 46px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('$1T', -180, -162);
+      // Right: Detailed Eiffel Tower silhouette
+      ctx.save(); ctx.translate(185, -90);
+      ctx.fillStyle = accent; ctx.shadowColor = accent; ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.moveTo(0, -225); // tip
+      ctx.lineTo(6, -185);
+      ctx.lineTo(14, -185); ctx.lineTo(18, -110);
+      ctx.lineTo(42, -55); ctx.lineTo(74, 0);
+      ctx.lineTo(44, 0);
+      // inner arch
+      ctx.quadraticCurveTo(0, -58, -44, 0);
+      ctx.lineTo(-74, 0); ctx.lineTo(-42, -55);
+      ctx.lineTo(-18, -110); ctx.lineTo(-14, -185);
+      ctx.lineTo(-6, -185);
+      ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0;
+      // Observation decks
+      ctx.fillStyle = '#0b0f19';
+      ctx.fillRect(-34, -68, 68, 8);
+      ctx.fillRect(-21, -124, 42, 7);
+      // Cross lattice highlights
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(-24, -110); ctx.lineTo(24, -110); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-40, -55); ctx.lineTo(40, -55); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = pal.text; ctx.font = '900 40px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('× 99 TOWERS', 185, -36);
     } else if (kind === 'space_stack') {
-      // Earth at bottom, vertical line upward, ISS marker
-      ctx.fillStyle = '#2563eb';
-      ctx.beginPath(); ctx.arc(0, 190, 95, 0, Math.PI * 2); ctx.fill();
-      const lineH = 380 * Math.min(1, localT / 1.5);
-      ctx.strokeStyle = accent; ctx.lineWidth = 12;
-      ctx.beginPath(); ctx.moveTo(0, 95); ctx.lineTo(0, 95 - lineH); ctx.stroke();
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '800 36px system-ui'; ctx.textAlign = 'left';
-      ctx.fillText('ISS (408 km)', 28, 30);
-      ctx.fillStyle = accent;
-      ctx.fillText('STACK (109,000 km)', 28, 95 - Math.max(80, lineH));
+      // Glowing Earth arc at bottom
+      const eg = ctx.createRadialGradient(0, 290, 40, 0, 290, 175);
+      eg.addColorStop(0, '#38bdf8'); eg.addColorStop(0.65, '#1d4ed8'); eg.addColorStop(1, 'transparent');
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(0, 290, 175, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1e40af'; ctx.beginPath(); ctx.arc(0, 290, 125, 0, Math.PI * 2); ctx.fill();
+      // Subtle continents
+      ctx.fillStyle = '#22c55e88';
+      ctx.beginPath(); ctx.ellipse(-38, 220, 32, 18, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(42, 240, 26, 22, 0.2, 0, Math.PI * 2); ctx.fill();
+      // Rising money stack beam
+      const lineH = 400 * Math.min(1, localT / 1.8);
+      ctx.strokeStyle = accent; ctx.lineWidth = 10;
+      ctx.setLineDash([16, 10]);
+      ctx.beginPath(); ctx.moveTo(0, 165); ctx.lineTo(0, 165 - lineH); ctx.stroke();
+      ctx.setLineDash([]);
+      // Detailed ISS icon at y = 45
+      ctx.save(); ctx.translate(-75, 45);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-38, -5, 76, 10); // central truss
+      ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(-12, -16, 24, 32, 6); ctx.fill(); // core module
+      ctx.fillStyle = '#0ea5e9'; // solar arrays
+      ctx.fillRect(-52, -32, 16, 24); ctx.fillRect(-52, 8, 16, 24);
+      ctx.fillRect(36, -32, 16, 24); ctx.fillRect(36, 8, 16, 24);
+      ctx.restore();
+      ctx.fillStyle = '#f8fafc'; ctx.font = '800 32px system-ui'; ctx.textAlign = 'left';
+      ctx.fillText('ISS · 408 km', -24, 54);
+      ctx.fillStyle = accent; ctx.font = '900 34px system-ui';
+      ctx.fillText('109,000 km ▲', 22, 165 - Math.max(150, lineH));
     }
     ctx.restore();
   }
