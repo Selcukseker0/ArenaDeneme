@@ -25,7 +25,7 @@ jobs:
       - name: Install ffmpeg & Python deps
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q python-dotenv edge-tts imageio-ffmpeg google-api-python-client google-auth-oauthlib google-auth-httplib2
+          pip install -q -r shorts_engine/requirements.txt edge-tts
 
       - name: Install Puppeteer
         run: |
@@ -33,11 +33,9 @@ jobs:
 
       - name: Write EN YouTube credentials
         env:
-          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
-          YOUTUBE_TOKEN_EN_JSON: ${{ secrets.YOUTUBE_TOKEN_EN_JSON }}
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
         run: |
-          printf '%s' "$YOUTUBE_CLIENT_SECRET_JSON" > client_secret.json
-          printf '%s' "$YOUTUBE_TOKEN_EN_JSON" > youtube_token_en.json
+          printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
 
       - name: Render, voice & upload next Veri Short
         env:

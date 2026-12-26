@@ -13,7 +13,7 @@ from shorts_engine.services.youtube_client import upload_video
 
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY_PATH = ROOT / "shorts_engine" / "data_upload_history.json"
-TOKEN_EN = ROOT / "youtube_token_en.json"
+TOKEN_EN = ROOT / "shorts_engine" / "token_uk.json"
 
 QUEUE = [
     {"folder": "data_shorts", "title": "How Heavy Is $1 Trillion in $1 Bills? #shorts", "description": "1 gram per bill adds up fast — 99 Eiffel Towers heavy and 109,000 km tall! #data #facts #science #shorts"},
