@@ -4,10 +4,12 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
+from shorts_engine.config import load_settings
 from shorts_engine.services.notifier import send_telegram_upload_alert
-from shorts_engine.services.youtube_client import upload_youtube_short
+from shorts_engine.services.youtube_client import upload_video
 
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY_PATH = ROOT / "shorts_engine" / "data_upload_history.json"
@@ -58,18 +60,24 @@ def main() -> int:
     raw = ROOT / "canvas_shorts" / folder / f"{folder}.mp4"
     video_path = voiced if voiced.exists() else raw
 
-    video_id = upload_youtube_short(
+    cfg = load_settings()
+    cfg = replace(
+        cfg,
+        token_path=TOKEN_EN,
+        youtube_privacy_status=args.privacy,
+        youtube_default_language="en",
+        youtube_contains_synthetic_media=False,
+    )
+    video_id = upload_video(
         video_path=video_path,
         title=nxt["title"],
         description=nxt["description"],
-        privacy_status=args.privacy,
-        token_path=TOKEN_EN,
-        default_language="en",
-        contains_synthetic_media=False,
+        tags=["shorts", "data", "facts", "science", "comparison"],
+        settings=cfg,
     )
     history.append(folder)
     save_history(history)
-    send_telegram_upload_alert("EN Veri Shorts", nxt["title"], video_id, args.privacy)
+    send_telegram_upload_alert(channel="EN VERI SHORTS", title=nxt["title"], video_id=video_id)
     print(f"Uploaded {folder} -> https://youtube.com/shorts/{video_id}")
     return 0
 
