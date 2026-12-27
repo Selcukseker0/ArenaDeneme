@@ -54,7 +54,10 @@ def main() -> int:
     print(f"Rendering {folder} ...")
     subprocess.run(["node", "canvas_shorts/render.js", folder], cwd=ROOT, check=True)
     print(f"Adding neural voiceover to {folder} ...")
-    subprocess.run(["python", "canvas_shorts/add_voiceover_batch.py"], cwd=ROOT, check=True)
+    try:
+        subprocess.run(["python", "canvas_shorts/add_voiceover_batch.py"], cwd=ROOT, check=True)
+    except Exception as exc:
+        print(f"Voiceover skipped ({exc}), using SFX audio.")
 
     voiced = ROOT / "canvas_shorts" / folder / f"{folder}_voiced.mp4"
     raw = ROOT / "canvas_shorts" / folder / f"{folder}.mp4"
@@ -75,9 +78,13 @@ def main() -> int:
         tags=["shorts", "data", "facts", "science", "comparison"],
         settings=cfg,
     )
+    # Persist history BEFORE sending Telegram alert so a notification error never causes duplicate uploads.
     history.append(folder)
     save_history(history)
-    send_telegram_upload_alert(channel="EN VERI SHORTS", title=nxt["title"], video_id=video_id)
+    try:
+        send_telegram_upload_alert(channel="EN VERI SHORTS", title=nxt["title"], video_id=video_id)
+    except Exception as exc:
+        print(f"Telegram alert skipped: {exc}")
     print(f"Uploaded {folder} -> https://youtube.com/shorts/{video_id}")
     return 0
 

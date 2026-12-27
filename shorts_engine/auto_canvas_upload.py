@@ -30,6 +30,14 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
     {"folder": "video6_growing_ball", "seed": 33, "title": "Her Sekmede Büyüyen Top! #shorts", "desc": "Kaç sekmede patlayacak?\n\n#shorts #satisfying #physics #simulation"},
     {"folder": "video7_color_test", "seed": 99, "title": "Seviye 4'ü Geçen Sadece %1! #shorts", "desc": "Farklı rengi 3 saniyede bulabilir misin?\n\n#shorts #eyetest #quiz #challenge"},
     {"folder": "video8_falling_sand", "seed": 55, "title": "Renkli Kum Fiziği (ASMR) #shorts", "desc": "Rahatlatıcı fizik simülasyonu!\n\n#shorts #asmr #satisfying #sand"},
+    # --- Batch 2 (Yeni Oyun + Yeni Seed'ler) ---
+    {"folder": "video10_agar_battle", "seed": 2026, "title": "Rengini Seç! Hangisi Herkesi Yutacak? #shorts", "desc": "Kırmızı vs Mavi vs Sarı vs Yeşil! Sona kalan arenayı kazanıyor! Tarafını yoruma yaz!\n\n#shorts #battle #simulation #satisfying"},
+    {"folder": "video1_multiplying_balls", "seed": 777, "title": "Kaos Modu: 1 Top 10.000'e Çıkıyor! #shorts", "desc": "Bu sefer çok daha hızlı patlıyor! Sonuna kadar izle!\n\n#shorts #satisfying #simulation #physics"},
+    {"folder": "video2_golden_ball", "seed": 314, "title": "Altın Top Testi #2 (Sadece %1 Buluyor!) #shorts", "desc": "Gözünü kırpma! Altın top hangi bardakta?\n\n#shorts #challenge #quiz #game"},
+    {"folder": "video3_escape_rings", "seed": 404, "title": "İmkansız Halka Kaçışı (Seed #404) #shorts", "desc": "Top son halkayı kırabilecek mi? Yorumlara yaz!\n\n#shorts #satisfying #asmr #physics"},
+    {"folder": "video4_territory_war", "seed": 999, "title": "Büyük Renk Savaşı #2 — Kimin Takımı Kazanır? #shorts", "desc": "Kırmızı vs Mavi vs Sarı vs Yeşil! Tarafını seç!\n\n#shorts #simulation #battle #satisfying"},
+    {"folder": "video5_polyrhythm", "seed": 88, "title": "Hipnotik Sarkaç Dalgası (Kulaklıkla İzle) #shorts", "desc": "16 sarkaç kusursuz uyuma nasıl giriyor?\n\n#shorts #asmr #polyrhythm #satisfying"},
+    {"folder": "video6_growing_ball", "seed": 512, "title": "Top Her Çarpmada Büyürse Ne Olur? #shorts", "desc": "Çember ne kadar dayanabilecek?\n\n#shorts #physics #simulation #satisfying"},
 ]
 
 DEFAULT_HISTORY_PATH = Path("shorts_engine/canvas_upload_history.json")

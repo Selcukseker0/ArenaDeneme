@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Sayı Yutma Arenası</title>
+  <style>html,body{margin:0;width:720px;height:1280px;background:#070a14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const params=new URLSearchParams(location.search);
+  let seed=parseInt(params.get('seed')||'42',10)||42;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  const cx=W/2,cy=670,arenaR=305;
+
+  const teams=[
+    {name:'KIRMIZI',color:'#f43f5e',glow:'#fda4af',x:cx-130,y:cy-110,vx:0,vy:0,r:24,alive:true,score:10},
+    {name:'MAVİ',color:'#38bdf8',glow:'#bae6fd',x:cx+130,y:cy-110,vx:0,vy:0,r:24,alive:true,score:10},
+    {name:'SARI',color:'#facc15',glow:'#fef08a',x:cx-130,y:cy+110,vx:0,vy:0,r:24,alive:true,score:10},
+    {name:'YEŞİL',color:'#22c55e',glow:'#bbf7d0',x:cx+130,y:cy+110,vx:0,vy:0,r:24,alive:true,score:10},
+  ];
+  teams.forEach(tm=>{const a=rand()*Math.PI*2;tm.vx=Math.cos(a)*150;tm.vy=Math.sin(a)*150;});
+  const orbs=[];
+  for(let i=0;i<56;i++){
+    const a=rand()*Math.PI*2,rr=Math.sqrt(rand())*(arenaR-26);
+    orbs.push({x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,r:6+rand()*4,hue:rand()*360});
+  }
+  const bursts=[];
+  window.__AUDIO_EVENTS=[];
+  let t=0,frame=0;
+
+  function step(){
+    t+=DT; frame++;
+    // Subtle dark gradient arena
+    const bg=ctx.createRadialGradient(cx,cy,60,cx,cy,760);
+    bg.addColorStop(0,'#17203a'); bg.addColorStop(1,'#05070f');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+    // Arena ring
+    ctx.save();
+    ctx.strokeStyle='#38bdf8'; ctx.lineWidth=6; ctx.shadowColor='#38bdf8'; ctx.shadowBlur=22;
+    ctx.beginPath(); ctx.arc(cx,cy,arenaR,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+
+    // Header
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8fafc'; ctx.font='900 44px system-ui,sans-serif';
+    ctx.fillText('RENGİNİ SEÇ!',W/2,92);
+    ctx.fillStyle='#94a3b8'; ctx.font='700 22px system-ui,sans-serif';
+    ctx.fillText('SONA KALAN ARENAYI KAZANIR',W/2,130);
+
+    // Orbs
+    for(const o of orbs){
+      ctx.fillStyle=`hsl(${o.hue},90%,65%)`;
+      ctx.beginPath(); ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.fill();
+    }
+
+    // Move teams
+    const alive=teams.filter(x=>x.alive);
+    for(const tm of alive){
+      // Slight steering toward nearest orb or weaker rival
+      let tx=tm.x+tm.vx,ty=tm.y+tm.vy;
+      let best=null,bd=1e9;
+      for(const o of orbs){
+        const d=(o.x-tm.x)**2+(o.y-tm.y)**2;
+        if(d<bd){bd=d;best=o;}
+      }
+      if(alive.length<=3){
+        for(const other of alive){
+          if(other!==tm && tm.r>other.r*1.08){
+            const d=(other.x-tm.x)**2+(other.y-tm.y)**2;
+            if(d<bd){bd=d;best=other;}
+          }
+        }
+      }
+      if(best){
+        const dx=best.x-tm.x,dy=best.y-tm.y,len=Math.hypot(dx,dy)||1;
+        tm.vx+=dx/len*7.5; tm.vy+=dy/len*7.5;
+      }
+      const sp=Math.hypot(tm.vx,tm.vy)||1,maxSp=Math.max(105,215-tm.r*1.1);
+      if(sp>maxSp){tm.vx=tm.vx/sp*maxSp;tm.vy=tm.vy/sp*maxSp;}
+      tm.x+=tm.vx*DT; tm.y+=tm.vy*DT;
+      const dx=tm.x-cx,dy=tm.y-cy,dist=Math.hypot(dx,dy);
+      if(dist+tm.r>arenaR-4){
+        const nx=dx/dist,ny=dy/dist;
+        tm.x=cx+nx*(arenaR-4-tm.r); tm.y=cy+ny*(arenaR-4-tm.r);
+        const dot=tm.vx*nx+tm.vy*ny;
+        tm.vx-=2*dot*nx; tm.vy-=2*dot*ny;
+      }
+      // Eat orbs
+      for(let i=orbs.length-1;i>=0;i--){
+        const o=orbs[i];
+        if(Math.hypot(o.x-tm.x,o.y-tm.y)<tm.r+o.r){
+          tm.score+=4; tm.r=Math.min(110,Math.sqrt(tm.r*tm.r+o.r*o.r*1.25));
+          orbs.splice(i,1);
+          bursts.push({x:o.x,y:o.y,r:4,c:tm.color,a:1});
+          if(frame%6===0) window.__AUDIO_EVENTS.push({t,type:'tick'});
+        }
+      }
+    }
+
+    // Team vs team eat
+    for(let i=0;i<alive.length;i++){
+      for(let j=i+1;j<alive.length;j++){
+        const a=alive[i],b=alive[j];
+        if(!a.alive||!b.alive) continue;
+        const d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<Math.max(a.r,b.r)*0.92 && Math.abs(a.r-b.r)>4){
+          const win=a.r>b.r?a:b,lose=a.r>b.r?b:a;
+          lose.alive=false; win.score+=lose.score;
+          win.r=Math.min(130,Math.sqrt(win.r*win.r+lose.r*lose.r));
+          bursts.push({x:lose.x,y:lose.y,r:lose.r,c:lose.color,a:1});
+          window.__AUDIO_EVENTS.push({t,type:'boom'});
+        }
+      }
+    }
+
+    // Respawn orbs gently if many remain
+    if(orbs.length<18 && t<TOTAL_S-6){
+      const a=rand()*Math.PI*2,rr=Math.sqrt(rand())*(arenaR-26);
+      orbs.push({x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,r:6+rand()*4,hue:rand()*360});
+    }
+
+    // Bursts
+    for(let i=bursts.length-1;i>=0;i--){
+      const b=bursts[i]; b.r+=4; b.a-=0.04;
+      if(b.a<=0){bursts.splice(i,1);continue;}
+      ctx.strokeStyle=b.c; ctx.globalAlpha=b.a; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke(); ctx.globalAlpha=1;
+    }
+
+    // Draw teams
+    for(const tm of teams){
+      if(!tm.alive) continue;
+      ctx.save();
+      ctx.fillStyle=tm.color; ctx.shadowColor=tm.color; ctx.shadowBlur=24;
+      ctx.beginPath(); ctx.arc(tm.x,tm.y,tm.r,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur=0;
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=3.5; ctx.stroke();
+      ctx.fillStyle='#0b0f19'; ctx.font=`900 ${Math.max(16,Math.round(tm.r*0.58))}px system-ui`;
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(String(tm.score),tm.x,tm.y+1);
+      ctx.restore();
+    }
+
+    // Bottom leaderboard
+    const sorted=[...teams].sort((a,b)=>(b.alive?b.score:-1)-(a.alive?a.score:-1));
+    sorted.forEach((tm,idx)=>{
+      const y=1045+idx*46;
+      ctx.fillStyle=tm.alive?'rgba(255,255,255,0.08)':'rgba(255,255,255,0.02)';
+      ctx.beginPath(); ctx.roundRect(110,y-18,500,36,12); ctx.fill();
+      ctx.fillStyle=tm.alive?tm.color:'#475569';
+      ctx.beginPath(); ctx.arc(140,y,10,0,Math.PI*2); ctx.fill();
+      ctx.textAlign='left'; ctx.fillStyle=tm.alive?'#f8fafc':'#64748b';
+      ctx.font='800 22px system-ui'; ctx.fillText(`${idx+1}. ${tm.name}`,166,y+7);
+      ctx.textAlign='right'; ctx.fillText(tm.alive?`${tm.score} PUAN`:'ELENDİ',586,y+7);
+    });
+
+    // Winner banner
+    if(alive.length===1 || t>TOTAL_S-2.5){
+      const w=sorted[0];
+      ctx.fillStyle=w.color; ctx.font='900 48px system-ui'; ctx.textAlign='center';
+      ctx.fillText(`🏆 ${w.name} KAZANDI!`,W/2,265);
+    }
+  }
+  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>
