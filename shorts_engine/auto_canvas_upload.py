@@ -56,9 +56,13 @@ def save_history(path: Path, history: list[dict[str, Any]]) -> None:
 
 
 def pick_next(history: list[dict[str, Any]]) -> dict[str, Any] | None:
-    done = {entry["folder"] for entry in history if isinstance(entry, dict) and "folder" in entry}
+    done = {
+        (entry["folder"], entry.get("seed"))
+        for entry in history
+        if isinstance(entry, dict) and "folder" in entry
+    }
     for item in CANVAS_QUEUE:
-        if item["folder"] not in done:
+        if (item["folder"], item["seed"]) not in done:
             return item
     return None
 
