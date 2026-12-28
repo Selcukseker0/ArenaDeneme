@@ -48,5 +48,10 @@
     "episode": "shorts_engine/examples/chat_series/asansor/part1.json",
     "video_id": "JiPjzXo6KGI",
     "uploaded_at": "2026-12-28T09:02:04.589615+00:00"
+  },
+  {
+    "episode": "shorts_engine/examples/chat_series/asansor/part2.json",
+    "video_id": "xTMbmx47q1Y",
+    "uploaded_at": "2026-12-28T15:01:57.467374+00:00"
   }
 ]
