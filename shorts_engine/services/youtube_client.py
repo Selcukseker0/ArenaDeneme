@@ -156,8 +156,8 @@ def upload_thumbnail(
     thumbnail_path: Path,
     youtube_service: Any | None = None,
     settings: Settings | None = None,
-    attempts: int = 3,
-    retry_s: int = 20,
+    attempts: int = 6,
+    retry_s: int = 25,
 ) -> bool:
     """Attach a custom thumbnail to an uploaded video.
 
@@ -187,10 +187,11 @@ def upload_thumbnail(
         logger.warning("Could not build YouTube service for thumbnail: %s", exc)
         return False
 
-    media = MediaFileUpload(str(thumbnail_path), mimetype="image/jpeg", resumable=False)
-
     for attempt in range(1, max(1, attempts) + 1):
         try:
+            # A fresh upload object per attempt: the previous one may already
+            # be in a consumed state after a failed request.
+            media = MediaFileUpload(str(thumbnail_path), mimetype="image/jpeg", resumable=False)
             request = youtube_service.thumbnails().set(videoId=video_id, media_body=media)
             response = request.execute()
             logger.info(
@@ -219,6 +220,7 @@ def wait_until_processed(
     youtube_service: Any | None = None,
     timeout_s: int = 180,
     poll_s: int = 10,
+    fallback_wait_s: int = 45,
 ) -> None:
     """Block until YouTube finished processing a freshly uploaded video.
 
@@ -226,8 +228,10 @@ def wait_until_processed(
     the asset is still being transcoded, so we poll first.
 
     The poll needs read access (``videos.list``). Tokens that only carry the
-    ``youtube.upload`` scope cannot list videos, so the first failure aborts
-    the wait instead of burning the whole timeout.
+    ``youtube.upload`` scope cannot list videos, so the first failure falls
+    back to a fixed wait (``fallback_wait_s``) instead of burning the whole
+    timeout. The fixed wait matters: without it the thumbnail is attached
+    while YouTube is still transcoding and the request is rejected.
     """
     service = youtube_service or build_youtube_service(settings)
     deadline = time.time() + timeout_s
@@ -241,11 +245,18 @@ def wait_until_processed(
             )
         except Exception as exc:  # noqa: BLE001
             if first:
+                # The upload-only token cannot list videos, so the processing
+                # state is unknown. Give YouTube a moment to transcode before
+                # the caller attaches a thumbnail: ``thumbnails.set`` is
+                # rejected while the asset is still being processed.
                 logger.warning(
-                    "Cannot poll processing status for %s (%s); attaching thumbnail anyway.",
+                    "Cannot poll processing status for %s (%s); waiting %ds before "
+                    "attaching the thumbnail.",
                     video_id,
                     exc,
+                    fallback_wait_s,
                 )
+                time.sleep(fallback_wait_s)
                 return
             logger.warning("Processing poll failed for %s: %s", video_id, exc)
             time.sleep(poll_s)
