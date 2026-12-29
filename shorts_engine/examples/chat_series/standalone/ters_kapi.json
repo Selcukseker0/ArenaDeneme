@@ -1,0 +1,21 @@
+{
+  "contact_name": "Yeni Kiracı (Daire 7)",
+  "contact_status": "çevrimiçi",
+  "title": "Yeni kiracı 8 numaradan mesaj attı #shorts",
+  "hook": "8 NUMARADAN MESAJ GELDI",
+  "teaser": "O daire 3 yıldır boş",
+  "ending": "Cevapladım. Cevabı ben yazmadım.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.4,
+  "hook_s": 1.8,
+  "messages": [
+    { "sender": "them", "text": "Yeni kiracı musun 7 numaraya?", "time": "22:41", "typing_s": 0.9, "hold_s": 1.6 },
+    { "sender": "me", "text": "Evet. Bu numarayı nereden aldın?", "time": "22:42", "typing_s": 0.0, "hold_s": 1.5 },
+    { "sender": "them", "text": "8 numaradan. Yeni komşun.", "time": "22:42", "typing_s": 1.0, "hold_s": 1.8 },
+    { "sender": "me", "text": "8 numara 3 yıldır boş!", "time": "22:43", "typing_s": 0.0, "hold_s": 1.5 },
+    { "sender": "them", "text": "Boş değil. Sen taşınmadan önce sendeydi.", "time": "22:43", "typing_s": 1.1, "hold_s": 1.9 },
+    { "sender": "them", "text": "Ben de 8'de oturuyordum. Taşındım.", "time": "22:44", "typing_s": 1.0, "hold_s": 2.0 },
+    { "sender": "system", "text": "Bu kişi artık çevrimiçi değil.", "time": "22:45", "typing_s": 0.0, "hold_s": 2.0 }
+  ]
+}

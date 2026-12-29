@@ -7,6 +7,7 @@
   "countdown_s": 2.5,
   "reveal_s": 2.6,
   "cta": "Son soruyu bilen yorumlara!",
+  "hook": "PL YILDIZLARINI KAÇ/3 TANIYORSUN?",
   "quizzes": [
     {
       "title": "BU FUTBOLCU KİM?",
@@ -16,11 +17,41 @@
       "fact": "Liverpool'da efsaneler arasına girdi!",
       "difficulty": "4/10",
       "nodes": [
-        { "label": "BASEL", "sublabel": "2012–2014", "color": "#b91c1c", "color2": "#1d4ed8", "stripe": "vertical" },
-        { "label": "CHELSEA", "sublabel": "2014–2016", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "solid" },
-        { "label": "FIORENT.", "sublabel": "2015", "color": "#6d28d9", "color2": "#f8fafc", "stripe": "horizontal" },
-        { "label": "ROMA", "sublabel": "2015–2017", "color": "#991b1b", "color2": "#eab308", "stripe": "horizontal" },
-        { "label": "LIV'POOL", "sublabel": "2017–...", "color": "#dc2626", "color2": "#f8fafc", "stripe": "solid" }
+        {
+          "label": "BASEL",
+          "sublabel": "2012–2014",
+          "color": "#b91c1c",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2014–2016",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "FIORENT.",
+          "sublabel": "2015",
+          "color": "#6d28d9",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "ROMA",
+          "sublabel": "2015–2017",
+          "color": "#991b1b",
+          "color2": "#eab308",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "LIV'POOL",
+          "sublabel": "2017–...",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
       ]
     },
     {
@@ -31,10 +62,34 @@
       "fact": "PL tarihinin en iyi pasörlerinden!",
       "difficulty": "5/10",
       "nodes": [
-        { "label": "GENK", "sublabel": "2008–2012", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "vertical" },
-        { "label": "CHELSEA", "sublabel": "2012–2014", "color": "#1e40af", "color2": "#f8fafc", "stripe": "solid" },
-        { "label": "WOLFSB.", "sublabel": "2014–2015", "color": "#16a34a", "color2": "#f8fafc", "stripe": "horizontal" },
-        { "label": "MAN CITY", "sublabel": "2015–...", "color": "#38bdf8", "color2": "#f8fafc", "stripe": "horizontal" }
+        {
+          "label": "GENK",
+          "sublabel": "2008–2012",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2012–2014",
+          "color": "#1e40af",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "WOLFSB.",
+          "sublabel": "2014–2015",
+          "color": "#16a34a",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "MAN CITY",
+          "sublabel": "2015–...",
+          "color": "#38bdf8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
       ]
     },
     {
@@ -45,12 +100,48 @@
       "fact": "Şili ile 2 Copa América kazandı!",
       "difficulty": "8/10",
       "nodes": [
-        { "label": "UDINESE", "sublabel": "2006–11", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
-        { "label": "BARÇA", "sublabel": "2011–14", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" },
-        { "label": "ARSENAL", "sublabel": "2014–18", "color": "#dc2626", "color2": "#f8fafc", "stripe": "vertical" },
-        { "label": "MAN UTD", "sublabel": "2018–20", "color": "#991b1b", "color2": "#111827", "stripe": "diagonal" },
-        { "label": "INTER", "sublabel": "2019–22", "color": "#1d4ed8", "color2": "#111827", "stripe": "vertical" },
-        { "label": "MARSEILLE", "sublabel": "2022–23", "color": "#0284c7", "color2": "#f8fafc", "stripe": "horizontal" }
+        {
+          "label": "UDINESE",
+          "sublabel": "2006–11",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2011–14",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ARSENAL",
+          "sublabel": "2014–18",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "MAN UTD",
+          "sublabel": "2018–20",
+          "color": "#991b1b",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2019–22",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "MARSEILLE",
+          "sublabel": "2022–23",
+          "color": "#0284c7",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
       ]
     }
   ]

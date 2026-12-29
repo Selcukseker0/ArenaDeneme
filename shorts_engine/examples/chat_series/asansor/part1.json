@@ -1,8 +1,8 @@
 {
   "contact_name": "Bilinmeyen (13. Kat)",
   "contact_status": "çevrimiçi",
-  "hook": "13. KAT — BÖLÜM 1/5",
-  "ending": "BÖLÜM 2 İÇİN TAKİP ET...",
+  "hook": "ASANSÖR 13. KATTA DURDU",
+  "ending": "İndim mi, çıktım mı?",
   "fps": 30,
   "intro_s": 0.9,
   "outro_s": 2.2,
@@ -49,5 +49,8 @@
       "typing_s": 0.0,
       "hold_s": 2.2
     }
-  ]
+  ],
+  "title": "Asansör 13. katta durdu, kimse yaşamıyor #shorts",
+  "teaser": "O dairede kimse yaşamıyor",
+  "hook_s": 1.8
 }

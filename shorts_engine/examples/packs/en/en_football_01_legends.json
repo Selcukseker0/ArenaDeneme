@@ -7,6 +7,7 @@
   "countdown_s": 2.5,
   "reveal_s": 2.6,
   "cta": "How many did you get? Comment below!",
+  "hook": "CAN YOU NAME 3 FOOTBALL LEGENDS?",
   "quizzes": [
     {
       "title": "GUESS THE PLAYER",
@@ -16,11 +17,41 @@
       "fact": "Won the Ballon d'Or in 2005!",
       "difficulty": "4/10",
       "nodes": [
-        { "label": "GREMIO", "sublabel": "1998–01", "color": "#0284c7", "color2": "#111827", "stripe": "vertical" },
-        { "label": "PSG", "sublabel": "2001–03", "color": "#172554", "color2": "#dc2626", "stripe": "horizontal" },
-        { "label": "BARÇA", "sublabel": "2003–08", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" },
-        { "label": "MILAN", "sublabel": "2008–11", "color": "#b91c1c", "color2": "#111827", "stripe": "vertical" },
-        { "label": "FLAMENGO", "sublabel": "2011–12", "color": "#991b1b", "color2": "#111827", "stripe": "horizontal" }
+        {
+          "label": "GREMIO",
+          "sublabel": "1998–01",
+          "color": "#0284c7",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PSG",
+          "sublabel": "2001–03",
+          "color": "#172554",
+          "color2": "#dc2626",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2003–08",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "MILAN",
+          "sublabel": "2008–11",
+          "color": "#b91c1c",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "FLAMENGO",
+          "sublabel": "2011–12",
+          "color": "#991b1b",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        }
       ]
     },
     {
@@ -31,10 +62,34 @@
       "fact": "Scored twice in the 1998 World Cup Final!",
       "difficulty": "5/10",
       "nodes": [
-        { "label": "CANNES", "sublabel": "1989–92", "color": "#dc2626", "color2": "#f8fafc", "stripe": "solid" },
-        { "label": "BORDEAUX", "sublabel": "1992–96", "color": "#1e3a8a", "color2": "#f8fafc", "stripe": "horizontal" },
-        { "label": "JUVE", "sublabel": "1996–01", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
-        { "label": "REAL M.", "sublabel": "2001–06", "color": "#f8fafc", "color2": "#eab308", "stripe": "vertical" }
+        {
+          "label": "CANNES",
+          "sublabel": "1989–92",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "BORDEAUX",
+          "sublabel": "1992–96",
+          "color": "#1e3a8a",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "JUVE",
+          "sublabel": "1996–01",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2001–06",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        }
       ]
     },
     {
@@ -45,11 +100,41 @@
       "fact": "Arsenal's all-time top goalscorer!",
       "difficulty": "6/10",
       "nodes": [
-        { "label": "MONACO", "sublabel": "1994–99", "color": "#dc2626", "color2": "#f8fafc", "stripe": "diagonal" },
-        { "label": "JUVE", "sublabel": "1999", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
-        { "label": "ARSENAL", "sublabel": "1999–07", "color": "#dc2626", "color2": "#f8fafc", "stripe": "horizontal" },
-        { "label": "BARÇA", "sublabel": "2007–10", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" },
-        { "label": "NY RED B.", "sublabel": "2010–14", "color": "#f8fafc", "color2": "#dc2626", "stripe": "solid" }
+        {
+          "label": "MONACO",
+          "sublabel": "1994–99",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "JUVE",
+          "sublabel": "1999",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ARSENAL",
+          "sublabel": "1999–07",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2007–10",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "NY RED B.",
+          "sublabel": "2010–14",
+          "color": "#f8fafc",
+          "color2": "#dc2626",
+          "stripe": "solid"
+        }
       ]
     }
   ]

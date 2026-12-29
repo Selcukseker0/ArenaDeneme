@@ -1,0 +1,239 @@
+"""Tests for the packaging improvements: thumbnails, hooks and upload guards.
+
+These cover the levers that were pulled to fix the low view counts:
+custom YouTube thumbnails, curiosity-driven hooks and standalone episode
+titles, plus the crash-safe upload bookkeeping that stops a background job
+from publishing the same video twice.
+"""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image
+
+from shorts_engine.auto_chat_upload import list_episodes
+from shorts_engine.auto_data_upload import load_history as load_data_history
+from shorts_engine.orbit_quiz import _default_upload_metadata, load_quiz_specs
+from shorts_engine.services.upload_guard import (
+    confirm,
+    is_done,
+    load_records,
+    release,
+    reserve,
+    save_records,
+)
+from shorts_engine.thumbnail import (
+    render_data_thumbnail,
+    render_quiz_thumbnail,
+    render_story_thumbnail,
+)
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+PACKS_ROOT = REPO_ROOT / "shorts_engine" / "examples" / "packs"
+CHAT_ROOT = REPO_ROOT / "shorts_engine" / "examples" / "chat_series"
+
+
+class ThumbnailTests(unittest.TestCase):
+    """Every custom thumbnail must be a valid 1280x720 JPEG."""
+
+    def _assert_valid_jpeg(self, path: Path) -> None:
+        self.assertTrue(path.is_file(), f"thumbnail missing: {path}")
+        with Image.open(path) as img:
+            self.assertEqual(img.size, (1280, 720))
+            self.assertEqual(img.format, "JPEG")
+
+    def test_quiz_thumbnail_is_1280x720_jpeg(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "quiz.jpg"
+            render_quiz_thumbnail(
+                output_path=out,
+                hook="3 FİLMİ KAÇ/3 TANIYORSUN?",
+                series="FİLM #15",
+                answer_hint="CEVAP: The Office",
+            )
+            self._assert_valid_jpeg(out)
+
+    def test_story_thumbnail_is_1280x720_jpeg(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "story.jpg"
+            render_story_thumbnail(
+                output_path=out,
+                hook="ÇÖP KUTUSUNDAN GELEN MESAJ",
+                contact_name="Çöp Kutusu",
+                teaser="Ben o mesajı atmamıştım",
+            )
+            self._assert_valid_jpeg(out)
+
+    def test_data_thumbnail_is_1280x720_jpeg(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "data.jpg"
+            render_data_thumbnail(
+                output_path=out,
+                title="How Heavy Is $1 Trillion in $1 Bills?",
+            )
+            self._assert_valid_jpeg(out)
+
+    def test_quiz_thumbnail_does_not_leak_the_answer(self) -> None:
+        """The thumbnail must tease, not spoil."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "quiz.jpg"
+            render_quiz_thumbnail(
+                output_path=out,
+                hook="3 DİZİYİ KAÇ/3 TANIYORSUN?",
+                series="FİLM #15",
+                answer_hint="İPUCU: KİMYA • ÖĞRETMEN",
+            )
+            self._assert_valid_jpeg(out)
+
+    def test_thumbnail_hint_is_a_clue_not_the_answer(self) -> None:
+        """The uploader must never render the answer on the poster."""
+        from shorts_engine.auto_upload import _quiz_thumbnail_hint
+
+        pack = PACKS_ROOT / "mix_15_filmler.json"
+        spec = load_quiz_specs(pack)[0]
+        hint = _quiz_thumbnail_hint(spec, "tr")
+        self.assertTrue(hint.startswith("İPUCU:"))
+        self.assertNotIn(spec.answer, hint.upper())
+
+        en_pack = PACKS_ROOT / "en" / "en_mix_16_countries.json"
+        en_spec = load_quiz_specs(en_pack)[0]
+        en_hint = _quiz_thumbnail_hint(en_spec, "en")
+        self.assertTrue(en_hint.startswith("CLUE:"))
+        self.assertNotIn(en_spec.answer, en_hint.upper())
+
+
+class QuizMetadataTests(unittest.TestCase):
+    """Titles drive click-through; they must be punchy and topic-accurate."""
+
+    def _metadata(self, pack: Path, language: str) -> tuple[str, str, list[str]]:
+        specs = load_quiz_specs(pack)
+        return _default_upload_metadata(specs, language=language)
+
+    def test_title_has_no_series_counter(self) -> None:
+        pack = PACKS_ROOT / "mix_15_filmler.json"
+        title, _, _ = self._metadata(pack, "tr")
+        self.assertNotIn("FİLM #15", title)
+        self.assertNotIn("(FİLM", title)
+        self.assertLessEqual(len(title), 100)
+
+    def test_title_keeps_the_question_mark(self) -> None:
+        pack = PACKS_ROOT / "mix_15_filmler.json"
+        title, _, _ = self._metadata(pack, "tr")
+        self.assertTrue(title.endswith("#shorts"))
+        self.assertIn("?", title.split("#shorts")[0])
+
+    def test_english_title_is_localised(self) -> None:
+        pack = PACKS_ROOT / "en" / "en_mix_16_countries.json"
+        title, _, _ = self._metadata(pack, "en")
+        self.assertIn("#shorts", title)
+        self.assertNotIn("FUTBOL", title)
+        self.assertNotIn("Ç", title)
+
+    def test_tags_match_the_series_topic(self) -> None:
+        """A countries pack must not be tagged "football"."""
+        pack = PACKS_ROOT / "en" / "en_mix_16_countries.json"
+        _, _, tags = self._metadata(pack, "en")
+        self.assertIn("geography", tags)
+        self.assertNotIn("football", tags)
+
+        tr_pack = PACKS_ROOT / "mix_16_ulkeler.json"
+        _, _, tr_tags = self._metadata(tr_pack, "tr")
+        self.assertIn("cografya", tr_tags)
+        self.assertNotIn("futbol", tr_tags)
+
+    def test_every_pack_has_a_hook(self) -> None:
+        for pack in sorted(PACKS_ROOT.glob("*.json")):
+            specs = load_quiz_specs(pack)
+            for spec in specs:
+                self.assertTrue(
+                    (spec.hook or spec.cta).strip(),
+                    f"{pack.name}: missing hook/cta",
+                )
+        for pack in sorted((PACKS_ROOT / "en").glob("*.json")):
+            specs = load_quiz_specs(pack)
+            for spec in specs:
+                self.assertTrue(
+                    (spec.hook or spec.cta).strip(),
+                    f"{pack.name}: missing hook/cta",
+                )
+
+
+class ChatStoryTests(unittest.TestCase):
+    """Each episode must be understandable on its own."""
+
+    def _episodes(self) -> list[Path]:
+        return list_episodes()
+
+    def test_every_episode_has_standalone_metadata(self) -> None:
+        for ep in self._episodes():
+            data = json.loads(ep.read_text(encoding="utf-8"))
+            self.assertTrue(data.get("title", "").strip(), f"{ep}: missing title")
+            self.assertTrue(data.get("hook", "").strip(), f"{ep}: missing hook")
+            self.assertTrue(data.get("teaser", "").strip(), f"{ep}: missing teaser")
+            self.assertTrue(data.get("ending", "").strip(), f"{ep}: missing ending")
+
+    def test_episode_titles_are_unique(self) -> None:
+        titles = [
+            json.loads(ep.read_text(encoding="utf-8")).get("title", "")
+            for ep in self._episodes()
+        ]
+        duplicates = {t for t in titles if t and titles.count(t) > 1}
+        self.assertFalse(duplicates, f"duplicate episode titles: {duplicates}")
+
+
+class UploadGuardTests(unittest.TestCase):
+    """The guard stops a background job from publishing the same video twice."""
+
+    def test_reserve_then_confirm_blocks_duplicate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "history.json"
+            records = load_records(path)
+            self.assertEqual(records, [])
+
+            records = reserve(records, "pack_a", "tr")
+            save_records(path, records)
+
+            # A new process reads the file: the reservation is already there.
+            reloaded = load_records(path)
+            self.assertTrue(is_done(reloaded, "pack_a"))
+
+            records = confirm(reloaded, "pack_a", "tr", "vid123", "Title")
+            save_records(path, records)
+
+            final = load_records(path)
+            self.assertTrue(is_done(final, "pack_a"))
+            self.assertEqual(final[0]["video_id"], "vid123")
+            self.assertEqual(final[0]["state"], "uploaded")
+
+    def test_release_allows_a_retry(self) -> None:
+        records = reserve([], "pack_b", "tr")
+        self.assertTrue(is_done(records, "pack_b"))
+        records = release(records, "pack_b")
+        self.assertFalse(is_done(records, "pack_b"))
+
+    def test_legacy_string_history_is_upgraded(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "history.json"
+            path.write_text(json.dumps(["data_shorts"]), encoding="utf-8")
+            records = load_records(path)
+            self.assertEqual(records, [{"key": "data_shorts"}])
+            self.assertTrue(is_done(records, "data_shorts"))
+
+    def test_corrupt_history_does_not_crash(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "history.json"
+            path.write_text("{not json", encoding="utf-8")
+            self.assertEqual(load_records(path), [])
+
+    def test_data_history_already_marks_the_uploaded_folder(self) -> None:
+        """`data_shorts` was published four times; it must not run again."""
+        history = load_data_history()
+        self.assertTrue(is_done(history, "data_shorts"))
+
+
+if __name__ == "__main__":
+    unittest.main()

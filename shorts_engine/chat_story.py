@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from shorts_engine.config import resolve_ffmpeg_binary
 
@@ -51,6 +51,9 @@ class ChatStorySpec:
     fps: int = 30
     intro_s: float = 0.9
     outro_s: float = 2.0
+    hook_s: float = 1.6
+    title: str = ""
+    teaser: str = ""
 
 
 def load_chat_story(path: Path) -> ChatStorySpec:
@@ -74,6 +77,9 @@ def load_chat_story(path: Path) -> ChatStorySpec:
         fps=int(data.get("fps", 30)),
         intro_s=float(data.get("intro_s", 0.9)),
         outro_s=float(data.get("outro_s", 2.0)),
+        hook_s=float(data.get("hook_s", 1.6)),
+        title=str(data.get("title", "")),
+        teaser=str(data.get("teaser", "")),
     )
 
 
@@ -131,6 +137,95 @@ def _synth_sfx(events: list[tuple[float, str]], total_s: float, wav_path: Path, 
         wf.writeframes(bytes(frames))
 
 
+def _render_hook_card(spec: ChatStorySpec, w: int, h: int, t: float) -> Image.Image:
+    """Full-screen hook card shown before the chat UI appears.
+
+    The chat screen itself is a weak first frame (small text on a dark
+    background). The hook card leads with one huge, readable line so the
+    Shorts feed stops on a legible frame.
+    """
+    dur = max(0.01, spec.hook_s)
+    appear = min(1.0, t / 0.32)
+    ease = 1 - (1 - appear) ** 3
+    fade = 1.0 if t < dur - 0.3 else max(0.0, (dur - t) / 0.3)
+
+    # Work on RGB so stripes/glow can be blended instead of pasted.
+    img = Image.new("RGB", (w, h), (8, 14, 20))
+    glow = Image.new("L", (w, h), 0)
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse(
+        (w / 2 - w * 0.8, h * 0.10, w / 2 + w * 0.8, h * 0.10 + w * 1.5),
+        fill=int(72 * fade),
+    )
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=130))
+    img = Image.composite(Image.new("RGB", (w, h), (12, 92, 74)), img, glow)
+
+    # Diagonal stripes for motion energy (blended, not pasted).
+    stripe_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stripe_layer)
+    for i in range(-2, 14):
+        x = int(i * 120 + (1 - ease) * 180)
+        sd.polygon(
+            [(x, h), (x + 42, h), (x + 42 + 320, 0), (x + 320, 0)],
+            fill=(255, 255, 255, 14),
+        )
+    img = Image.alpha_composite(img.convert("RGBA"), stripe_layer).convert("RGB")
+    draw = ImageDraw.Draw(img, "RGBA")
+
+    # Contact chip.
+    chip_font = _load_font(36, bold=True)
+    chip_txt = spec.contact_name or "BILINMEYEN"
+    cw = int(draw.textlength(chip_txt, font=chip_font))
+    cy = int(h * 0.21)
+    draw.rounded_rectangle(
+        (w / 2 - cw / 2 - 44, cy - 50, w / 2 + cw // 2 + 44, cy + 50),
+        radius=50,
+        fill=(31, 44, 52, int(245 * fade * ease)),
+        outline=(16, 185, 129, int(235 * fade * ease)),
+        width=4,
+    )
+    draw.ellipse(
+        (w / 2 - cw / 2 - 32, cy - 32, w / 2 - cw / 2 + 32, cy + 32),
+        fill=(16, 185, 129, int(255 * fade * ease)),
+    )
+    draw.text(
+        (w / 2 + 12, cy),
+        chip_txt,
+        font=chip_font,
+        fill=(241, 245, 249, int(255 * fade * ease)),
+        anchor="mm",
+    )
+
+    # The headline: the biggest element in the video.
+    font = _load_font(96, bold=True)
+    lines = _wrap_text(draw, spec.hook.upper(), font, w - 140)
+    while len(lines) > 3:
+        font = _load_font(int(font.size * 0.86), bold=True)
+        lines = _wrap_text(draw, spec.hook.upper(), font, w - 140)
+    line_h = int(font.size * 1.14)
+    block_h = line_h * len(lines)
+    y = int(h * 0.48) - block_h // 2 + line_h // 2
+    for i, line in enumerate(lines):
+        colour = (250, 204, 21) if i % 2 == 0 else (255, 255, 255)
+        alpha = int(255 * fade * ease)
+        draw.text((w / 2 + 4, y + 5), line, font=font, fill=(0, 0, 0, int(190 * alpha / 255)), anchor="mm")
+        draw.text((w / 2, y), line, font=font, fill=(*colour, alpha), anchor="mm")
+        y += line_h
+
+    # Bottom teaser line.
+    if spec.teaser:
+        t_font = _load_font(42, bold=True)
+        t_lines = _wrap_text(draw, spec.teaser.upper(), t_font, w - 160)[:2]
+        ty = int(h * 0.80)
+        alpha = int(255 * fade * ease)
+        for line in t_lines:
+            draw.text((w / 2 + 3, ty + 3), line, font=t_font, fill=(0, 0, 0, int(170 * alpha / 255)), anchor="mm")
+            draw.text((w / 2, ty), line, font=t_font, fill=(226, 232, 240, alpha), anchor="mm")
+            ty += 56
+
+    return img.convert("RGB")
+
+
 def render_chat_story(spec: ChatStorySpec, output_path: Path, ffmpeg_binary: str | None = None) -> Path:
     ffmpeg_bin = ffmpeg_binary or resolve_ffmpeg_binary()
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -146,7 +241,8 @@ def render_chat_story(spec: ChatStorySpec, output_path: Path, ffmpeg_binary: str
     # Pre-build timeline
     timeline: list[tuple[float, float, int, bool]] = []  # (t_start, t_end, msg_idx_shown, is_typing)
     sfx_events: list[tuple[float, str]] = []
-    t = spec.intro_s
+    hook_s = spec.hook_s if spec.hook else 0.0
+    t = hook_s + spec.intro_s
     for idx, msg in enumerate(spec.messages):
         if msg.sender == "them" and msg.typing_s > 0:
             timeline.append((t, t + msg.typing_s, idx, True))
@@ -172,7 +268,7 @@ def render_chat_story(spec: ChatStorySpec, output_path: Path, ffmpeg_binary: str
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
         assert proc.stdin is not None
 
-        chat_top, chat_bottom = 290, 1740
+        chat_top, chat_bottom = 290, 1700
         chat_left, chat_right = 54, w - 54
         bubble_max_w = 700
         dummy_draw = ImageDraw.Draw(Image.new("RGB", (10, 10)))
@@ -189,6 +285,13 @@ def render_chat_story(spec: ChatStorySpec, output_path: Path, ffmpeg_binary: str
 
         for fi in range(total_frames):
             cur_t = fi / fps
+
+            # Hook card occupies the first seconds of the video.
+            if hook_s > 0 and cur_t < hook_s:
+                hook_frame = _render_hook_card(spec, w, h, cur_t)
+                proc.stdin.write(hook_frame.tobytes())
+                continue
+
             img = Image.new("RGB", (w, h), (11, 20, 26))
             draw = ImageDraw.Draw(img)
 
@@ -211,14 +314,32 @@ def render_chat_story(spec: ChatStorySpec, output_path: Path, ffmpeg_binary: str
                     is_typing = typ
                     break
             else:
-                if cur_t >= spec.intro_s:
+                if cur_t >= hook_s + spec.intro_s:
                     shown_count = len(spec.messages)
 
             status_txt = "yazıyor..." if is_typing else spec.contact_status
             status_col = (52, 211, 153) if is_typing else (148, 163, 184)
             draw.text((178, 226), status_txt, font=font_status, fill=status_col, anchor="lm")
 
-            # Compute total height of visible messages for auto-scroll
+            # Message input bar (bottom). It anchors the composition and makes
+            # the frame read as a real chat app instead of a floating dialog.
+            bar_top = h - 150
+            draw.rounded_rectangle((54, bar_top, w - 54, bar_top + 96), radius=48, fill=(31, 44, 52))
+            draw.text((100, bar_top + 48), "Mesaj yaz...", font=font_status, fill=(120, 135, 150), anchor="lm")
+            draw.ellipse((w - 138, bar_top + 20, w - 72, bar_top + 76), fill=(16, 185, 129))
+            draw.polygon(
+                [
+                    (w - 116, bar_top + 36),
+                    (w - 96, bar_top + 48),
+                    (w - 116, bar_top + 60),
+                    (w - 108, bar_top + 48),
+                ],
+                fill=(11, 20, 26),
+            )
+
+            # Compute total height of visible messages for auto-scroll.
+            # Messages are bottom-anchored (like a real chat app) and sit right
+            # above the input bar; the hook card covers the empty first frame.
             total_mh = sum(measured[i][2] + 22 for i in range(shown_count))
             if is_typing:
                 total_mh += 94

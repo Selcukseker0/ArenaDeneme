@@ -15,8 +15,18 @@ from pathlib import Path
 from typing import Any
 
 from shorts_engine.config import load_settings
-from shorts_engine.orbit_quiz import _default_upload_metadata, load_quiz_specs, render_orbit_quiz_pack
-from shorts_engine.services.youtube_client import upload_video
+from shorts_engine.orbit_quiz import (
+    _default_upload_metadata,
+    load_quiz_specs,
+    render_orbit_quiz_pack,
+)
+from shorts_engine.services.youtube_client import (
+    build_youtube_service,
+    upload_thumbnail,
+    upload_video,
+    wait_until_processed,
+)
+from shorts_engine.thumbnail import render_quiz_thumbnail
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +58,24 @@ def pick_next_pack(channel: str, history: dict[str, list[dict[str, Any]]]) -> Pa
         if rel not in done:
             return pack
     return None
+
+
+def _quiz_thumbnail_hint(spec: Any, language: str = "tr") -> str:
+    """Build the teaser line for the quiz thumbnail.
+
+    It must be a *clue*, never the answer: putting the answer on the
+    thumbnail burns the video's payoff and hurts watch-through.
+    """
+    prefix = "CLUE" if language == "en" else "İPUCU"
+    node = spec.nodes[0] if spec.nodes else None
+    if node is not None:
+        clue = " • ".join(part for part in (node.label, node.sublabel) if part)
+        if clue:
+            return f"{prefix}: {clue}"
+    question = (spec.question or "").strip()
+    if question:
+        return f"{prefix}: {question}"
+    return ""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -82,19 +110,70 @@ def main(argv: list[str] | None = None) -> int:
     title, description, tags = _default_upload_metadata(specs, language=args.channel)
     if args.channel == "en":
         cfg = replace(cfg, youtube_default_language="en")
-    video_id = upload_video(video_path=out, title=title, description=description, tags=tags, settings=cfg)
 
-    from shorts_engine.services.notifier import send_telegram_upload_alert
-    send_telegram_upload_alert(channel=args.channel.upper(), title=title, video_id=video_id)
+    # Build the custom thumbnail BEFORE uploading so the poster is ready the
+    # moment the video goes live.
+    thumb_path = Path("shorts_engine/output") / f"auto_{args.channel}_{pack.stem}_thumb.jpg"
+    first = specs[0]
+    hook_text = (first.hook or first.cta or first.title).strip()
+    render_quiz_thumbnail(
+        output_path=thumb_path,
+        hook=hook_text,
+        series=(first.series.split("•")[0].strip() if first.series else ""),
+        answer_hint=_quiz_thumbnail_hint(first, language=args.channel),
+        language=args.channel,
+    )
 
+    # Reserve the pack BEFORE uploading. If the runner dies between the
+    # upload and the history commit, the reservation still prevents the same
+    # pack from being published a second time on the next run.
     history.setdefault(args.channel, []).append(
         {
             "pack": pack.as_posix(),
-            "video_id": video_id,
+            "video_id": "",
+            "state": "reserved",
             "uploaded_at": datetime.now(timezone.utc).isoformat(),
         }
     )
     save_history(args.history, history)
+
+    try:
+        service = build_youtube_service(cfg)
+        video_id = upload_video(
+            video_path=out,
+            title=title,
+            description=description,
+            tags=tags,
+            settings=cfg,
+            youtube_service=service,
+        )
+
+        # YouTube rejects thumbnails while the asset is still transcoding.
+        wait_until_processed(video_id, cfg, youtube_service=service)
+        upload_thumbnail(video_id, thumb_path, youtube_service=service, settings=cfg)
+    except Exception:
+        # Nothing was published, so release the reservation and let a later
+        # run retry this pack.
+        history[args.channel] = [
+            entry for entry in history.get(args.channel, []) if entry.get("pack") != pack.as_posix()
+        ]
+        save_history(args.history, history)
+        raise
+
+    history[args.channel][-1] = {
+        "pack": pack.as_posix(),
+        "video_id": video_id,
+        "state": "uploaded",
+        "uploaded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    save_history(args.history, history)
+
+    from shorts_engine.services.notifier import send_telegram_upload_alert
+    try:
+        send_telegram_upload_alert(channel=args.channel.upper(), title=title, video_id=video_id)
+    except Exception as exc:
+        logger.warning("Telegram alert skipped: %s", exc)
+
     logger.info("Uploaded %s -> https://www.youtube.com/shorts/%s", pack.name, video_id)
     return 0
 

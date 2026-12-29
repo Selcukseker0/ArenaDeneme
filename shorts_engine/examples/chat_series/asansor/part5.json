@@ -1,8 +1,8 @@
 {
   "contact_name": "Bilinmeyen (13. Kat)",
   "contact_status": "çevrimiçi",
-  "hook": "13. KAT — FİNAL (5/5)",
-  "ending": "YENİ SERİ İÇİN ABONE OL!",
+  "hook": "ASANSÖR 0'A ULAŞTI",
+  "ending": "Yeni seri için abone ol!",
   "fps": 30,
   "intro_s": 0.9,
   "outro_s": 2.2,
@@ -49,5 +49,8 @@
       "typing_s": 0.0,
       "hold_s": 2.0
     }
-  ]
+  ],
+  "title": "13. katta asansör 0'a ulaştı… biri seni engelledi #shorts",
+  "teaser": "Lobide yönetici oturuyordu",
+  "hook_s": 1.8
 }

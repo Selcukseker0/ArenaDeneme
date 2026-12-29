@@ -1,0 +1,21 @@
+{
+  "contact_name": "Çöp Kutusu (Son Görülme: Dün)",
+  "contact_status": "son görülme: dün 23:14",
+  "title": "Çöp kutusundan gelen mesajı silmedim… #shorts",
+  "hook": "ÇÖP KUTUSUNDAN GELEN MESAJ",
+  "teaser": "Ben o mesajı atmamıştım",
+  "ending": "Sabah baktım. Kutuda 7 tane ben vardı.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.4,
+  "hook_s": 1.8,
+  "messages": [
+    { "sender": "them", "text": "Bu mesajı ben atmadım.", "time": "23:14", "typing_s": 0.9, "hold_s": 1.7 },
+    { "sender": "me", "text": "Ama benim numaramdan geliyor!", "time": "23:15", "typing_s": 0.0, "hold_s": 1.6 },
+    { "sender": "them", "text": "Evet. Çünkü kutuyu açtın.", "time": "23:15", "typing_s": 1.0, "hold_s": 1.9 },
+    { "sender": "me", "text": "Ben... hiç açmadım.", "time": "23:16", "typing_s": 0.0, "hold_s": 1.5 },
+    { "sender": "them", "text": "Açtın. Yedi kere açtın.", "time": "23:16", "typing_s": 1.1, "hold_s": 2.0 },
+    { "sender": "them", "text": "Her birinden bir tane daha bana düştü.", "time": "23:17", "typing_s": 1.0, "hold_s": 2.2 },
+    { "sender": "system", "text": "Bu kişi seni engelledi.", "time": "23:18", "typing_s": 0.0, "hold_s": 2.0 }
+  ]
+}

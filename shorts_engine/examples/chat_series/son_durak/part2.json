@@ -1,8 +1,8 @@
 {
   "contact_name": "Metro Güvenlik?",
   "contact_status": "çevrimiçi",
-  "hook": "SON DURAK — BÖLÜM 2/5",
-  "ending": "BÖLÜM 3 İÇİN TAKİP ET...",
+  "hook": "ÖNDEKİ VAGON BOŞ DEĞİL",
+  "ending": "O beni izliyordu.",
   "fps": 30,
   "intro_s": 0.9,
   "outro_s": 2.2,
@@ -49,5 +49,8 @@
       "typing_s": 1.1,
       "hold_s": 2.2
     }
-  ]
+  ],
+  "title": "Metroda boş görünen vagon boş değilmiş #shorts",
+  "teaser": "İçeride oturan biri vardı",
+  "hook_s": 1.8
 }

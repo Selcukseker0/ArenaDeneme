@@ -1,0 +1,21 @@
+{
+  "contact_name": "Bilinmeyen Numara",
+  "contact_status": "bu numara kayıtlı değil",
+  "title": "Gece 03:00'te annen mesaj attı #shorts",
+  "hook": "ANNEM 03:00'TE MESAJ ATTI",
+  "teaser": "Ama annem 6 yıl önce öldü",
+  "ending": "Numarayı sildim. Ama mesaj yine geldi.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.4,
+  "hook_s": 1.8,
+  "messages": [
+    { "sender": "them", "text": "Canım uyandın mı?", "time": "03:00", "typing_s": 0.9, "hold_s": 1.6 },
+    { "sender": "me", "text": "Anne?! Sen öldün ya!", "time": "03:00", "typing_s": 0.0, "hold_s": 1.8 },
+    { "sender": "them", "text": "Ölmedim. Sadece gidemiyorum.", "time": "03:01", "typing_s": 1.1, "hold_s": 1.9 },
+    { "sender": "me", "text": "Nereden yazıyorsun?!", "time": "03:01", "typing_s": 0.0, "hold_s": 1.5 },
+    { "sender": "them", "text": "Bakkalın arkasından. Ama sen acele etme.", "time": "03:02", "typing_s": 1.2, "hold_s": 2.0 },
+    { "sender": "them", "text": "Onlar beni bulmadan kapıyı kilitle.", "time": "03:02", "typing_s": 1.0, "hold_s": 2.1 },
+    { "sender": "system", "text": "Bu numara artık kullanılmıyor.", "time": "03:03", "typing_s": 0.0, "hold_s": 2.0 }
+  ]
+}
