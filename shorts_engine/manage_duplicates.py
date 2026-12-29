@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -35,31 +36,138 @@ from shorts_engine.services.youtube_client import (
 logger = logging.getLogger(__name__)
 
 
+# Series marker inside a title, e.g. "FOOTY #4" or "FİLM #15".
+_SERIES_RE = re.compile(r"([A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü ]{0,24}?#\d+)")
+
+
+def series_key(title: str) -> str:
+    """Extract the series marker from a title, if there is one.
+
+    The same pack was published twice with different titles when the title
+    format changed ("FOOTY #4 | Guess 3 Players!" became
+    "Comment your score out of 3! (FOOTY #4)"). Grouping by title alone
+    misses that pair, so the series marker is used as a second identity.
+    """
+    match = _SERIES_RE.search(title or "")
+    return match.group(1).strip().upper() if match else ""
+
+
 def group_by_title(videos: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-    """Group videos by their (normalised) title."""
-    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    """Group videos that are the same upload.
+
+    Two identities are used: the exact title (same pack, same title format)
+    and the series marker (same pack, different title format).
+    """
+    by_title: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    by_series: dict[str, list[dict[str, Any]]] = defaultdict(list)
+
     for video in videos:
-        title = (video.get("snippet", {}).get("title") or "").strip().lower()
+        title = (video.get("snippet", {}).get("title") or "").strip()
         if not title:
             continue
-        groups[title].append(video)
-    return {title: items for title, items in groups.items() if len(items) > 1}
+        by_title[title.lower()].append(video)
+        key = series_key(title)
+        if key:
+            by_series[key].append(video)
+
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for key, items in by_title.items():
+        if len(items) > 1:
+            groups[f"title:{key}"] = items
+    for key, items in by_series.items():
+        if len(items) > 1:
+            merged = {id(item): item for item in groups.get(f"series:{key}", [])}
+            for item in items:
+                merged[id(item)] = item
+            groups[f"series:{key}"] = list(merged.values())
+    return groups
 
 
-def report(groups: dict[str, list[dict[str, Any]]]) -> list[tuple[str, list[dict[str, Any]]]]:
+def view_count(video: dict[str, Any]) -> int:
+    """Number of views, or 0 when the statistics are missing."""
+    raw = video.get("statistics", {}).get("viewCount")
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return 0
+
+
+def choose_survivor(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """Pick the copy that must stay public.
+
+    The one with the most views is kept: it already carries the channel's
+    engagement and is the strongest candidate for the algorithm. Ties are
+    broken by the earliest publish date.
+    """
+    return min(
+        items,
+        key=lambda v: (-view_count(v), v.get("snippet", {}).get("publishedAt") or ""),
+    )
+
+
+HISTORY_FILES = (
+    Path("shorts_engine/upload_history.json"),
+    Path("shorts_engine/chat_upload_history.json"),
+    Path("shorts_engine/data_upload_history.json"),
+    Path("shorts_engine/canvas_upload_history.json"),
+)
+
+
+def repoint_history(hidden_to_kept: dict[str, str]) -> list[str]:
+    """Point history entries at the surviving copy of a hidden video.
+
+    The pipeline's bookkeeping must not reference a video that is no longer
+    public, otherwise the channel record and the history disagree.
+    """
+    updated: list[str] = []
+    for path in HISTORY_FILES:
+        if not path.is_file():
+            continue
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+
+        changed = False
+
+        def _rewrite(obj: Any) -> None:
+            nonlocal changed
+            if isinstance(obj, dict):
+                video_id = obj.get("video_id")
+                if video_id in hidden_to_kept:
+                    obj["video_id"] = hidden_to_kept[video_id]
+                    obj["replaced_by"] = hidden_to_kept[video_id]
+                    changed = True
+                for value in obj.values():
+                    _rewrite(value)
+            elif isinstance(obj, list):
+                for value in obj:
+                    _rewrite(value)
+
+        _rewrite(raw)
+        if changed:
+            path.write_text(json.dumps(raw, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            updated.append(path.as_posix())
+    return updated
+
+
+def report(groups: dict[str, list[dict[str, Any]]]):
     """Print the duplicate groups and return them."""
     for title, items in groups.items():
         logger.warning("DUPLICATE: %r (%d copies)", title, len(items))
+        survivor = choose_survivor(items)
         for item in items:
             snippet = item.get("snippet", {})
             status = item.get("status", {})
-            stats = item.get("statistics", {})
+            mark = "KEEP" if item.get("id") == survivor.get("id") else "HIDE"
             logger.warning(
-                "    %s  published=%s  privacy=%s  views=%s",
+                "    [%s] %s  published=%s  privacy=%s  views=%s  %s",
+                mark,
                 item.get("id"),
                 snippet.get("publishedAt"),
                 status.get("privacyStatus"),
-                stats.get("viewCount"),
+                view_count(item),
+                snippet.get("title"),
             )
     return list(groups.items())
 
@@ -172,12 +280,11 @@ def main(argv: list[str] | None = None) -> int:
 
     kept: dict[str, str] = {}
     changed: list[str] = []
+    hidden_to_kept: dict[str, str] = {}
     for title, items in groups.items():
-        # Keep the oldest copy: it has the most accumulated views and the
-        # earliest publish date, so it is the strongest candidate for the
-        # algorithm.
-        keep = min(items, key=lambda v: v.get("snippet", {}).get("publishedAt") or "")
-        kept[title] = str(keep.get("id"))
+        keep = choose_survivor(items)
+        survivor_id = str(keep.get("id"))
+        kept[title] = survivor_id
         for item in items:
             if item.get("id") == keep.get("id"):
                 continue
@@ -188,8 +295,13 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     set_video_privacy(video_id, "private", service)
                 changed.append(video_id)
+                hidden_to_kept[video_id] = survivor_id
             except Exception as exc:  # noqa: BLE001
                 logger.warning("Could not neutralise %s: %s", video_id, exc)
+
+    touched = repoint_history(hidden_to_kept)
+    if touched:
+        logger.info("History files updated: %s", ", ".join(touched))
 
     logger.info("Done. %d duplicate copies were neutralised.", len(changed))
     _write_report(
@@ -200,6 +312,7 @@ def main(argv: list[str] | None = None) -> int:
             "action": "delete" if args.delete else "private",
             "kept": kept,
             "changed": changed,
+            "history_updated": touched,
         }
     )
     return 0
