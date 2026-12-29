@@ -50,22 +50,58 @@ def setup_oauth_token(
             "app in your Google Account and run this script again."
         )
 
+    granted = list(creds.scopes or scopes)
+    missing = [scope for scope in scopes if scope not in granted]
+    if missing:
+        raise RuntimeError(
+            "Google did not grant the requested scopes: "
+            + ", ".join(missing)
+            + ". The account must approve them on the consent screen."
+        )
+
     payload = {
         "token": creds.token,
         "refresh_token": creds.refresh_token,
         "token_uri": creds.token_uri,
         "client_id": creds.client_id,
         "client_secret": creds.client_secret,
-        "scopes": list(creds.scopes or scopes),
+        "scopes": granted,
     }
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Saved headless OAuth2 credentials to {target}")
+    print(f"Granted scopes: {', '.join(granted)}")
     return target
 
 
 def main() -> int:
-    setup_oauth_token()
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Create a headless YouTube OAuth2 token.",
+    )
+    parser.add_argument(
+        "--token-path",
+        type=Path,
+        default=None,
+        help=(
+            "Where to write the token. The daily workflows read "
+            "shorts_engine/token_uk.json (EN channel), shorts_engine/token.json "
+            "(TR quiz) and shorts_engine/token_story.json (TR stories)."
+        ),
+    )
+    parser.add_argument(
+        "--client-secrets",
+        type=Path,
+        default=None,
+        help="Path to client_secrets.json.",
+    )
+    args = parser.parse_args()
+
+    setup_oauth_token(
+        client_secrets_path=args.client_secrets,
+        token_path=args.token_path,
+    )
     return 0
 
 
