@@ -2,14 +2,27 @@
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 from dataclasses import replace
 from pathlib import Path
 
 from shorts_engine.config import load_settings
 from shorts_engine.services.notifier import send_telegram_upload_alert
-from shorts_engine.services.youtube_client import upload_video
+from shorts_engine.services.upload_guard import confirm as guard_confirm
+from shorts_engine.services.upload_guard import is_done as guard_is_done
+from shorts_engine.services.upload_guard import (
+    load_records,
+    save_records,
+)
+from shorts_engine.services.upload_guard import release as guard_release
+from shorts_engine.services.upload_guard import reserve as guard_reserve
+from shorts_engine.services.youtube_client import (
+    build_youtube_service,
+    upload_thumbnail,
+    upload_video,
+    wait_until_processed,
+)
+from shorts_engine.thumbnail import render_data_thumbnail
 
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY_PATH = ROOT / "shorts_engine" / "data_upload_history.json"
@@ -29,14 +42,13 @@ QUEUE = [
 ]
 
 
-def load_history() -> list[str]:
-    if HISTORY_PATH.exists():
-        return json.loads(HISTORY_PATH.read_text(encoding="utf-8"))
-    return []
+def load_history() -> list[dict[str, object]]:
+    """Load the upload history (legacy list-of-strings is upgraded on read)."""
+    return load_records(HISTORY_PATH)
 
 
-def save_history(items: list[str]) -> None:
-    HISTORY_PATH.write_text(json.dumps(items, indent=2) + "\n", encoding="utf-8")
+def save_history(items: list[dict[str, object]]) -> None:
+    save_records(HISTORY_PATH, items)
 
 
 def main() -> int:
@@ -45,7 +57,7 @@ def main() -> int:
     args = parser.parse_args()
 
     history = load_history()
-    nxt = next((item for item in QUEUE if item["folder"] not in history), None)
+    nxt = next((item for item in QUEUE if not guard_is_done(history, item["folder"])), None)
     if not nxt:
         print("All Veri Shorts have been uploaded.")
         return 0
@@ -71,15 +83,40 @@ def main() -> int:
         youtube_default_language="en",
         youtube_contains_synthetic_media=False,
     )
-    video_id = upload_video(
-        video_path=video_path,
-        title=nxt["title"],
-        description=nxt["description"],
-        tags=["shorts", "data", "facts", "science", "comparison"],
-        settings=cfg,
+
+    # Custom thumbnail: YouTube's auto-picked frame of a canvas render is
+    # usually an empty or mid-animation frame.
+    thumb_path = ROOT / "shorts_engine" / "output" / f"{folder}_thumb.jpg"
+    render_data_thumbnail(
+        output_path=thumb_path,
+        title=nxt["title"].replace(" #shorts", ""),
+        accent=(56, 189, 248),
     )
-    # Persist history BEFORE sending Telegram alert so a notification error never causes duplicate uploads.
-    history.append(folder)
+
+    # Reserve the folder BEFORE uploading so a crash between the upload and
+    # the history commit cannot publish the same video twice.
+    history = guard_reserve(history, folder, "en-data")
+    save_history(history)
+
+    try:
+        service = build_youtube_service(cfg)
+        video_id = upload_video(
+            video_path=video_path,
+            title=nxt["title"],
+            description=nxt["description"],
+            tags=["shorts", "data", "facts", "science", "comparison"],
+            settings=cfg,
+            youtube_service=service,
+        )
+        wait_until_processed(video_id, cfg, youtube_service=service)
+        upload_thumbnail(video_id, thumb_path, youtube_service=service, settings=cfg)
+    except Exception:
+        # Nothing was published: release the reservation so a later run retries.
+        history = guard_release(history, folder)
+        save_history(history)
+        raise
+
+    history = guard_confirm(history, folder, "en-data", video_id, nxt["title"])
     save_history(history)
     try:
         send_telegram_upload_alert(channel="EN VERI SHORTS", title=nxt["title"], video_id=video_id)

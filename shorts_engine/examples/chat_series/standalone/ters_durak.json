@@ -1,0 +1,21 @@
+{
+  "contact_name": "Metro Anonsu",
+  "contact_status": "son vagon",
+  "title": "Metroda son vagon 03:00'te kimse yoktu… #shorts",
+  "hook": "SON VAGONDA KİMSE YOKTU",
+  "teaser": "Ama kameraya yansıyan biri vardı",
+  "ending": "İnşa ettiğim hikâyeyi sen yazdın.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.4,
+  "hook_s": 1.8,
+  "messages": [
+    { "sender": "them", "text": "Son vagon boş. Oturduğun koltuğa bakma.", "time": "03:12", "typing_s": 0.9, "hold_s": 1.7 },
+    { "sender": "me", "text": "Niye bakmayayım ki?", "time": "03:13", "typing_s": 0.0, "hold_s": 1.4 },
+    { "sender": "them", "text": "Çünkü cam sana bakan birini gösteriyor.", "time": "03:13", "typing_s": 1.1, "hold_s": 1.9 },
+    { "sender": "me", "text": "...Ben miyim o?", "time": "03:14", "typing_s": 0.0, "hold_s": 1.6 },
+    { "sender": "them", "text": "Sen değilsin. Sen oturuyorsun.", "time": "03:14", "typing_s": 1.2, "hold_s": 2.0 },
+    { "sender": "them", "text": "O kalkıp gidiyor. Yerine sen otur.", "time": "03:15", "typing_s": 1.0, "hold_s": 2.2 },
+    { "sender": "system", "text": "Tren 03:16'da son durağa ulaştı.", "time": "03:16", "typing_s": 0.0, "hold_s": 2.0 }
+  ]
+}

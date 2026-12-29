@@ -7,6 +7,7 @@
   "countdown_s": 2.5,
   "reveal_s": 2.6,
   "cta": "Sonuncuyu bilen gerçek futbolsever!",
+  "hook": "GERÇEK FUTBOLSEVER 3/3 YAPAR",
   "quizzes": [
     {
       "title": "BU FUTBOLCU KİM?",
@@ -16,12 +17,48 @@
       "fact": "Beşiktaş taraftarının unutulmazı!",
       "difficulty": "5/10",
       "nodes": [
-        { "label": "SPORTING", "sublabel": "2001–03", "color": "#166534", "color2": "#f8fafc", "stripe": "horizontal" },
-        { "label": "BARÇA", "sublabel": "2003–04", "color": "#7f1d1d", "color2": "#1d4ed8", "stripe": "vertical" },
-        { "label": "PORTO", "sublabel": "2004–08", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "vertical" },
-        { "label": "INTER", "sublabel": "2008–10", "color": "#1e40af", "color2": "#111827", "stripe": "vertical" },
-        { "label": "BEŞİKTAŞ", "sublabel": "2010–12", "color": "#111827", "color2": "#f8fafc", "stripe": "vertical" },
-        { "label": "BEŞİKTAŞ", "sublabel": "2015–19", "color": "#111827", "color2": "#f8fafc", "stripe": "horizontal" }
+        {
+          "label": "SPORTING",
+          "sublabel": "2001–03",
+          "color": "#166534",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2003–04",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PORTO",
+          "sublabel": "2004–08",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2008–10",
+          "color": "#1e40af",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BEŞİKTAŞ",
+          "sublabel": "2010–12",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BEŞİKTAŞ",
+          "sublabel": "2015–19",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
       ]
     },
     {
@@ -32,11 +69,41 @@
       "fact": "Puskás ödüllü vole golünün sahibi!",
       "difficulty": "7/10",
       "nodes": [
-        { "label": "PORTO", "sublabel": "2010–13", "color": "#1d4ed8", "color2": "#f8fafc", "stripe": "vertical" },
-        { "label": "MONACO", "sublabel": "2013–14", "color": "#dc2626", "color2": "#f8fafc", "stripe": "diagonal" },
-        { "label": "REAL M.", "sublabel": "2014–20", "color": "#f8fafc", "color2": "#eab308", "stripe": "vertical" },
-        { "label": "BAYERN", "sublabel": "2017–19", "color": "#b91c1c", "color2": "#f8fafc", "stripe": "horizontal" },
-        { "label": "EVERTON", "sublabel": "2020–21", "color": "#1e3a8a", "color2": "#f8fafc", "stripe": "solid" }
+        {
+          "label": "PORTO",
+          "sublabel": "2010–13",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "MONACO",
+          "sublabel": "2013–14",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "REAL M.",
+          "sublabel": "2014–20",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BAYERN",
+          "sublabel": "2017–19",
+          "color": "#b91c1c",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "EVERTON",
+          "sublabel": "2020–21",
+          "color": "#1e3a8a",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        }
       ]
     },
     {
@@ -47,11 +114,41 @@
       "fact": "Almanya, İngiltere ve İtalya'da parladı!",
       "difficulty": "6/10",
       "nodes": [
-        { "label": "WOLFSB.", "sublabel": "2007–11", "color": "#16a34a", "color2": "#f8fafc", "stripe": "horizontal" },
-        { "label": "MAN CITY", "sublabel": "2011–15", "color": "#38bdf8", "color2": "#f8fafc", "stripe": "horizontal" },
-        { "label": "ROMA", "sublabel": "2015–21", "color": "#991b1b", "color2": "#eab308", "stripe": "horizontal" },
-        { "label": "INTER", "sublabel": "2021–23", "color": "#1d4ed8", "color2": "#111827", "stripe": "vertical" },
-        { "label": "FENER", "sublabel": "2023–25", "color": "#1e3a8a", "color2": "#facc15", "stripe": "vertical" }
+        {
+          "label": "WOLFSB.",
+          "sublabel": "2007–11",
+          "color": "#16a34a",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "MAN CITY",
+          "sublabel": "2011–15",
+          "color": "#38bdf8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "ROMA",
+          "sublabel": "2015–21",
+          "color": "#991b1b",
+          "color2": "#eab308",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "2021–23",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "FENER",
+          "sublabel": "2023–25",
+          "color": "#1e3a8a",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        }
       ]
     }
   ]

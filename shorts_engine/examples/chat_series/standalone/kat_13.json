@@ -1,0 +1,21 @@
+{
+  "contact_name": "Bilinmeyen (13. Kat)",
+  "contact_status": "çevrimiçi",
+  "title": "Asansör 13. katta durdu… kimse binmemişti #shorts",
+  "hook": "ASANSÖR 13. KATTA DURDU",
+  "teaser": "O dairede kimse yaşamıyor",
+  "ending": "İndim mi, çıktım mı?",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.4,
+  "hook_s": 1.8,
+  "messages": [
+    { "sender": "them", "text": "Yukarıdaki panelde 13 yazıyor mu?", "time": "01:05", "typing_s": 0.9, "hold_s": 1.6 },
+    { "sender": "me", "text": "Bizim apartman 9 katlı. 13 yok.", "time": "01:06", "typing_s": 0.0, "hold_s": 1.6 },
+    { "sender": "them", "text": "Şimdi tekrar bak.", "time": "01:06", "typing_s": 1.0, "hold_s": 1.7 },
+    { "sender": "me", "text": "Ekran 11... 12... 13...", "time": "01:07", "typing_s": 0.0, "hold_s": 1.8 },
+    { "sender": "them", "text": "Kapılar açıldı. Ama 13. katta kimse yok.", "time": "01:07", "typing_s": 1.1, "hold_s": 2.0 },
+    { "sender": "them", "text": "Ben buradayım. Ama sen inme.", "time": "01:08", "typing_s": 1.0, "hold_s": 2.2 },
+    { "sender": "system", "text": "Asansör 0'a ulaştı — 01:19", "time": "01:19", "typing_s": 0.0, "hold_s": 2.0 }
+  ]
+}

@@ -16,12 +16,18 @@ from typing import Any
 
 from shorts_engine.chat_story import load_chat_story, render_chat_story
 from shorts_engine.config import load_settings
-from shorts_engine.services.youtube_client import upload_video
+from shorts_engine.services.youtube_client import (
+    build_youtube_service,
+    upload_thumbnail,
+    upload_video,
+    wait_until_processed,
+)
+from shorts_engine.thumbnail import render_story_thumbnail
 
 logger = logging.getLogger(__name__)
 
 SERIES_ROOT = Path("shorts_engine/examples/chat_series")
-SERIES_ORDER = ("daire4", "son_durak", "asansor")
+SERIES_ORDER = ("standalone", "daire4", "son_durak", "asansor")
 DEFAULT_HISTORY_PATH = Path("shorts_engine/chat_upload_history.json")
 
 
@@ -84,26 +90,85 @@ def main(argv: list[str] | None = None) -> int:
         youtube_privacy_status=args.privacy,
         youtube_contains_synthetic_media=False,
     )
-    title = f"{spec.hook} #shorts"[:100].strip()
+    title = (spec.title or spec.hook)[:100].strip()
+    if not title.endswith("#shorts"):
+        title = f"{title} #shorts"
+    title = title[:100].strip()
     description = (
         f"{spec.hook}\n{spec.ending}\n\n"
-        "Devamı için abone ol ve yorumlarda tahminini yaz!\n\n"
-        "#shorts #hikaye #gerilim #mesaj #minidizi"
+        "Bu hikâyeyi sonuna kadar izle! Gerilim doruk noktasında. 👇\n"
+        "Yorumlarda tahminini yaz, bir sonraki hikâyeyi sen belirle!\n\n"
+        "#shorts #hikaye #gerilim #mesaj #minidizi #korku"
     )
-    tags = ["shorts", "hikaye", "gerilim", "mesaj", "minidizi", "whatsapp"]
-    video_id = upload_video(video_path=out, title=title, description=description, tags=tags, settings=cfg)
+    tags = ["shorts", "hikaye", "gerilim", "mesaj", "minidizi", "korku", "hikayevi"]
 
-    from shorts_engine.services.notifier import send_telegram_upload_alert
-    send_telegram_upload_alert(channel="TR HİKÂYE", title=title, video_id=video_id)
+    # Custom thumbnail: YouTube's auto-picked frame of a chat screen is
+    # unreadable, which kills the click-through rate.
+    thumb_path = Path("shorts_engine/output") / f"auto_chat_{ep.parent.name}_{ep.stem}_thumb.jpg"
+    first_incoming = next(
+        (m.text for m in spec.messages if m.sender == "them"),
+        "",
+    )
+    first_reply = next(
+        (m.text for m in spec.messages if m.sender == "me"),
+        "",
+    )
+    render_story_thumbnail(
+        output_path=thumb_path,
+        hook=spec.hook,
+        contact_name=spec.contact_name,
+        teaser=spec.teaser or spec.ending,
+        first_message=first_incoming,
+        reply_message=first_reply,
+    )
 
+    # Reserve the episode BEFORE uploading. If the runner dies between the
+    # upload and the history commit, the reservation still prevents the same
+    # episode from being published a second time on the next run.
     history.append(
         {
             "episode": ep.as_posix(),
-            "video_id": video_id,
+            "video_id": "",
+            "state": "reserved",
             "uploaded_at": datetime.now(timezone.utc).isoformat(),
         }
     )
     save_history(args.history, history)
+
+    try:
+        service = build_youtube_service(cfg)
+        video_id = upload_video(
+            video_path=out,
+            title=title,
+            description=description,
+            tags=tags,
+            settings=cfg,
+            youtube_service=service,
+        )
+
+        wait_until_processed(video_id, cfg, youtube_service=service)
+        upload_thumbnail(video_id, thumb_path, youtube_service=service, settings=cfg)
+    except Exception:
+        # Nothing was published: release the reservation so a later run retries.
+        history = [
+            entry for entry in history if entry.get("episode") != ep.as_posix()
+        ]
+        save_history(args.history, history)
+        raise
+
+    history[-1] = {
+        "episode": ep.as_posix(),
+        "video_id": video_id,
+        "state": "uploaded",
+        "uploaded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    save_history(args.history, history)
+
+    from shorts_engine.services.notifier import send_telegram_upload_alert
+    try:
+        send_telegram_upload_alert(channel="TR HİKÂYE", title=title, video_id=video_id)
+    except Exception as exc:
+        logger.warning("Telegram alert skipped: %s", exc)
     logger.info("Uploaded %s -> https://www.youtube.com/shorts/%s", ep.as_posix(), video_id)
     return 0
 

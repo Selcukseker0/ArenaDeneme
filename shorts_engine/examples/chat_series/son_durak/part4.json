@@ -1,8 +1,8 @@
 {
   "contact_name": "Metro Güvenlik?",
   "contact_status": "çevrimiçi",
-  "hook": "SON DURAK — BÖLÜM 4/5",
-  "ending": "FİNAL İÇİN TAKİP ET...",
+  "hook": "BEN TRENDEN İNEN DEĞİLİM",
+  "ending": "Son durağa kimse inmedi.",
   "fps": 30,
   "intro_s": 0.9,
   "outro_s": 2.2,
@@ -49,5 +49,8 @@
       "typing_s": 1.2,
       "hold_s": 2.3
     }
-  ]
+  ],
+  "title": "Metroda trenden inen kişi ben miydim? #shorts",
+  "teaser": "Kapılar kapandı",
+  "hook_s": 1.8
 }

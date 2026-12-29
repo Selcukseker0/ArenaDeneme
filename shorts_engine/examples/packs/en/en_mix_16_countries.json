@@ -7,6 +7,7 @@
   "countdown_s": 2.5,
   "reveal_s": 2.6,
   "cta": "Country quiz! Drop your score!",
+  "hook": "3 COUNTRIES - CAN YOU GET 3/3?",
   "quizzes": [
     {
       "title": "GUESS THE COUNTRY",

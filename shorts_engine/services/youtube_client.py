@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -46,6 +47,12 @@ def load_credentials(token_path: Path) -> Credentials:
         token_path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
 
     return creds
+
+
+def build_youtube_service(settings: Settings) -> Any:
+    """Create an authenticated YouTube Data API v3 client."""
+    creds = load_credentials(settings.token_path)
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
 def build_video_body(
@@ -93,8 +100,7 @@ def upload_video(
         raise FileNotFoundError(f"Video file not found: {video_path}")
 
     if youtube_service is None:
-        creds = load_credentials(settings.token_path)
-        youtube_service = build("youtube", "v3", credentials=creds, cache_discovery=False)
+        youtube_service = build_youtube_service(settings)
 
     body = build_video_body(title, description, tags, settings)
     media = MediaFileUpload(
@@ -124,3 +130,115 @@ def upload_video(
     video_id = str(response["id"])
     logger.info("Upload complete: https://www.youtube.com/shorts/%s", video_id)
     return video_id
+
+
+def upload_thumbnail(
+    video_id: str,
+    thumbnail_path: Path,
+    youtube_service: Any | None = None,
+    settings: Settings | None = None,
+    attempts: int = 3,
+    retry_s: int = 20,
+) -> bool:
+    """Attach a custom thumbnail to an uploaded video.
+
+    YouTube picks an auto-generated frame by default, which for the Quiz and
+    Chat Story formats is a near-empty or mid-transition frame. A custom
+    thumbnail is a direct click-through lever.
+
+    ``thumbnails.set`` is rejected while the asset is still being transcoded
+    (``videoNotFound`` / ``invalidThumbnail``), so the call is retried a few
+    times before giving up.
+
+    Returns ``True`` when the thumbnail was accepted. Failures are logged and
+    swallowed: an unverified channel (YouTube requires channel phone
+    verification before custom thumbnails are allowed) must never break the
+    video upload itself.
+    """
+    if not thumbnail_path.is_file():
+        logger.warning("Thumbnail not found, skipping: %s", thumbnail_path)
+        return False
+
+    try:
+        if youtube_service is None:
+            if settings is None:
+                raise ValueError("Either youtube_service or settings must be provided.")
+            youtube_service = build_youtube_service(settings)
+    except Exception as exc:  # noqa: BLE001 - never fail the upload over a thumbnail
+        logger.warning("Could not build YouTube service for thumbnail: %s", exc)
+        return False
+
+    media = MediaFileUpload(str(thumbnail_path), mimetype="image/jpeg", resumable=False)
+
+    for attempt in range(1, max(1, attempts) + 1):
+        try:
+            request = youtube_service.thumbnails().set(videoId=video_id, media_body=media)
+            response = request.execute()
+            logger.info(
+                "Custom thumbnail set for %s: %s",
+                video_id,
+                (response or {}).get("url", "<unknown>"),
+            )
+            return True
+        except Exception as exc:  # noqa: BLE001 - never fail the upload over a thumbnail
+            logger.warning(
+                "Could not set custom thumbnail for %s (attempt %d/%d): %s",
+                video_id,
+                attempt,
+                attempts,
+                exc,
+            )
+            if attempt < attempts:
+                time.sleep(retry_s)
+
+    return False
+
+
+def wait_until_processed(
+    video_id: str,
+    settings: Settings,
+    youtube_service: Any | None = None,
+    timeout_s: int = 180,
+    poll_s: int = 10,
+) -> None:
+    """Block until YouTube finished processing a freshly uploaded video.
+
+    ``thumbnails.set`` fails with ``videoNotFound``/``invalidThumbnail`` while
+    the asset is still being transcoded, so we poll first.
+
+    The poll needs read access (``videos.list``). Tokens that only carry the
+    ``youtube.upload`` scope cannot list videos, so the first failure aborts
+    the wait instead of burning the whole timeout.
+    """
+    service = youtube_service or build_youtube_service(settings)
+    deadline = time.time() + timeout_s
+    first = True
+    while time.time() < deadline:
+        try:
+            response = (
+                service.videos()
+                .list(part="processingDetails,status", id=video_id)
+                .execute()
+            )
+        except Exception as exc:  # noqa: BLE001
+            if first:
+                logger.warning(
+                    "Cannot poll processing status for %s (%s); attaching thumbnail anyway.",
+                    video_id,
+                    exc,
+                )
+                return
+            logger.warning("Processing poll failed for %s: %s", video_id, exc)
+            time.sleep(poll_s)
+            continue
+
+        first = False
+        items = response.get("items") or []
+        if items:
+            status = items[0].get("status", {})
+            processing = items[0].get("processingDetails", {})
+            if status.get("uploadStatus") == "processed" and not processing.get("processing"):
+                logger.info("Video %s is processed; ready for thumbnail.", video_id)
+                return
+        time.sleep(poll_s)
+    logger.warning("Timed out waiting for %s to process; attaching thumbnail anyway.", video_id)

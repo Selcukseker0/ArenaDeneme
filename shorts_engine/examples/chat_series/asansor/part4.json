@@ -1,8 +1,8 @@
 {
   "contact_name": "Bilinmeyen (13. Kat)",
   "contact_status": "çevrimiçi",
-  "hook": "13. KAT — BÖLÜM 4/5",
-  "ending": "FİNAL İÇİN TAKİP ET...",
+  "hook": "ASANSÖR SENİ BEKLİYOR",
+  "ending": "Seni engelledi.",
   "fps": 30,
   "intro_s": 0.9,
   "outro_s": 2.2,
@@ -49,5 +49,8 @@
       "typing_s": 0.0,
       "hold_s": 2.2
     }
-  ]
+  ],
+  "title": "13. katta asansör bekliyordu… #shorts",
+  "teaser": "Kat 13'ten ses geldi",
+  "hook_s": 1.8
 }

@@ -73,6 +73,8 @@ class OrbitQuizSpec:
     series: str = ""
     difficulty: str = "7/10"
     cta: str = "Kaçıncı adımda bildin? Yoruma yaz!"
+    hook: str = ""
+    hook_s: float = 1.5
     nodes: list[OrbitNode] = field(default_factory=list)
     width: int = 1080
     height: int = 1920
@@ -151,6 +153,8 @@ def _spec_from_dict(data: dict[str, object], base_dir: Path) -> OrbitQuizSpec:
         series=str(data.get("series", "")),
         difficulty=str(data.get("difficulty", "7/10")),
         cta=str(data.get("cta", "Kaçıncı adımda bildin? Yoruma yaz!")),
+        hook=str(data.get("hook", "")),
+        hook_s=float(data.get("hook_s", 1.5)),
         nodes=nodes,
         fps=int(data.get("fps", 30)),
         intro_s=float(data.get("intro_s", 1.0)),
@@ -182,7 +186,17 @@ def load_quiz_specs(path: Path) -> list[OrbitQuizSpec]:
 
     defaults: dict[str, object] = {
         k: data[k]
-        for k in ("fps", "series", "cta", "intro_s", "step_s", "hold_s", "countdown_s", "reveal_s")
+        for k in (
+            "fps",
+            "series",
+            "cta",
+            "intro_s",
+            "step_s",
+            "hold_s",
+            "countdown_s",
+            "reveal_s",
+            "hook_s",
+        )
         if k in data
     }
     specs: list[OrbitQuizSpec] = []
@@ -190,6 +204,10 @@ def load_quiz_specs(path: Path) -> list[OrbitQuizSpec]:
         merged = {**defaults, **item}
         if "series" not in item and data.get("series"):
             merged["series"] = f"{data['series']} • {idx}/{len(data['quizzes'])}"
+        # The pack-level hook only opens the FIRST clip: it is the scroll-stopper
+        # for a cold viewer. Later clips fall back to their own question.
+        if idx == 1 and "hook" not in item and data.get("hook"):
+            merged["hook"] = data["hook"]
         specs.append(_spec_from_dict(merged, base_dir))
     if not specs:
         raise ValueError("'quizzes' list must not be empty.")
@@ -425,10 +443,13 @@ def _mix_tone(
 
 def generate_sfx_wav(spec: OrbitQuizSpec, output_wav: Path, sample_rate: int = 44100) -> Path:
     """Synthesize pop, countdown tick, and reveal chime SFX to a WAV file."""
-    total_samples = max(1, int(spec.total_duration_s * sample_rate))
+    hook_s = spec.hook_s if spec.hook else 0.0
+    total_samples = max(1, int((spec.total_duration_s + hook_s) * sample_rate))
     samples = [0.0] * total_samples
 
-    t = spec.intro_s
+    # All SFX are offset by the hook card length so they stay in sync with the
+    # visuals, and the audio track must cover the full video length.
+    t = hook_s + spec.intro_s
     _mix_tone(samples, sample_rate, max(0.05, t - 0.1), 0.12, 320, 620, 0.22)
     for _ in range(len(spec.nodes) - 1):
         t += spec.step_s
@@ -485,6 +506,167 @@ def _draw_text_with_shadow(
     draw.text(xy, text, font=font, fill=fill, anchor=anchor)
 
 
+def _render_hook_card(
+    spec: OrbitQuizSpec,
+    w: int,
+    h: int,
+    fps: int,
+    t: float,
+) -> Image.Image:
+    """Render the full-screen hook card shown during the first seconds.
+
+    Shorts viewers decide within ~1 second whether to keep watching. The hook
+    card leads with the biggest, most legible text in the whole video so the
+    feed autoplay stops on a readable frame instead of a dark transition.
+    """
+    dur = max(0.01, spec.hook_s)
+    # Scale-in over the first 0.35 s, hold, then fade out over the last 0.3 s.
+    appear = min(1.0, t / 0.35)
+    ease = 1 - (1 - appear) ** 3
+    fade = 1.0 if t < dur - 0.3 else max(0.0, (dur - t) / 0.3)
+
+    # Work on RGB so stripes/glow can be blended instead of pasted.
+    img = Image.new("RGB", (w, h), (9, 13, 28))
+    glow = Image.new("L", (w, h), 0)
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse(
+        (w / 2 - w * 0.8, h * 0.10, w / 2 + w * 0.8, h * 0.10 + w * 1.5),
+        fill=int(70 * fade),
+    )
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=130))
+    img = Image.composite(Image.new("RGB", (w, h), (150, 92, 26)), img, glow)
+
+    # Accent stripes for motion energy (subtle, blended over the base).
+    stripe_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stripe_layer)
+    for i in range(-2, 14):
+        x = int(i * 120 + (1 - ease) * 160)
+        sd.polygon(
+            [(x, h), (x + 40, h), (x + 40 + 300, 0), (x + 300, 0)],
+            fill=(255, 255, 255, 14),
+        )
+    img = Image.alpha_composite(img.convert("RGBA"), stripe_layer).convert("RGB")
+    draw = ImageDraw.Draw(img, "RGBA")
+
+    # The question: the biggest element on screen.
+    headline = spec.hook or spec.question
+
+    # Category label (e.g. "BU MARKA HANGİSİ?").
+    label_font = _load_font(44, bold=True)
+    _draw_text_with_shadow(
+        draw,
+        (w / 2, int(h * 0.17)),
+        spec.title.upper(),
+        label_font,
+        (*TEXT_MUTED, int(235 * fade * ease)),
+        shadow_offset=3,
+    )
+
+    # "3 / 3" promise badge. It is dropped when the hook already announces
+    # the score ("... KAÇ/3 TANIYORSUN?"), because repeating it looks broken
+    # and pushes the headline down.
+    hook_upper = headline.upper()
+    shows_score = ("KAÇ/3" in hook_upper) or ("3/3" in hook_upper)
+    if not shows_score:
+        badge_font = _load_font(62, bold=True)
+        badge_txt = "3 / 3"
+        bw = int(draw.textlength(badge_txt, font=badge_font))
+        by = int(h * 0.28)
+        draw.rounded_rectangle(
+            (w / 2 - bw // 2 - 52, by, w / 2 + bw // 2 + 52, by + 120),
+            radius=60,
+            fill=(*GOLD, int(255 * fade * ease)),
+        )
+        draw.text(
+            (w / 2, by + 60),
+            badge_txt,
+            font=badge_font,
+            fill=(7, 10, 22),
+            anchor="mm",
+        )
+
+    q_font = _load_font(84, bold=True)
+    q_lines = _wrap_for_draw(draw, headline, q_font, w - 150)
+    while len(q_lines) > 3:
+        q_font = _load_font(int(q_font.size * 0.86), bold=True)
+        q_lines = _wrap_for_draw(draw, headline, q_font, w - 150)
+    line_h = int(q_font.size * 1.14)
+    block_h = line_h * len(q_lines)
+    headline_center = int(h * 0.49) if shows_score else int(h * 0.53)
+    qy = headline_center - block_h // 2 + line_h // 2
+    for i, line in enumerate(q_lines):
+        alpha = int(255 * fade * ease)
+        # Alternate gold/white for rhythm.
+        colour = GOLD_BRIGHT if i % 2 == 0 else TEXT_WHITE
+        _draw_text_with_shadow(
+            draw,
+            (w / 2, qy + i * line_h),
+            line,
+            q_font,
+            (*colour, alpha),
+            shadow_offset=5,
+        )
+
+    # Difficulty chip.
+    diff_font = _load_font(34, bold=True)
+    diff_txt = f"ZORLUK {spec.difficulty}" if spec.difficulty else ""
+    if diff_txt:
+        dw = int(draw.textlength(diff_txt, font=diff_font))
+        dy = headline_center + block_h // 2 + 76
+        draw.rounded_rectangle(
+            (w / 2 - dw // 2 - 32, dy - 38, w / 2 + dw // 2 + 32, dy + 38),
+            radius=38,
+            fill=(32, 46, 86, int(235 * fade * ease)),
+            outline=(*GOLD, int(220 * fade * ease)),
+            width=3,
+        )
+        draw.text(
+            (w / 2, dy),
+            diff_txt,
+            font=diff_font,
+            fill=(*GOLD, int(255 * fade * ease)),
+            anchor="mm",
+        )
+
+    # Bottom swipe hint.
+    hint_font = _load_font(36, bold=True)
+    hint = "İZLE - SONUÇU GÖR"
+    _draw_text_with_shadow(
+        draw,
+        (w / 2, h - 250),
+        hint,
+        hint_font,
+        (*GOLD, int(220 * fade * ease)),
+        shadow_offset=3,
+    )
+
+    return img.convert("RGB")
+
+
+def _wrap_for_draw(
+    draw: ImageDraw.ImageDraw,
+    text: str,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    max_w: int,
+) -> list[str]:
+    """Word wrap helper for the hook card (mirrors ``graphics.wrap_text``)."""
+    words = text.split()
+    if not words:
+        return [""]
+    lines: list[str] = []
+    cur = ""
+    for word in words:
+        probe = f"{cur} {word}".strip()
+        if draw.textlength(probe, font=font) <= max_w or not cur:
+            cur = probe
+        else:
+            lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines or [""]
+
+
 def render_orbit_quiz(
     spec: OrbitQuizSpec,
     output_path: Path,
@@ -532,7 +714,8 @@ def render_orbit_quiz(
         cursor += spec.step_s + spec.hold_s
     countdown_start = cursor + spec.hold_s
     reveal_start = countdown_start + spec.countdown_s
-    total_frames = max(1, int(round(spec.total_duration_s * fps)))
+    hook_s = spec.hook_s if spec.hook else 0.0
+    total_frames = max(1, int(round((spec.total_duration_s + hook_s) * fps)))
 
     with tempfile.TemporaryDirectory() as tmp:
         sfx_wav = generate_sfx_wav(spec, Path(tmp) / "sfx.wav")
@@ -576,7 +759,15 @@ def render_orbit_quiz(
         assert proc.stdin is not None
 
         for frame_idx in range(total_frames):
-            t = frame_idx / fps
+            t_abs = frame_idx / fps
+
+            # Hook card occupies the first seconds of the video.
+            if hook_s > 0 and t_abs < hook_s:
+                hook_frame = _render_hook_card(spec, w, h, fps, t_abs)
+                proc.stdin.write(hook_frame.tobytes())
+                continue
+
+            t = t_abs - hook_s
             frame = bg_base.copy()
             overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             draw = ImageDraw.Draw(overlay)
@@ -934,43 +1125,109 @@ def render_orbit_quiz_pack(
     return output_path
 
 
+def _clean_hook(raw: str) -> str:
+    """Normalise a CTA string into a punchy title fragment.
+
+    A trailing question mark is kept (the hook IS a question), but trailing
+    exclamation marks and stray punctuation are removed.
+    """
+    text = " ".join((raw or "").split()).strip()
+    text = text.rstrip("!. ").strip()
+    if text and text[0].islower():
+        text = text[0].upper() + text[1:]
+    return text
+
+
+# Topic tag sets per series family. A pack about movies must not be tagged
+# "football" — mismatched tags hurt search matching and recommendation.
+_TR_TOPIC_TAGS: dict[str, list[str]] = {
+    "FUTBOL": ["futbol", "tahminoyunu", "futbolvideo"],
+    "SPOR": ["spor", "tahminoyunu", "sporvideo"],
+    "FİLM": ["film", "dizi", "tahminoyunu"],
+    "COĞRAFYA": ["cografya", "ulkeler", "tahminoyunu"],
+    "TEKNOLOJİ": ["teknoloji", "markalar", "tahminoyunu"],
+}
+
+_EN_TOPIC_TAGS: dict[str, list[str]] = {
+    "FOOTY": ["football", "soccer", "guesstheplayer"],
+    "SPORTS": ["sports", "trivia", "guesstheplayer"],
+    "MOVIES": ["movies", "trivia", "movietrivia"],
+    "GEO": ["geography", "countries", "trivia"],
+    "TECH": ["technology", "brands", "trivia"],
+}
+
+
+def _series_family(series: str) -> str:
+    """``"FİLM #15 • 1/3"`` -> ``"FİLM"``."""
+    prefix = (series or "").split("•")[0].strip()
+    return prefix.split("#")[0].strip().upper()
+
+
 def _default_upload_metadata(
     specs: Sequence[OrbitQuizSpec],
     language: str = "tr",
 ) -> tuple[str, str, list[str]]:
+    """Build title / description / tags for an Orbit Quiz Short.
+
+    The series counter (``(FUTBOL #12)``) is deliberately kept OUT of the
+    title: it reads like an archive entry and gives a cold viewer no reason to
+    click. The title leads with the hook instead.
+    """
     first = specs[0]
     count = len(specs)
+    hook = _clean_hook(first.hook or first.cta)
+    question = _clean_hook(first.question)
+    family = _series_family(first.series)
+
     if language == "en":
-        series_prefix = first.series.split("•")[0].strip() if first.series else "GUESS THE PLAYER"
         if count > 1:
-            hook = (first.cta or "").strip().rstrip("!")
-            title = f"{hook}! ({series_prefix}) #shorts" if hook else f"Can You Get 3/3? | {series_prefix} #shorts"
+            # Avoid "3/3" twice when the hook already promises a score.
+            if "3/3" in hook or "out of 3" in hook.lower():
+                title = f"{hook} #shorts"
+            else:
+                title = f"{hook} - Can You Get 3/3? #shorts"
         else:
-            title = f"{first.title}: {first.question} #shorts"
+            title = f"{question} #shorts"
         title = title[:100].strip()
         description = (
-            f"{first.cta}\n\n"
-            f"{f'Can you guess all {count} players from their clubs?' if count > 1 else first.question}\n"
-            "Comment your score and which clue gave it away!\n\n"
-            "#shorts #quiz #football #soccer #guesstheplayer"
+            f"{hook}\n\n"
+            + (
+                f"Guess all {count} of them from the clues! "
+                "Comment your score and which clue gave it away!"
+                if count > 1
+                else f"{first.question}\nComment your guess below!"
+            )
+            + "\n\n"
+            "\U0001f447 Drop your score in the comments\n\n"
+            "#shorts #quiz #trivia #shortsquiz"
         )
-        tags = ["shorts", "quiz", "football", "soccer", "guesstheplayer", "trivia"]
+        topic_tags = _EN_TOPIC_TAGS.get(family, ["trivia", "quiz", "shortsquiz"])
+        tags = ["shorts", "quiz", *topic_tags]
         return title, description, tags
 
-    series_prefix = first.series.split("•")[0].strip() if first.series else "TAHMİN ET"
     if count > 1:
-        hook = (first.cta or "").strip().rstrip("!?")
-        title = f"{hook}! ({series_prefix}) #shorts" if hook else f"3'te 3 Yapabilir misin? | {series_prefix} #shorts"
+        # Avoid "3/3" twice when the hook already promises a score.
+        if "3/3" in hook or "kaç/3" in hook.lower():
+            title = f"{hook} #shorts"
+        else:
+            title = f"{hook} - 3/3 Yapabilir misin? #shorts"
     else:
-        title = f"{first.title}: {first.question} #shorts"
+        title = f"{question} #shorts"
     title = title[:100].strip()
     description = (
-        f"{first.cta}\n\n"
-        f"{'Bu videoda ' + str(count) + ' farklı soru var!' if count > 1 else first.question}\n"
-        "Cevabını ve kaçıncı adımda bildiğini yorumlara yaz!\n\n"
-        "#shorts #quiz #futbol #tahmin #tahminet"
+        f"{hook}\n\n"
+        + (
+            f"Bu videoda {count} farklı soru var! Her ipucunda cevap biraz daha açılıyor.\n"
+            "Kaç/3 bildin? Cevabını ve kaçıncı adımda bildiğini yorumlara yaz!\n\n"
+            "\U0001f447 Tahminini yorumlara yaz, sonucu birlikte görelim"
+            if count > 1
+            else f"{first.question}\nCevabını yorumlara yaz!\n\n\U0001f447 Tahminini yorumlara yaz"
+        )
+        + "\n\n"
+        "#shorts #quiz #tahmin #tahminet #bilgiyarışması #shortsvideo"
     )
-    tags = ["shorts", "quiz", "tahmin", "tahminet", "futbol", "bilgiyarışması"]
+    topic_tags = _TR_TOPIC_TAGS.get(family, ["tahmin", "tahminet", "bilgiyarışması"])
+    tags = ["shorts", "quiz", *topic_tags, "shortsvideo"]
     return title, description, tags
 
 
