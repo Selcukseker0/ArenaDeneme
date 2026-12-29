@@ -334,25 +334,37 @@ class UploadGuardTests(unittest.TestCase):
                 ok = upload_thumbnail("vid123", thumb, youtube_service=service, attempts=2, retry_s=0)
             self.assertFalse(ok)
 
-    def test_duplicate_grouping_by_title(self) -> None:
-        """Copies with the same title are grouped together."""
-        from shorts_engine.manage_duplicates import group_by_title
+    def test_duplicate_grouping_by_description(self) -> None:
+        """Copies of the same pack share the description's first line."""
+        from shorts_engine.manage_duplicates import group_by_content
 
         videos = [
             {
                 "id": "new",
-                "snippet": {"title": "Same Title #shorts", "publishedAt": "2026-12-29T10:00:00Z"},
+                "snippet": {
+                    "title": "How Heavy Is $1 Trillion in $1 Bills? #shorts",
+                    "description": "1 gram per bill adds up fast! #data #shorts",
+                },
+                "contentDetails": {"duration": "PT17S"},
             },
             {
                 "id": "old",
-                "snippet": {"title": "Same Title #shorts", "publishedAt": "2026-12-26T10:00:00Z"},
+                "snippet": {
+                    "title": "How Heavy Is $1 Trillion in $1 Bills? #shorts",
+                    "description": "1 gram per bill adds up fast! #data #facts",
+                },
+                "contentDetails": {"duration": "PT17S"},
             },
             {
                 "id": "unique",
-                "snippet": {"title": "Other Title #shorts", "publishedAt": "2026-12-27T10:00:00Z"},
+                "snippet": {
+                    "title": "How Long Is 1 Trillion Seconds? #shorts",
+                    "description": "31.7 million years! #data #shorts",
+                },
+                "contentDetails": {"duration": "PT19S"},
             },
         ]
-        groups = group_by_title(videos)
+        groups = group_by_content(videos)
         self.assertEqual(len(groups), 1)
         items = list(groups.values())[0]
         self.assertEqual({item["id"] for item in items}, {"new", "old"})
@@ -364,17 +376,87 @@ class UploadGuardTests(unittest.TestCase):
         became "Comment your score out of 3! (FOOTY #4)"), so grouping by
         title alone misses the pair.
         """
-        from shorts_engine.manage_duplicates import group_by_title
+        from shorts_engine.manage_duplicates import group_by_content
 
+        body = (
+            "Comment your score out of 3!\n\n"
+            "Can you guess all 3 players from their clubs?\n\n"
+            "#shorts #quiz #football"
+        )
         videos = [
-            {"id": "a", "snippet": {"title": "FOOTY #4 | Guess 3 Players! #shorts"}},
-            {"id": "b", "snippet": {"title": "Comment your score out of 3! (FOOTY #4) #shorts"}},
-            {"id": "c", "snippet": {"title": "FOOTY #3 | Guess 3 Players! #shorts"}},
+            {
+                "id": "a",
+                "snippet": {"title": "FOOTY #4 | Guess 3 Players! #shorts", "description": body},
+                "contentDetails": {"duration": "PT29S"},
+            },
+            {
+                "id": "b",
+                "snippet": {
+                    "title": "Comment your score out of 3! (FOOTY #4) #shorts",
+                    "description": body,
+                },
+                "contentDetails": {"duration": "PT29S"},
+            },
+            {
+                "id": "c",
+                "snippet": {
+                    "title": "FOOTY #3 | Guess 3 Players! #shorts",
+                    "description": "How many icons did you guess?\n\n#shorts",
+                },
+                "contentDetails": {"duration": "PT32S"},
+            },
         ]
-        groups = group_by_title(videos)
+        groups = group_by_content(videos)
         self.assertEqual(len(groups), 1)
         items = list(groups.values())[0]
         self.assertEqual({item["id"] for item in items}, {"a", "b"})
+
+    def test_same_title_different_episodes_are_not_duplicates(self) -> None:
+        """Two episodes can share a title without being the same upload.
+
+        The early uploads used a generic title template ("FUTBOL #1 | 3 Zor
+        Soru!"), so two different episodes carried the same title. Grouping
+        by title would hide a perfectly good episode.
+        """
+        from shorts_engine.manage_duplicates import group_by_content
+
+        videos = [
+            {
+                "id": "pack6",
+                "snippet": {
+                    "title": "FUTBOL #1 | 3 Zor Soru! #shorts",
+                    "description": "Underrated efsanelerde kaç/3?\n\n#shorts",
+                },
+                "contentDetails": {"duration": "PT35S"},
+            },
+            {
+                "id": "pack1",
+                "snippet": {
+                    "title": "FUTBOL #1 | 3 Zor Soru! #shorts",
+                    "description": "3'te kaç yaptın? Yoruma yaz!\n\n#shorts",
+                },
+                "contentDetails": {"duration": "PT32S"},
+            },
+        ]
+        self.assertEqual(group_by_content(videos), {})
+
+    def test_same_call_to_action_but_different_length_stays_apart(self) -> None:
+        """A shared first line is not enough when the length differs."""
+        from shorts_engine.manage_duplicates import group_by_content
+
+        videos = [
+            {
+                "id": "a",
+                "snippet": {"title": "A", "description": "Comment your score!\n\n#shorts"},
+                "contentDetails": {"duration": "PT29S"},
+            },
+            {
+                "id": "b",
+                "snippet": {"title": "B", "description": "Comment your score!\n\n#shorts"},
+                "contentDetails": {"duration": "PT37S"},
+            },
+        ]
+        self.assertEqual(group_by_content(videos), {})
 
     def test_survivor_is_the_copy_with_the_most_views(self) -> None:
         """The copy that already has views must stay public."""
@@ -386,6 +468,26 @@ class UploadGuardTests(unittest.TestCase):
             {"id": "zero", "snippet": {"publishedAt": "2026-12-29"}, "statistics": {"viewCount": "0"}},
         ]
         self.assertEqual(choose_survivor(items)["id"], "many")
+
+    def test_a_private_copy_never_becomes_the_survivor(self) -> None:
+        """The public copy must survive, even when the private one has views."""
+        from shorts_engine.manage_duplicates import choose_group_survivor
+
+        items = [
+            {
+                "id": "hidden",
+                "snippet": {"publishedAt": "2026-12-20"},
+                "statistics": {"viewCount": "500"},
+                "status": {"privacyStatus": "private"},
+            },
+            {
+                "id": "live",
+                "snippet": {"publishedAt": "2026-12-26"},
+                "statistics": {"viewCount": "10"},
+                "status": {"privacyStatus": "public"},
+            },
+        ]
+        self.assertEqual(choose_group_survivor(items)["id"], "live")
 
     def test_history_is_repointed_at_the_surviving_copy(self) -> None:
         """Bookkeeping must not reference a video that is no longer public."""
