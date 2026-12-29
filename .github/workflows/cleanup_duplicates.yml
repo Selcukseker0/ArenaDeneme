@@ -1,0 +1,93 @@
+name: Clean up duplicate Shorts
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to clean (en-data / tr / tr-story)"
+        required: true
+        default: "en-data"
+      delete:
+        description: "Delete duplicates permanently instead of making them private"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install -q -r shorts_engine/requirements.txt
+
+      - name: Write channel token
+        env:
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+        run: |
+          case "${{ inputs.channel }}" in
+            en-data)
+              printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+              TOKEN=shorts_engine/token_uk.json
+              ;;
+            tr-story)
+              printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
+              TOKEN=shorts_engine/token_story.json
+              ;;
+            *)
+              printf '%s' "$YOUTUBE_TOKEN" > shorts_engine/token.json
+              TOKEN=shorts_engine/token.json
+              ;;
+          esac
+          echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Report and neutralise duplicates
+        run: |
+          if [ "${{ inputs.delete }}" = "true" ]; then
+            python -m shorts_engine.manage_duplicates \
+              --token-path "$TOKEN" \
+              --delete
+          else
+            python -m shorts_engine.manage_duplicates \
+              --token-path "$TOKEN"
+          fi
+
+      - name: Commit updated upload history
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts_engine/upload_history.json \
+            shorts_engine/chat_upload_history.json \
+            shorts_engine/data_upload_history.json
+          if git diff --cached --quiet; then
+            echo "No history change to commit."
+            exit 0
+          fi
+          git commit -m "chore: sync upload history after duplicate cleanup [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            if git fetch origin main \
+              && git rebase origin/main \
+              && git push origin HEAD:main; then
+              echo "History pushed (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying..."
+            git rebase --abort || true
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push upload history after 5 attempts."
+          exit 1

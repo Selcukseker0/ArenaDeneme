@@ -18,7 +18,12 @@ from shorts_engine.config import Settings
 logger = logging.getLogger(__name__)
 
 YOUTUBE_UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+# Needed for videos.list / videos.update / videos.delete (visibility changes
+# and removing duplicate uploads). Not required for the daily upload flow.
+YOUTUBE_MANAGE_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
+
 SCOPES: tuple[str, ...] = (YOUTUBE_UPLOAD_SCOPE,)
+MANAGE_SCOPES: tuple[str, ...] = (YOUTUBE_UPLOAD_SCOPE, YOUTUBE_MANAGE_SCOPE)
 
 
 def load_credentials(token_path: Path) -> Credentials:
@@ -242,3 +247,41 @@ def wait_until_processed(
                 return
         time.sleep(poll_s)
     logger.warning("Timed out waiting for %s to process; attaching thumbnail anyway.", video_id)
+
+
+def list_own_videos(
+    youtube_service: Any,
+    max_results: int = 50,
+) -> list[dict[str, Any]]:
+    """List the authenticated channel's uploads.
+
+    Requires the ``youtube.force-ssl`` scope; the upload-only token used by
+    the daily workflow cannot call this method.
+    """
+    response = (
+        youtube_service.videos()
+        .list(part="snippet,status,statistics", mine=True, maxResults=max_results)
+        .execute()
+    )
+    return list(response.get("items") or [])
+
+
+def set_video_privacy(
+    video_id: str,
+    privacy_status: str,
+    youtube_service: Any,
+) -> bool:
+    """Change a video's visibility (``private`` / ``unlisted`` / ``public``)."""
+    youtube_service.videos().update(
+        part="status",
+        body={"id": video_id, "status": {"privacyStatus": privacy_status}},
+    ).execute()
+    logger.info("Video %s is now %s.", video_id, privacy_status)
+    return True
+
+
+def delete_video(video_id: str, youtube_service: Any) -> bool:
+    """Permanently delete a video from the authenticated channel."""
+    youtube_service.videos().delete(id=video_id).execute()
+    logger.info("Video %s deleted.", video_id)
+    return True
