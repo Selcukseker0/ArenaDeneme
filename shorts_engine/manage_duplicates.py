@@ -95,6 +95,16 @@ def main(argv: list[str] | None = None) -> int:
 
         cfg = replace(cfg, token_path=args.token_path)
 
+    # Record what the token actually carries. A token that was refreshed with
+    # a wider scope still serves a cached access token minted for the old,
+    # narrower scope, which shows up as a 403 on the first API call.
+    token_scopes: list[str] = []
+    try:
+        raw_token = json.loads(args.token_path.read_text(encoding="utf-8")) if args.token_path else json.loads(cfg.token_path.read_text(encoding="utf-8"))
+        token_scopes = list(raw_token.get("scopes") or [])
+    except (OSError, ValueError):
+        token_scopes = []
+
     try:
         service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
         videos = list_own_videos(service)
@@ -119,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
                 "status": "error",
                 "stage": "list",
                 "error": message[:2000],
+                "token_scopes": token_scopes,
+                "requested_scopes": list(MANAGE_SCOPES),
                 "hint": (
                     "Re-authorise with `python -m shorts_engine.auth_setup` to grant "
                     "the youtube.force-ssl scope, then update the token secret."
@@ -132,7 +144,14 @@ def main(argv: list[str] | None = None) -> int:
     groups = group_by_title(videos)
     if not groups:
         logger.info("No duplicate titles found across %d uploads.", len(videos))
-        _write_report({"status": "clean", "uploads": len(videos), "duplicates": []})
+        _write_report(
+            {
+                "status": "clean",
+                "uploads": len(videos),
+                "duplicates": [],
+                "token_scopes": token_scopes,
+            }
+        )
         return 0
 
     report(groups)
@@ -143,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
             {
                 "status": "dry-run",
                 "uploads": len(videos),
+                "token_scopes": token_scopes,
                 "duplicates": {
                     title: [item.get("id") for item in items] for title, items in groups.items()
                 },
@@ -176,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         {
             "status": "ok",
             "uploads": len(videos),
+            "token_scopes": token_scopes,
             "action": "delete" if args.delete else "private",
             "kept": kept,
             "changed": changed,

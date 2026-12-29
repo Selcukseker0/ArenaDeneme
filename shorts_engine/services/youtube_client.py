@@ -52,11 +52,24 @@ def load_credentials(token_path: Path, scopes: Sequence[str] | None = None) -> C
         scopes=requested,
     )
 
-    if not creds.valid:
-        logger.info("Refreshing YouTube OAuth2 access token headlessly...")
+    # A cached access token was minted for the scopes the token had *when it
+    # was saved*. If wider scopes are requested now, that cached token is not
+    # enough: the API answers with "insufficient authentication scopes" even
+    # though the refresh token carries the wider grant. Force a refresh in
+    # that case so the new access token actually has the requested scopes.
+    missing = [scope for scope in requested if scope not in token_scopes]
+    needs_refresh = not creds.valid or bool(missing)
+
+    if needs_refresh:
+        logger.info(
+            "Refreshing YouTube OAuth2 access token headlessly (requested scopes: %s)...",
+            ", ".join(requested),
+        )
         creds.refresh(Request())
         # Persist the refreshed access token back without losing refresh_token.
         raw["token"] = creds.token
+        # Only widen the stored scope list when the refresh actually succeeded
+        # with those scopes; a token that cannot be upgraded keeps its old list.
         raw["scopes"] = requested
         token_path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
 
