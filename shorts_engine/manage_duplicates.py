@@ -17,6 +17,7 @@ Requires the ``youtube.force-ssl`` scope. The daily upload workflow only uses
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from collections import defaultdict
 from pathlib import Path
@@ -67,8 +68,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--token-path", type=Path, default=None, help="Override YOUTUBE_TOKEN_PATH.")
     parser.add_argument("--delete", action="store_true", help="Delete duplicates instead of privatising them.")
     parser.add_argument("--dry-run", action="store_true", help="Only report, do not change anything.")
+    parser.add_argument(
+        "--report",
+        type=Path,
+        default=Path("shorts_engine/duplicate_report.json"),
+        help="Where to write the machine-readable outcome.",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
+
+    def _write_report(payload: dict[str, Any]) -> None:
+        """Persist the outcome so it survives a failed run."""
+        try:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(
+                json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+        except OSError as exc:
+            logger.warning("Could not write report: %s", exc)
 
     cfg = load_settings()
     if args.token_path is not None:
@@ -85,24 +103,38 @@ def main(argv: list[str] | None = None) -> int:
             "youtube.force-ssl scope; the daily upload token only has youtube.upload.",
             exc,
         )
+        _write_report({"status": "error", "stage": "list", "error": str(exc)[:2000]})
         return 1
 
     groups = group_by_title(videos)
     if not groups:
         logger.info("No duplicate titles found across %d uploads.", len(videos))
+        _write_report({"status": "clean", "uploads": len(videos), "duplicates": []})
         return 0
 
     report(groups)
 
     if args.dry_run:
         logger.info("Dry run: nothing was changed.")
+        _write_report(
+            {
+                "status": "dry-run",
+                "uploads": len(videos),
+                "duplicates": {
+                    title: [item.get("id") for item in items] for title, items in groups.items()
+                },
+            }
+        )
         return 0
 
+    kept: dict[str, str] = {}
+    changed: list[str] = []
     for title, items in groups.items():
         # Keep the oldest copy: it has the most accumulated views and the
         # earliest publish date, so it is the strongest candidate for the
         # algorithm.
         keep = min(items, key=lambda v: v.get("snippet", {}).get("publishedAt") or "")
+        kept[title] = str(keep.get("id"))
         for item in items:
             if item.get("id") == keep.get("id"):
                 continue
@@ -112,10 +144,20 @@ def main(argv: list[str] | None = None) -> int:
                     delete_video(video_id, service)
                 else:
                     set_video_privacy(video_id, "private", service)
+                changed.append(video_id)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("Could not neutralise %s: %s", video_id, exc)
 
-    logger.info("Done. Kept %r as the surviving copy.", min(groups[list(groups)[0]], key=lambda v: v.get("snippet", {}).get("publishedAt") or "").get("id"))
+    logger.info("Done. %d duplicate copies were neutralised.", len(changed))
+    _write_report(
+        {
+            "status": "ok",
+            "uploads": len(videos),
+            "action": "delete" if args.delete else "private",
+            "kept": kept,
+            "changed": changed,
+        }
+    )
     return 0
 
 
