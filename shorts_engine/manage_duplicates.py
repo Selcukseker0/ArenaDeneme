@@ -95,16 +95,38 @@ def main(argv: list[str] | None = None) -> int:
 
         cfg = replace(cfg, token_path=args.token_path)
 
-    service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
     try:
+        service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
         videos = list_own_videos(service)
     except Exception as exc:  # noqa: BLE001
-        logger.error(
-            "Could not list the channel's videos (%s). This tool needs the "
-            "youtube.force-ssl scope; the daily upload token only has youtube.upload.",
-            exc,
+        message = str(exc)
+        if "invalid_scope" in message:
+            logger.error(
+                "The stored token was never granted the youtube.force-ssl scope, "
+                "and a refresh token can only be upgraded to scopes the user "
+                "already consented to. Re-authorise once with "
+                "`python -m shorts_engine.auth_setup` (a browser confirmation is "
+                "required) and update the token secret."
+            )
+        else:
+            logger.error(
+                "Could not list the channel's videos (%s). This tool needs the "
+                "youtube.force-ssl scope; the daily upload token only has youtube.upload.",
+                exc,
+            )
+        _write_report(
+            {
+                "status": "error",
+                "stage": "list",
+                "error": message[:2000],
+                "hint": (
+                    "Re-authorise with `python -m shorts_engine.auth_setup` to grant "
+                    "the youtube.force-ssl scope, then update the token secret."
+                    if "invalid_scope" in message
+                    else ""
+                ),
+            }
         )
-        _write_report({"status": "error", "stage": "list", "error": str(exc)[:2000]})
         return 1
 
     groups = group_by_title(videos)
