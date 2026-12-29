@@ -275,6 +275,24 @@ class UploadGuardTests(unittest.TestCase):
                 saved["scopes"],
             )
 
+    def test_auth_setup_requests_the_manage_scope(self) -> None:
+        """The token must be created with youtube.force-ssl, not upload only."""
+        import inspect
+
+        from shorts_engine import auth_setup
+        from shorts_engine.services.youtube_client import MANAGE_SCOPES, YOUTUBE_MANAGE_SCOPE
+
+        source = inspect.getsource(auth_setup)
+        self.assertIn("MANAGE_SCOPES", source)
+        self.assertIn(
+            YOUTUBE_MANAGE_SCOPE,
+            MANAGE_SCOPES,
+            "the manage scope is required to list and hide duplicate videos",
+        )
+
+        # The CLI must be able to target the file the daily workflow reads.
+        self.assertIn("--token-path", inspect.getsource(auth_setup.main))
+
     def test_thumbnail_upload_retries_while_processing(self) -> None:
         """thumbnails.set is rejected until YouTube finished transcoding."""
         from unittest.mock import MagicMock
