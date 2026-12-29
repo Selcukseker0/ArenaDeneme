@@ -411,6 +411,28 @@ class UploadGuardTests(unittest.TestCase):
         history = load_data_history()
         self.assertTrue(is_done(history, "data_shorts"))
 
+    def test_empty_token_file_is_reported_as_a_token_problem(self) -> None:
+        """An empty channel secret must not surface as a JSON parse error.
+
+        The cleanup workflow used to read a secret name that did not exist,
+        so the token file was written empty and the run died with
+        "Expecting value: line 1 column 1".
+        """
+        from shorts_engine import manage_duplicates
+
+        with tempfile.TemporaryDirectory() as tmp:
+            token = Path(tmp) / "token.json"
+            token.write_text("", encoding="utf-8")
+            report_path = Path(tmp) / "report.json"
+            code = manage_duplicates.main(
+                ["--token-path", str(token), "--report", str(report_path)]
+            )
+            self.assertEqual(code, 1)
+            payload = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(payload["status"], "error")
+            self.assertEqual(payload["stage"], "token")
+            self.assertIn("not valid JSON", payload["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

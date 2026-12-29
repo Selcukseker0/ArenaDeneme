@@ -206,19 +206,46 @@ def main(argv: list[str] | None = None) -> int:
     # Record what the token actually carries. A token that was refreshed with
     # a wider scope still serves a cached access token minted for the old,
     # narrower scope, which shows up as a 403 on the first API call.
+    token_path = args.token_path or cfg.token_path
     token_scopes: list[str] = []
+    token_error = ""
     try:
-        raw_token = json.loads(args.token_path.read_text(encoding="utf-8")) if args.token_path else json.loads(cfg.token_path.read_text(encoding="utf-8"))
+        raw_token = json.loads(token_path.read_text(encoding="utf-8"))
         token_scopes = list(raw_token.get("scopes") or [])
-    except (OSError, ValueError):
-        token_scopes = []
+    except FileNotFoundError:
+        token_error = f"No token file at {token_path}. The channel secret is missing or empty."
+    except ValueError:
+        token_error = (
+            f"The token file {token_path} is not valid JSON. The channel secret is "
+            "probably empty or truncated."
+        )
+    except OSError as exc:
+        token_error = f"The token file {token_path} could not be read: {exc}"
+
+    if token_error:
+        logger.error("%s", token_error)
+        _write_report(
+            {
+                "status": "error",
+                "stage": "token",
+                "error": token_error[:2000],
+                "token_scopes": token_scopes,
+                "requested_scopes": list(MANAGE_SCOPES),
+                "hint": (
+                    "Check that the repository secret for this channel holds a valid "
+                    "token JSON."
+                ),
+            }
+        )
+        return 1
 
     try:
         service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
         videos = list_own_videos(service)
     except Exception as exc:  # noqa: BLE001
         message = str(exc)
-        if "invalid_scope" in message:
+        scope_problem = "invalid_scope" in message or "insufficient authentication scopes" in message
+        if scope_problem:
             logger.error(
                 "The stored token was never granted the youtube.force-ssl scope, "
                 "and a refresh token can only be upgraded to scopes the user "
@@ -242,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
                 "hint": (
                     "Re-authorise with `python -m shorts_engine.auth_setup` to grant "
                     "the youtube.force-ssl scope, then update the token secret."
-                    if "invalid_scope" in message
+                    if scope_problem
                     else ""
                 ),
             }
