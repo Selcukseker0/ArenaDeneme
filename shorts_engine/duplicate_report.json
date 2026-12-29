@@ -1,5 +1,5 @@
 {
   "status": "error",
   "stage": "list",
-  "error": "Got an unexpected keyword argument forMine"
+  "error": "('invalid_scope: Bad Request', {'error': 'invalid_scope', 'error_description': 'Bad Request'})"
 }
