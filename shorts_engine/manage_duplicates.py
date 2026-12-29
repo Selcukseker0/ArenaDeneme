@@ -3,7 +3,14 @@
 A background job that publishes the same video twice is not just a cosmetic
 problem: YouTube treats near-identical uploads as reused content and stops
 recommending any of them. This tool lists the channel's own uploads, groups
-them by title, and reports the duplicates.
+them by *content*, and reports the duplicates.
+
+The title is **not** a reliable identity. Early uploads used a generic title
+template ("FUTBOL #1 | 3 Zor Soru!"), so two different episodes carried the
+same title while one single episode was published twice under two different
+titles. The description is the stable identity instead: its first line is the
+pack's call-to-action, which differs for every pack. Copies of one pack share
+that line *and* their duration, which is used as a second signal.
 
 By default duplicates are made ``private`` (reversible). Pass ``--delete`` to
 remove them permanently.
@@ -36,50 +43,114 @@ from shorts_engine.services.youtube_client import (
 logger = logging.getLogger(__name__)
 
 
-# Series marker inside a title, e.g. "FOOTY #4" or "FİLM #15".
-_SERIES_RE = re.compile(r"([A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü ]{0,24}?#\d+)")
+# Trailing hashtag tokens, e.g. " #data #facts #shorts".
+_TRAILING_TAGS_RE = re.compile(r"(?:#\s*\w+\s*)+$")
+_WHITESPACE_RE = re.compile(r"\s+")
+# ISO 8601 duration, e.g. "PT17S" or "PT2M13S".
+_DURATION_RE = re.compile(r"^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$")
 
 
-def series_key(title: str) -> str:
-    """Extract the series marker from a title, if there is one.
+def _normalise(text: str) -> str:
+    """Fold a string into a comparable key."""
+    return _WHITESPACE_RE.sub(" ", (text or "").strip()).lower()
 
-    The same pack was published twice with different titles when the title
-    format changed ("FOOTY #4 | Guess 3 Players!" became
-    "Comment your score out of 3! (FOOTY #4)"). Grouping by title alone
-    misses that pair, so the series marker is used as a second identity.
+
+def content_key(video: dict[str, Any]) -> str:
+    """Identity of the published video.
+
+    The first line of the description is the pack's call-to-action. Every
+    pack has its own, so two uploads of the same pack share it even when the
+    title changed in between, while two different episodes never share it.
+
+    Videos without a description fall back to their title.
     """
-    match = _SERIES_RE.search(title or "")
-    return match.group(1).strip().upper() if match else ""
+    snippet = video.get("snippet") or {}
+    description = str(snippet.get("description") or "")
+    for line in description.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        return "cta:" + _normalise(_TRAILING_TAGS_RE.sub("", line))
+    return "title:" + _normalise(str(snippet.get("title") or ""))
 
 
-def group_by_title(videos: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+def duration_seconds(video: dict[str, Any]) -> float | None:
+    """Video length in seconds, when the API reported it."""
+    raw = (video.get("contentDetails") or {}).get("duration")
+    if not raw:
+        return None
+    match = _DURATION_RE.match(str(raw))
+    if not match:
+        return None
+    hours, minutes, seconds = (int(part or 0) for part in match.groups())
+    return hours * 3600 + minutes * 60 + seconds
+
+
+def privacy_status(video: dict[str, Any]) -> str:
+    """Current visibility of the video."""
+    return str((video.get("status") or {}).get("privacyStatus") or "").lower()
+
+
+def _cluster_by_duration(
+    items: list[dict[str, Any]],
+    tolerance: float,
+) -> list[list[dict[str, Any]]]:
+    """Split videos that share a key but differ in length.
+
+    Two uploads of one pack have the same duration. When two *different*
+    episodes end up with the same call-to-action, the duration is what tells
+    them apart, so they are never merged.
+    """
+    known = [v for v in items if duration_seconds(v) is not None]
+    unknown = [v for v in items if duration_seconds(v) is None]
+    if len(known) < 2:
+        # Nothing to corroborate with: the key alone decides.
+        return [list(items)]
+
+    clusters: list[list[dict[str, Any]]] = []
+    for video in sorted(known, key=duration_seconds):
+        if clusters and abs(
+            (duration_seconds(video) or 0.0) - (duration_seconds(clusters[-1][-1]) or 0.0)
+        ) <= tolerance:
+            clusters[-1].append(video)
+        else:
+            clusters.append([video])
+    if unknown:
+        # A video without a length carries no signal; it joins the first
+        # cluster instead of silently disappearing from the report.
+        clusters[0].extend(unknown)
+    return clusters
+
+
+def group_by_content(
+    videos: list[dict[str, Any]],
+    duration_tolerance: float = 2.0,
+) -> dict[str, list[dict[str, Any]]]:
     """Group videos that are the same upload.
 
-    Two identities are used: the exact title (same pack, same title format)
-    and the series marker (same pack, different title format).
+    The description's first line is the identity; the duration corroborates
+    it. Titles are only used for videos that have no description at all.
     """
-    by_title: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    by_series: dict[str, list[dict[str, Any]]] = defaultdict(list)
-
+    buckets: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for video in videos:
-        title = (video.get("snippet", {}).get("title") or "").strip()
-        if not title:
+        key = content_key(video)
+        if key in ("cta:", "title:"):
             continue
-        by_title[title.lower()].append(video)
-        key = series_key(title)
-        if key:
-            by_series[key].append(video)
+        buckets[key].append(video)
 
     groups: dict[str, list[dict[str, Any]]] = {}
-    for key, items in by_title.items():
-        if len(items) > 1:
-            groups[f"title:{key}"] = items
-    for key, items in by_series.items():
-        if len(items) > 1:
-            merged = {id(item): item for item in groups.get(f"series:{key}", [])}
-            for item in items:
-                merged[id(item)] = item
-            groups[f"series:{key}"] = list(merged.values())
+    for key, items in buckets.items():
+        clusters = _cluster_by_duration(items, duration_tolerance)
+        if len(clusters) > 1:
+            logger.warning(
+                "Several different videos share the call-to-action %r; they are "
+                "kept apart because their durations differ.",
+                key,
+            )
+        for index, cluster in enumerate(clusters):
+            if len(cluster) > 1:
+                label = key if len(clusters) == 1 else f"{key}#{index + 1}"
+                groups[label] = cluster
     return groups
 
 
@@ -103,6 +174,18 @@ def choose_survivor(items: list[dict[str, Any]]) -> dict[str, Any]:
         items,
         key=lambda v: (-view_count(v), v.get("snippet", {}).get("publishedAt") or ""),
     )
+
+
+def choose_group_survivor(items: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Pick the copy to keep, never hiding the only public one.
+
+    A copy that is already private is not a candidate: hiding the public one
+    would leave the channel with nothing visible for that episode.
+    """
+    public = [item for item in items if privacy_status(item) == "public"]
+    if not public:
+        return None
+    return choose_survivor(public)
 
 
 HISTORY_FILES = (
@@ -153,20 +236,21 @@ def repoint_history(hidden_to_kept: dict[str, str]) -> list[str]:
 
 def report(groups: dict[str, list[dict[str, Any]]]):
     """Print the duplicate groups and return them."""
-    for title, items in groups.items():
-        logger.warning("DUPLICATE: %r (%d copies)", title, len(items))
-        survivor = choose_survivor(items)
+    for label, items in groups.items():
+        logger.warning("DUPLICATE: %r (%d copies)", label, len(items))
+        survivor = choose_group_survivor(items)
         for item in items:
             snippet = item.get("snippet", {})
             status = item.get("status", {})
-            mark = "KEEP" if item.get("id") == survivor.get("id") else "HIDE"
+            mark = "KEEP" if item.get("id") == (survivor or {}).get("id") else "HIDE"
             logger.warning(
-                "    [%s] %s  published=%s  privacy=%s  views=%s  %s",
+                "    [%s] %s  published=%s  privacy=%s  views=%s  length=%ss  %s",
                 mark,
                 item.get("id"),
                 snippet.get("publishedAt"),
                 status.get("privacyStatus"),
                 view_count(item),
+                duration_seconds(item),
                 snippet.get("title"),
             )
     return list(groups.items())
@@ -177,6 +261,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--token-path", type=Path, default=None, help="Override YOUTUBE_TOKEN_PATH.")
     parser.add_argument("--delete", action="store_true", help="Delete duplicates instead of privatising them.")
     parser.add_argument("--dry-run", action="store_true", help="Only report, do not change anything.")
+    parser.add_argument(
+        "--duration-tolerance",
+        type=float,
+        default=2.0,
+        help=(
+            "How many seconds two copies of the same episode may differ in "
+            "length before they are treated as different episodes."
+        ),
+    )
     parser.add_argument(
         "--report",
         type=Path,
@@ -276,9 +369,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
 
-    groups = group_by_title(videos)
+    groups = group_by_content(videos, duration_tolerance=args.duration_tolerance)
     if not groups:
-        logger.info("No duplicate titles found across %d uploads.", len(videos))
+        logger.info("No duplicate uploads found across %d uploads.", len(videos))
         _write_report(
             {
                 "status": "clean",
@@ -299,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
                 "uploads": len(videos),
                 "token_scopes": token_scopes,
                 "duplicates": {
-                    title: [item.get("id") for item in items] for title, items in groups.items()
+                    label: [item.get("id") for item in items] for label, items in groups.items()
                 },
             }
         )
@@ -308,23 +401,30 @@ def main(argv: list[str] | None = None) -> int:
     kept: dict[str, str] = {}
     changed: list[str] = []
     hidden_to_kept: dict[str, str] = {}
-    for title, items in groups.items():
-        keep = choose_survivor(items)
+    for label, items in groups.items():
+        keep = choose_group_survivor(items)
+        if keep is None:
+            logger.warning("All copies of %r are already private; nothing to do.", label)
+            continue
         survivor_id = str(keep.get("id"))
-        kept[title] = survivor_id
+        kept[label] = survivor_id
         for item in items:
             if item.get("id") == keep.get("id"):
                 continue
             video_id = str(item.get("id"))
+            hidden_to_kept[video_id] = survivor_id
+            if privacy_status(item) != "public":
+                logger.info("%s is already %s; leaving it alone.", video_id, privacy_status(item))
+                continue
             try:
                 if args.delete:
                     delete_video(video_id, service)
                 else:
                     set_video_privacy(video_id, "private", service)
                 changed.append(video_id)
-                hidden_to_kept[video_id] = survivor_id
             except Exception as exc:  # noqa: BLE001
                 logger.warning("Could not neutralise %s: %s", video_id, exc)
+                hidden_to_kept.pop(video_id, None)
 
     touched = repoint_history(hidden_to_kept)
     if touched:

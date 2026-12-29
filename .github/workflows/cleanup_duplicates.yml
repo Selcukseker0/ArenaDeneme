@@ -12,6 +12,11 @@ on:
         type: boolean
         required: false
         default: false
+      dry_run:
+        description: "Only report the duplicates, change nothing"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -67,14 +72,14 @@ jobs:
 
       - name: Report and neutralise duplicates
         run: |
+          ARGS="--token-path $TOKEN"
           if [ "${{ inputs.delete }}" = "true" ]; then
-            python -m shorts_engine.manage_duplicates \
-              --token-path "$TOKEN" \
-              --delete
-          else
-            python -m shorts_engine.manage_duplicates \
-              --token-path "$TOKEN"
+            ARGS="$ARGS --delete"
           fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python -m shorts_engine.manage_duplicates $ARGS
 
       - name: Commit updated upload history
         if: always()

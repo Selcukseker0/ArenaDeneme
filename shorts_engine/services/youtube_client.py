@@ -331,7 +331,7 @@ def list_own_videos(
         chunk = video_ids[start : start + 50]
         response = (
             youtube_service.videos()
-            .list(part="snippet,status,statistics", id=",".join(chunk))
+            .list(part="snippet,status,statistics,contentDetails", id=",".join(chunk))
             .execute()
         )
         videos.extend(response.get("items") or [])
