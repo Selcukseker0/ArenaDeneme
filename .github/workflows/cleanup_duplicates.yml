@@ -35,9 +35,12 @@ jobs:
       - name: Write channel token
         env:
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
-          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
           YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
         run: |
+          # The secret names must match the upload workflows, otherwise the
+          # token file is written empty and the run dies with a cryptic JSON
+          # parse error instead of a real diagnostic.
           case "${{ inputs.channel }}" in
             en-data)
               printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
@@ -47,11 +50,19 @@ jobs:
               printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
               TOKEN=shorts_engine/token_story.json
               ;;
-            *)
-              printf '%s' "$YOUTUBE_TOKEN" > shorts_engine/token.json
+            tr)
+              printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
               TOKEN=shorts_engine/token.json
               ;;
+            *)
+              echo "::error::Unknown channel '${{ inputs.channel }}'. Use en-data, tr or tr-story."
+              exit 1
+              ;;
           esac
+          if [ ! -s "$TOKEN" ]; then
+            echo "::error::The token secret for channel '${{ inputs.channel }}' is empty. Check the repository secrets."
+            exit 1
+          fi
           echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
 
       - name: Report and neutralise duplicates
