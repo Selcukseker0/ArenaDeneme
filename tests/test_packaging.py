@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from PIL import Image
@@ -228,6 +229,47 @@ class UploadGuardTests(unittest.TestCase):
             path = Path(tmp) / "history.json"
             path.write_text("{not json", encoding="utf-8")
             self.assertEqual(load_records(path), [])
+
+    def test_thumbnail_upload_retries_while_processing(self) -> None:
+        """thumbnails.set is rejected until YouTube finished transcoding."""
+        from unittest.mock import MagicMock
+
+        from shorts_engine.services.youtube_client import upload_thumbnail
+
+        with tempfile.TemporaryDirectory() as tmp:
+            thumb = Path(tmp) / "thumb.jpg"
+            Image.new("RGB", (1280, 720), (10, 20, 30)).save(thumb, format="JPEG")
+
+            service = MagicMock()
+            request = MagicMock()
+            request.execute.side_effect = [
+                RuntimeError("videoNotFound"),
+                RuntimeError("invalidThumbnail"),
+                {"url": "https://i.ytimg.com/vi/x/maxresdefault.jpg"},
+            ]
+            service.thumbnails.return_value.set.return_value = request
+            with unittest.mock.patch("shorts_engine.services.youtube_client.time.sleep"):
+                ok = upload_thumbnail("vid123", thumb, youtube_service=service, attempts=4, retry_s=0)
+            self.assertTrue(ok)
+            self.assertEqual(service.thumbnails.return_value.set.call_count, 3)
+
+    def test_thumbnail_failure_never_raises(self) -> None:
+        """A thumbnail problem must never break the upload itself."""
+        from unittest.mock import MagicMock
+
+        from shorts_engine.services.youtube_client import upload_thumbnail
+
+        with tempfile.TemporaryDirectory() as tmp:
+            thumb = Path(tmp) / "thumb.jpg"
+            Image.new("RGB", (1280, 720), (10, 20, 30)).save(thumb, format="JPEG")
+
+            service = MagicMock()
+            request = MagicMock()
+            request.execute.side_effect = RuntimeError("forbidden")
+            service.thumbnails.return_value.set.return_value = request
+            with unittest.mock.patch("shorts_engine.services.youtube_client.time.sleep"):
+                ok = upload_thumbnail("vid123", thumb, youtube_service=service, attempts=2, retry_s=0)
+            self.assertFalse(ok)
 
     def test_duplicate_grouping_keeps_the_oldest(self) -> None:
         """Duplicate cleanup must keep the oldest copy (most views)."""
