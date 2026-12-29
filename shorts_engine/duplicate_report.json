@@ -1,13 +1,11 @@
 {
   "status": "error",
   "stage": "list",
-  "error": "('invalid_scope: Bad Request', {'error': 'invalid_scope', 'error_description': 'Bad Request'})",
-  "token_scopes": [
-    "https://www.googleapis.com/auth/youtube.upload"
-  ],
+  "error": "Expecting value: line 1 column 1 (char 0)",
+  "token_scopes": [],
   "requested_scopes": [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.force-ssl"
   ],
-  "hint": "Re-authorise with `python -m shorts_engine.auth_setup` to grant the youtube.force-ssl scope, then update the token secret."
+  "hint": ""
 }
