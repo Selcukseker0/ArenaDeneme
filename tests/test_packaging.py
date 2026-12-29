@@ -334,8 +334,8 @@ class UploadGuardTests(unittest.TestCase):
                 ok = upload_thumbnail("vid123", thumb, youtube_service=service, attempts=2, retry_s=0)
             self.assertFalse(ok)
 
-    def test_duplicate_grouping_keeps_the_oldest(self) -> None:
-        """Duplicate cleanup must keep the oldest copy (most views)."""
+    def test_duplicate_grouping_by_title(self) -> None:
+        """Copies with the same title are grouped together."""
         from shorts_engine.manage_duplicates import group_by_title
 
         videos = [
@@ -354,10 +354,57 @@ class UploadGuardTests(unittest.TestCase):
         ]
         groups = group_by_title(videos)
         self.assertEqual(len(groups), 1)
-        items = groups["same title #shorts"]
+        items = list(groups.values())[0]
         self.assertEqual({item["id"] for item in items}, {"new", "old"})
-        keep = min(items, key=lambda v: v["snippet"]["publishedAt"])
-        self.assertEqual(keep["id"], "old")
+
+    def test_duplicate_grouping_catches_a_renamed_copy(self) -> None:
+        """The same pack published with a different title is still a duplicate.
+
+        The title format changed mid-way ("FOOTY #4 | Guess 3 Players!"
+        became "Comment your score out of 3! (FOOTY #4)"), so grouping by
+        title alone misses the pair.
+        """
+        from shorts_engine.manage_duplicates import group_by_title
+
+        videos = [
+            {"id": "a", "snippet": {"title": "FOOTY #4 | Guess 3 Players! #shorts"}},
+            {"id": "b", "snippet": {"title": "Comment your score out of 3! (FOOTY #4) #shorts"}},
+            {"id": "c", "snippet": {"title": "FOOTY #3 | Guess 3 Players! #shorts"}},
+        ]
+        groups = group_by_title(videos)
+        self.assertEqual(len(groups), 1)
+        items = list(groups.values())[0]
+        self.assertEqual({item["id"] for item in items}, {"a", "b"})
+
+    def test_survivor_is_the_copy_with_the_most_views(self) -> None:
+        """The copy that already has views must stay public."""
+        from shorts_engine.manage_duplicates import choose_survivor
+
+        items = [
+            {"id": "few", "snippet": {"publishedAt": "2026-12-20"}, "statistics": {"viewCount": "3"}},
+            {"id": "many", "snippet": {"publishedAt": "2026-12-26"}, "statistics": {"viewCount": "147"}},
+            {"id": "zero", "snippet": {"publishedAt": "2026-12-29"}, "statistics": {"viewCount": "0"}},
+        ]
+        self.assertEqual(choose_survivor(items)["id"], "many")
+
+    def test_history_is_repointed_at_the_surviving_copy(self) -> None:
+        """Bookkeeping must not reference a video that is no longer public."""
+        from shorts_engine.manage_duplicates import repoint_history
+
+        with tempfile.TemporaryDirectory() as tmp:
+            hist = Path(tmp) / "upload_history.json"
+            hist.write_text(
+                json.dumps({"tr": [{"pack": "p.json", "video_id": "hidden"}]}),
+                encoding="utf-8",
+            )
+            with unittest.mock.patch(
+                "shorts_engine.manage_duplicates.HISTORY_FILES",
+                (hist,),
+            ):
+                touched = repoint_history({"hidden": "kept"})
+            self.assertEqual(touched, [hist.as_posix()])
+            data = json.loads(hist.read_text(encoding="utf-8"))
+            self.assertEqual(data["tr"][0]["video_id"], "kept")
 
     def test_data_history_already_marks_the_uploaded_folder(self) -> None:
         """`data_shorts` was published four times; it must not run again."""
