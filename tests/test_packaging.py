@@ -230,6 +230,51 @@ class UploadGuardTests(unittest.TestCase):
             path.write_text("{not json", encoding="utf-8")
             self.assertEqual(load_records(path), [])
 
+    def test_wider_scopes_force_a_token_refresh(self) -> None:
+        """A cached access token must not be reused when wider scopes are asked.
+
+        The saved access token was minted for the old, narrower scope set, so
+        reusing it makes the API answer "insufficient authentication scopes"
+        even though the refresh token carries the wider grant.
+        """
+        from unittest.mock import MagicMock, patch
+
+        from shorts_engine.services.youtube_client import MANAGE_SCOPES, load_credentials
+
+        with tempfile.TemporaryDirectory() as tmp:
+            token_path = Path(tmp) / "token.json"
+            token_path.write_text(
+                json.dumps(
+                    {
+                        "token": "ya29.stale",
+                        "refresh_token": "1//refresh",
+                        "token_uri": "https://oauth2.googleapis.com/token",
+                        "client_id": "cid",
+                        "client_secret": "secret",
+                        "scopes": ["https://www.googleapis.com/auth/youtube.upload"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            def _refresh(self, request):
+                self.token = "ya29.fresh"
+
+            with patch(
+                "shorts_engine.services.youtube_client.Credentials.refresh",
+                _refresh,
+            ):
+                creds = load_credentials(token_path, scopes=MANAGE_SCOPES)
+
+            self.assertEqual(creds.token, "ya29.fresh")
+
+            # The widened scope list is persisted for the next run.
+            saved = json.loads(token_path.read_text(encoding="utf-8"))
+            self.assertIn(
+                "https://www.googleapis.com/auth/youtube.force-ssl",
+                saved["scopes"],
+            )
+
     def test_thumbnail_upload_retries_while_processing(self) -> None:
         """thumbnails.set is rejected until YouTube finished transcoding."""
         from unittest.mock import MagicMock
