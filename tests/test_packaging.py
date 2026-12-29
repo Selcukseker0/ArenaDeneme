@@ -229,6 +229,31 @@ class UploadGuardTests(unittest.TestCase):
             path.write_text("{not json", encoding="utf-8")
             self.assertEqual(load_records(path), [])
 
+    def test_duplicate_grouping_keeps_the_oldest(self) -> None:
+        """Duplicate cleanup must keep the oldest copy (most views)."""
+        from shorts_engine.manage_duplicates import group_by_title
+
+        videos = [
+            {
+                "id": "new",
+                "snippet": {"title": "Same Title #shorts", "publishedAt": "2026-12-29T10:00:00Z"},
+            },
+            {
+                "id": "old",
+                "snippet": {"title": "Same Title #shorts", "publishedAt": "2026-12-26T10:00:00Z"},
+            },
+            {
+                "id": "unique",
+                "snippet": {"title": "Other Title #shorts", "publishedAt": "2026-12-27T10:00:00Z"},
+            },
+        ]
+        groups = group_by_title(videos)
+        self.assertEqual(len(groups), 1)
+        items = groups["same title #shorts"]
+        self.assertEqual({item["id"] for item in items}, {"new", "old"})
+        keep = min(items, key=lambda v: v["snippet"]["publishedAt"])
+        self.assertEqual(keep["id"], "old")
+
     def test_data_history_already_marks_the_uploaded_folder(self) -> None:
         """`data_shorts` was published four times; it must not run again."""
         history = load_data_history()

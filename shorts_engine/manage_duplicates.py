@@ -1,0 +1,123 @@
+"""Find and neutralise duplicate uploads on a YouTube channel.
+
+A background job that publishes the same video twice is not just a cosmetic
+problem: YouTube treats near-identical uploads as reused content and stops
+recommending any of them. This tool lists the channel's own uploads, groups
+them by title, and reports the duplicates.
+
+By default duplicates are made ``private`` (reversible). Pass ``--delete`` to
+remove them permanently.
+
+Requires the ``youtube.force-ssl`` scope. The daily upload workflow only uses
+``youtube.upload``, so run this with a token that carries the manage scope::
+
+    python -m shorts_engine.manage_duplicates --token-path shorts_engine/token_uk.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from shorts_engine.config import load_settings
+from shorts_engine.services.youtube_client import (
+    build_youtube_service,
+    delete_video,
+    list_own_videos,
+    set_video_privacy,
+)
+
+logger = logging.getLogger(__name__)
+
+
+def group_by_title(videos: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    """Group videos by their (normalised) title."""
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for video in videos:
+        title = (video.get("snippet", {}).get("title") or "").strip().lower()
+        if not title:
+            continue
+        groups[title].append(video)
+    return {title: items for title, items in groups.items() if len(items) > 1}
+
+
+def report(groups: dict[str, list[dict[str, Any]]]) -> list[tuple[str, list[dict[str, Any]]]]:
+    """Print the duplicate groups and return them."""
+    for title, items in groups.items():
+        logger.warning("DUPLICATE: %r (%d copies)", title, len(items))
+        for item in items:
+            snippet = item.get("snippet", {})
+            status = item.get("status", {})
+            stats = item.get("statistics", {})
+            logger.warning(
+                "    %s  published=%s  privacy=%s  views=%s",
+                item.get("id"),
+                snippet.get("publishedAt"),
+                status.get("privacyStatus"),
+                stats.get("viewCount"),
+            )
+    return list(groups.items())
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--token-path", type=Path, default=None, help="Override YOUTUBE_TOKEN_PATH.")
+    parser.add_argument("--delete", action="store_true", help="Delete duplicates instead of privatising them.")
+    parser.add_argument("--dry-run", action="store_true", help="Only report, do not change anything.")
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
+
+    cfg = load_settings()
+    if args.token_path is not None:
+        from dataclasses import replace
+
+        cfg = replace(cfg, token_path=args.token_path)
+
+    service = build_youtube_service(cfg)
+    try:
+        videos = list_own_videos(service)
+    except Exception as exc:  # noqa: BLE001
+        logger.error(
+            "Could not list the channel's videos (%s). This tool needs the "
+            "youtube.force-ssl scope; the daily upload token only has youtube.upload.",
+            exc,
+        )
+        return 1
+
+    groups = group_by_title(videos)
+    if not groups:
+        logger.info("No duplicate titles found across %d uploads.", len(videos))
+        return 0
+
+    report(groups)
+
+    if args.dry_run:
+        logger.info("Dry run: nothing was changed.")
+        return 0
+
+    for title, items in groups.items():
+        # Keep the oldest copy: it has the most accumulated views and the
+        # earliest publish date, so it is the strongest candidate for the
+        # algorithm.
+        keep = min(items, key=lambda v: v.get("snippet", {}).get("publishedAt") or "")
+        for item in items:
+            if item.get("id") == keep.get("id"):
+                continue
+            video_id = str(item.get("id"))
+            try:
+                if args.delete:
+                    delete_video(video_id, service)
+                else:
+                    set_video_privacy(video_id, "private", service)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Could not neutralise %s: %s", video_id, exc)
+
+    logger.info("Done. Kept %r as the surviving copy.", min(groups[list(groups)[0]], key=lambda v: v.get("snippet", {}).get("publishedAt") or "").get("id"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
