@@ -15,7 +15,7 @@ from pathlib import Path
 from google_auth_oauthlib.flow import InstalledAppFlow
 
 from shorts_engine.config import load_settings
-from shorts_engine.services.youtube_client import SCOPES
+from shorts_engine.services.youtube_client import MANAGE_SCOPES, SCOPES
 
 
 def setup_oauth_token(
@@ -33,7 +33,11 @@ def setup_oauth_token(
             "from Google Cloud Console and save it there first."
         )
 
-    flow = InstalledAppFlow.from_client_secrets_file(str(secrets), list(SCOPES))
+    # The manage scope lets the duplicate-cleanup tool list the channel's
+    # videos and change their visibility. It cannot break the upload flow:
+    # the upload scope is requested as well.
+    scopes = list(MANAGE_SCOPES)
+    flow = InstalledAppFlow.from_client_secrets_file(str(secrets), scopes)
     creds = flow.run_local_server(
         port=0,
         access_type="offline",
@@ -52,7 +56,7 @@ def setup_oauth_token(
         "token_uri": creds.token_uri,
         "client_id": creds.client_id,
         "client_secret": creds.client_secret,
-        "scopes": list(creds.scopes or SCOPES),
+        "scopes": list(creds.scopes or scopes),
     }
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
