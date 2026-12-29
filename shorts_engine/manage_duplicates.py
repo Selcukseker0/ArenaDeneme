@@ -25,6 +25,7 @@ from typing import Any
 
 from shorts_engine.config import load_settings
 from shorts_engine.services.youtube_client import (
+    MANAGE_SCOPES,
     build_youtube_service,
     delete_video,
     list_own_videos,
@@ -94,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
 
         cfg = replace(cfg, token_path=args.token_path)
 
-    service = build_youtube_service(cfg)
+    service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
     try:
         videos = list_own_videos(service)
     except Exception as exc:  # noqa: BLE001

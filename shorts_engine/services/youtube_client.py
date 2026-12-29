@@ -26,8 +26,14 @@ SCOPES: tuple[str, ...] = (YOUTUBE_UPLOAD_SCOPE,)
 MANAGE_SCOPES: tuple[str, ...] = (YOUTUBE_UPLOAD_SCOPE, YOUTUBE_MANAGE_SCOPE)
 
 
-def load_credentials(token_path: Path) -> Credentials:
-    """Load OAuth2 credentials from ``token.json`` and refresh headlessly."""
+def load_credentials(token_path: Path, scopes: Sequence[str] | None = None) -> Credentials:
+    """Load OAuth2 credentials from ``token.json`` and refresh headlessly.
+
+    ``scopes`` lets a caller request a wider authorisation than the token
+    file was created with. A refresh token can only ever be *upgraded* to
+    scopes the user already consented to, so requesting extra scopes that
+    were never granted fails at refresh time.
+    """
     if not token_path.is_file():
         raise FileNotFoundError(
             f"YouTube token file not found at {token_path}. "
@@ -35,13 +41,15 @@ def load_credentials(token_path: Path) -> Credentials:
         )
 
     raw = json.loads(token_path.read_text(encoding="utf-8"))
+    token_scopes = list(raw.get("scopes") or SCOPES)
+    requested = list(scopes) if scopes else token_scopes
     creds = Credentials(
         token=raw.get("token"),
         refresh_token=raw["refresh_token"],
         token_uri=raw.get("token_uri", "https://oauth2.googleapis.com/token"),
         client_id=raw["client_id"],
         client_secret=raw["client_secret"],
-        scopes=raw.get("scopes", list(SCOPES)),
+        scopes=requested,
     )
 
     if not creds.valid:
@@ -49,14 +57,20 @@ def load_credentials(token_path: Path) -> Credentials:
         creds.refresh(Request())
         # Persist the refreshed access token back without losing refresh_token.
         raw["token"] = creds.token
+        raw["scopes"] = requested
         token_path.write_text(json.dumps(raw, indent=2), encoding="utf-8")
 
     return creds
 
 
-def build_youtube_service(settings: Settings) -> Any:
-    """Create an authenticated YouTube Data API v3 client."""
-    creds = load_credentials(settings.token_path)
+def build_youtube_service(settings: Settings, scopes: Sequence[str] | None = None) -> Any:
+    """Create an authenticated YouTube Data API v3 client.
+
+    ``scopes`` defaults to whatever the token file was created with. Pass
+    ``MANAGE_SCOPES`` for operations that need to read or change existing
+    videos (listing duplicates, changing visibility).
+    """
+    creds = load_credentials(settings.token_path, scopes=scopes)
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
@@ -251,19 +265,53 @@ def wait_until_processed(
 
 def list_own_videos(
     youtube_service: Any,
-    max_results: int = 50,
+    max_results: int = 200,
 ) -> list[dict[str, Any]]:
-    """List the authenticated channel's uploads.
+    """List the authenticated channel's own uploads.
+
+    ``videos.list`` has no "my videos" filter, so the channel's uploads
+    playlist is resolved first and the video ids are then fetched in batches.
 
     Requires the ``youtube.force-ssl`` scope; the upload-only token used by
     the daily workflow cannot call this method.
     """
-    response = (
-        youtube_service.videos()
-        .list(part="snippet,status,statistics", forMine=True, maxResults=max_results)
-        .execute()
-    )
-    return list(response.get("items") or [])
+    channels = youtube_service.channels().list(part="contentDetails", mine=True).execute()
+    items = channels.get("items") or []
+    if not items:
+        return []
+    uploads_playlist = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+
+    video_ids: list[str] = []
+    page_token: str | None = None
+    while len(video_ids) < max_results:
+        response = (
+            youtube_service.playlistItems()
+            .list(
+                playlistId=uploads_playlist,
+                part="contentDetails",
+                maxResults=min(50, max_results - len(video_ids)),
+                pageToken=page_token,
+            )
+            .execute()
+        )
+        for entry in response.get("items") or []:
+            video_id = entry.get("contentDetails", {}).get("videoId")
+            if video_id:
+                video_ids.append(video_id)
+        page_token = response.get("nextPageToken")
+        if not page_token:
+            break
+
+    videos: list[dict[str, Any]] = []
+    for start in range(0, len(video_ids), 50):
+        chunk = video_ids[start : start + 50]
+        response = (
+            youtube_service.videos()
+            .list(part="snippet,status,statistics", id=",".join(chunk))
+            .execute()
+        )
+        videos.extend(response.get("items") or [])
+    return videos
 
 
 def set_video_privacy(
