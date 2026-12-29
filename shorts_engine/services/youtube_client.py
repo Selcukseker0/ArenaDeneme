@@ -260,7 +260,7 @@ def list_own_videos(
     """
     response = (
         youtube_service.videos()
-        .list(part="snippet,status,statistics", mine=True, maxResults=max_results)
+        .list(part="snippet,status,statistics", forMine=True, maxResults=max_results)
         .execute()
     )
     return list(response.get("items") or [])
