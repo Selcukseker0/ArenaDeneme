@@ -16,3 +16,7 @@ canvas_shorts/**/*_voiced.mp4
 shorts_engine/token*.json
 client_secrets.json
 shorts_engine/client_secret*.json
+
+# Written by the authorise workflow, published on purpose with `git add -f`
+authorise_url.txt
+authorise_fingerprint.txt

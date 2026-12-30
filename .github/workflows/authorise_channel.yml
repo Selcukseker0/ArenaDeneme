@@ -110,25 +110,32 @@ jobs:
           path: shorts_engine/token*.json
           retention-days: 1
 
-      # The run log is not always reachable, so the consent URL is also
-      # committed to the repository, where it can be picked up directly.
-      - name: Publish the consent URL
-        if: ${{ inputs.code == '' }}
+      # The run log is not always reachable, so the consent URL and the token
+      # fingerprint are committed to the repository, where they can be picked
+      # up directly.
+      - name: Publish the consent URL and the token fingerprint
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f authorise_url.txt
-          git commit -m "chore: publish the OAuth consent URL [skip ci]" || exit 0
+          FILES=""
+          [ -f authorise_url.txt ] && FILES="$FILES authorise_url.txt"
+          [ -f authorise_fingerprint.txt ] && FILES="$FILES authorise_fingerprint.txt"
+          if [ -z "$FILES" ]; then
+            echo "Nothing to publish."
+            exit 0
+          fi
+          git add -f $FILES
+          git commit -m "chore: publish the OAuth consent details [skip ci]" || exit 0
           for attempt in 1 2 3 4 5; do
             if git fetch origin main \
               && git rebase origin/main \
               && git push origin HEAD:main; then
-              echo "Consent URL published (attempt $attempt)."
+              echo "Published (attempt $attempt)."
               exit 0
             fi
             echo "Push attempt $attempt failed; retrying..."
             git rebase --abort || true
             sleep $((attempt * 10))
           done
-          echo "::error::Could not publish the consent URL after 5 attempts."
+          echo "::error::Could not publish the consent details after 5 attempts."
           exit 1
