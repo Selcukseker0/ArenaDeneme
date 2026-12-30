@@ -9,6 +9,7 @@ from publishing the same video twice.
 from __future__ import annotations
 
 import json
+import os
 
 import tempfile
 import unittest
@@ -662,6 +663,55 @@ class UploadGuardTests(unittest.TestCase):
         self.assertNotEqual(token_fingerprint(first), token_fingerprint(second))
         self.assertNotIn("secretA", token_fingerprint(first))
         self.assertEqual(token_fingerprint({}), "-")
+
+    def test_the_secret_hint_matches_the_shell_of_the_machine(self) -> None:
+        """The printed command must run on PowerShell as well as on bash."""
+        from shorts_engine.auth_setup import secret_update_hint
+
+        hint = secret_update_hint("YOUTUBE_TOKEN_EN", Path("shorts_engine/token_uk.json"))
+        self.assertIn("YOUTUBE_TOKEN_EN", hint)
+        self.assertIn("shorts_engine/token_uk.json", hint)
+        if os.name == "nt":
+            self.assertIn("Get-Content -Raw", hint)
+            self.assertNotIn("$(cat", hint)
+        else:
+            self.assertIn("$(cat", hint)
+            self.assertNotIn("Get-Content", hint)
+        # The UI route must always be offered, so the CLI is never required.
+        self.assertIn("--print-secret", hint)
+
+    def test_print_secret_emits_the_token_json(self) -> None:
+        """The secret form needs the raw JSON, without any shell quoting."""
+        import contextlib
+        import io
+        import json
+        import tempfile
+
+        from shorts_engine.auth_setup import print_secret
+
+        payload = {"refresh_token": "1//03secretA", "scopes": ["scope-a"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "token.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = print_secret(path)
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out.getvalue()), payload)
+        # The fingerprint goes to stderr, so the stdout value stays pasteable.
+        self.assertIn("fingerprint:", err.getvalue())
+
+    def test_print_secret_reports_a_missing_file(self) -> None:
+        import contextlib
+        import io
+
+        from shorts_engine.auth_setup import print_secret
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = print_secret(Path("does-not-exist-token.json"))
+        self.assertEqual(code, 1)
+        self.assertIn("No token file", out.getvalue())
 
 
 if __name__ == "__main__":
