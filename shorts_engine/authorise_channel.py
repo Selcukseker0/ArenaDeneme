@@ -258,6 +258,14 @@ def main() -> int:
     target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Renewed token written to {target}")
 
+    # Its fingerprint is published so the token that ends up in the secret can
+    # be verified later without exposing the credential.
+    from shorts_engine.token_utils import token_fingerprint
+
+    fingerprint = token_fingerprint(payload)
+    Path("authorise_fingerprint.txt").write_text(fingerprint + "\n", encoding="utf-8")
+    print(f"Token fingerprint: {fingerprint}")
+
     repo = os.environ.get("REPO", "")
     updated_secret = False
     if os.environ.get("GH_PAT"):
