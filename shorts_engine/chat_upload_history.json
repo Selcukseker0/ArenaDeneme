@@ -75,5 +75,11 @@
     "video_id": "g3o-G19ofag",
     "state": "uploaded",
     "uploaded_at": "2026-12-29T17:22:24.482881+00:00"
+  },
+  {
+    "episode": "shorts_engine/examples/chat_series/standalone/ortak_mesaj.json",
+    "video_id": "7DYbIRRHROE",
+    "state": "uploaded",
+    "uploaded_at": "2026-12-30T09:02:43.258846+00:00"
   }
 ]
