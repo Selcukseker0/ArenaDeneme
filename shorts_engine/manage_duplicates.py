@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from shorts_engine.config import load_settings
+from shorts_engine.token_utils import token_fingerprint as token_fingerprint_of
 from shorts_engine.services.youtube_client import (
     MANAGE_SCOPES,
     build_youtube_service,
@@ -302,9 +303,11 @@ def main(argv: list[str] | None = None) -> int:
     token_path = args.token_path or cfg.token_path
     token_scopes: list[str] = []
     token_error = ""
+    token_fingerprint = "-"
     try:
         raw_token = json.loads(token_path.read_text(encoding="utf-8"))
         token_scopes = list(raw_token.get("scopes") or [])
+        token_fingerprint = token_fingerprint_of(raw_token)
     except FileNotFoundError:
         token_error = f"No token file at {token_path}. The channel secret is missing or empty."
     except ValueError:
@@ -323,6 +326,7 @@ def main(argv: list[str] | None = None) -> int:
                 "stage": "token",
                 "error": token_error[:2000],
                 "token_scopes": token_scopes,
+                "token_fingerprint": token_fingerprint,
                 "requested_scopes": list(MANAGE_SCOPES),
                 "hint": (
                     "Check that the repository secret for this channel holds a valid "
@@ -358,6 +362,7 @@ def main(argv: list[str] | None = None) -> int:
                 "stage": "list",
                 "error": message[:2000],
                 "token_scopes": token_scopes,
+                "token_fingerprint": token_fingerprint,
                 "requested_scopes": list(MANAGE_SCOPES),
                 "hint": (
                     "Re-authorise with `python -m shorts_engine.auth_setup` to grant "
@@ -378,6 +383,7 @@ def main(argv: list[str] | None = None) -> int:
                 "uploads": len(videos),
                 "duplicates": [],
                 "token_scopes": token_scopes,
+                "token_fingerprint": token_fingerprint,
             }
         )
         return 0
@@ -391,6 +397,7 @@ def main(argv: list[str] | None = None) -> int:
                 "status": "dry-run",
                 "uploads": len(videos),
                 "token_scopes": token_scopes,
+                "token_fingerprint": token_fingerprint,
                 "duplicates": {
                     label: [item.get("id") for item in items] for label, items in groups.items()
                 },
@@ -436,6 +443,7 @@ def main(argv: list[str] | None = None) -> int:
             "status": "ok",
             "uploads": len(videos),
             "token_scopes": token_scopes,
+                "token_fingerprint": token_fingerprint,
             "action": "delete" if args.delete else "private",
             "kept": kept,
             "changed": changed,
