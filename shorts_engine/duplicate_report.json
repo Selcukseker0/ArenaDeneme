@@ -5,7 +5,7 @@
   "token_scopes": [
     "https://www.googleapis.com/auth/youtube.upload"
   ],
-  "token_fingerprint": "40a72c080acd7ff8",
+  "token_fingerprint": "20418ac4c25a6b2d",
   "token_value_shape": {},
   "requested_scopes": [
     "https://www.googleapis.com/auth/youtube.upload",
