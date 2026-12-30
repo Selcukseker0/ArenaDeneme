@@ -28,6 +28,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -57,6 +58,9 @@ SECRET_ENV = {
     "YOUTUBE_TOKEN_STORY": "YOUTUBE_TOKEN_STORY",
     "YOUTUBE_TOKEN_CANVAS": "YOUTUBE_TOKEN_CANVAS",
 }
+
+# The authorization code inside a redirect URL, however the user pasted it.
+_CODE_RE = re.compile(r"code=([0-9A-Za-z._~%\-/]+)")
 
 
 def consent_url(client_id: str, redirect_uri: str = REDIRECT_URI) -> str:
@@ -210,12 +214,13 @@ def main() -> int:
         return 0
 
     if not code.startswith("4/"):
-        # The user copied the whole redirect URL instead of just the code.
-        parsed = urllib.parse.parse_qs(urllib.parse.urlparse(code).query)
-        code = (parsed.get("code") or [""])[0]
-        if not code:
+        # The user usually copies the whole redirect URL (or a chat client's
+        # markdown rendering of it). Pick the code out of whatever was pasted.
+        match = _CODE_RE.search(code)
+        if not match:
             print("::error::No 'code' parameter found in the value you passed.")
             return 1
+        code = match.group(1)
 
     try:
         response = exchange_code(code, client_id, client_secret)

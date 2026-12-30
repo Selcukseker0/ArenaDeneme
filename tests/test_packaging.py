@@ -630,6 +630,26 @@ class UploadGuardTests(unittest.TestCase):
             self.assertEqual(auth_setup.CHANNELS[channel][1], secret_name)
             self.assertEqual(auth_setup.CHANNELS[channel][0], token_path)
 
+    def test_the_code_is_found_in_whatever_the_user_pasted(self) -> None:
+        """The code is usually pasted as a whole redirect URL.
+
+        Chat clients render the URL as a markdown link, so the value can come
+        in with brackets, quotes and the scope list attached.
+        """
+        from shorts_engine.authorise_channel import _CODE_RE
+
+        code = "4/0Abco6UlMzNkcs0ZPz6Zke2JHdFhrLamLUtXRFHtoCM35qRRIIfQsvhqCI12j9uGCw96c3w"
+        pasted = (
+            'code="' + code + '&scope=[https://www.googleapis.com/auth/youtube.upload'
+            " https://www.googleapis.com/auth/youtube.force-ssl]"
+            "(https://www.googleapis.com/auth/youtube.upload%20"
+            "https://www.googleapis.com/auth/youtube.force-ssl)\""
+        )
+        match = _CODE_RE.search(pasted)
+        self.assertIsNotNone(match)
+        self.assertEqual(match.group(1), code)
+        self.assertEqual(_CODE_RE.search(code).group(1), code)
+
 
 if __name__ == "__main__":
     unittest.main()
