@@ -303,6 +303,7 @@ class UploadGuardTests(unittest.TestCase):
                 "en-data": ("shorts_engine/token_uk.json", "YOUTUBE_TOKEN_EN"),
                 "tr": ("shorts_engine/token.json", "YOUTUBE_TOKEN_TR"),
                 "tr-story": ("shorts_engine/token_story.json", "YOUTUBE_TOKEN_STORY"),
+                "canvas": ("shorts_engine/token_canvas.json", "YOUTUBE_TOKEN_CANVAS"),
             },
         )
 
