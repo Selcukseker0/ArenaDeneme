@@ -111,11 +111,24 @@ jobs:
           retention-days: 1
 
       # The run log is not always reachable, so the consent URL is also
-      # handed over as an artifact.
-      - name: Hand the consent URL back
+      # committed to the repository, where it can be picked up directly.
+      - name: Publish the consent URL
         if: ${{ inputs.code == '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: authorise-url-${{ inputs.channel }}
-          path: shorts_engine/authorise_url.txt
-          retention-days: 1
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f authorise_url.txt
+          git commit -m "chore: publish the OAuth consent URL [skip ci]" || exit 0
+          for attempt in 1 2 3 4 5; do
+            if git fetch origin main \
+              && git rebase origin/main \
+              && git push origin HEAD:main; then
+              echo "Consent URL published (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying..."
+            git rebase --abort || true
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not publish the consent URL after 5 attempts."
+          exit 1

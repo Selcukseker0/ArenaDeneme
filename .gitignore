@@ -16,4 +16,3 @@ canvas_shorts/**/*_voiced.mp4
 shorts_engine/token*.json
 client_secrets.json
 shorts_engine/client_secret*.json
-shorts_engine/authorise_url.txt
