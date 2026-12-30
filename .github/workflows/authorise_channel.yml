@@ -1,0 +1,46 @@
+name: Authorise a channel for duplicate cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to authorise (en-data / tr / tr-story / canvas)"
+        required: true
+        default: "en-data"
+      code:
+        description:
+          "Authorization code from the browser. Leave empty to only print the
+          consent URL."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  secrets: write
+
+jobs:
+  authorise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install -q -r shorts_engine/requirements.txt pynacl
+
+      - name: Authorise
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CHANNEL: ${{ inputs.channel }}
+          CODE: ${{ inputs.code }}
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
+          YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+          YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
+        run: python shorts_engine/authorise_channel.py

@@ -66,6 +66,44 @@ consent screen) kapsamları ekleyin ve Google hesabınızdan bu uygulamaya
 verilen erişimi iptal edip (`myaccount.google.com/permissions`) tekrar
 yetkilendirin.
 
+## Tarayıcıdan yetkilendirme (Python kurmadan)
+
+Bazı durumlarda `auth_setup`'ı kendi makinenizde çalıştırmak pratik olmaz
+(paket kurulumu, `client_secrets.json` bulamama...). GitHub Actions runner'ı
+hem Google'a erişebilir hem de repository secret'ını yazabilir, bu yüzden
+onay adımının tamamı oradan yapılabilir.
+
+**1. Onay bağlantısını alın** (kod vermeden çalıştırın):
+
+```bash
+gh workflow run authorise_channel.yml --ref main -f channel=en-data
+```
+
+Run log'unda çıkan `https://accounts.google.com/o/oauth2/v2/auth?...` bağlantısını
+açın, hesabınızla giriş yapın ve **"Allow"/"İzin ver"** deyin.
+
+**2. Kodu geri verin.** Yönlendirme `http://localhost:8765` adresine olur ve
+tarayıcınızda açılmaz — bu normaldir. Adres çubuğundaki bağlantıdan `code`
+parametresini kopyalayın:
+
+```
+http://localhost:8765/?code=4/0AeanS0b...&scope=...
+                                 ^^^^^^^^^^^ bu kısım
+```
+
+**3. Aynı workflow'u kod ile tekrar çalıştırın:**
+
+```bash
+gh workflow run authorise_channel.yml --ref main -f channel=en-data -f code="4/0AeanS0b..."
+```
+
+Workflow kodu takas eder, kapsamları doğrular ve token'ı `YOUTUBE_TOKEN_EN`
+secret'ına yazar. `include_granted_scopes` kullanıldığı için **tek onay, aynı
+Google hesabına ait tüm kanalları birden kapsar.**
+
+Onay ekranı `youtube.force-ssl` seçeneğini göstermiyorsa, OAuth istemcinin
+consent screen yapılandırmasında kapsamları güncelleyin (aşağıya bakın).
+
 ## Çalıştırma
 
 ```bash
