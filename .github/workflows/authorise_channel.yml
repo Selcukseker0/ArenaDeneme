@@ -109,3 +109,13 @@ jobs:
           name: youtube-token-${{ inputs.channel }}
           path: shorts_engine/token*.json
           retention-days: 1
+
+      # The run log is not always reachable, so the consent URL is also
+      # handed over as an artifact.
+      - name: Hand the consent URL back
+        if: ${{ inputs.code == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: authorise-url-${{ inputs.channel }}
+          path: shorts_engine/authorise_url.txt
+          retention-days: 1
