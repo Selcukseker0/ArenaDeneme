@@ -32,6 +32,10 @@ from pathlib import Path
 from typing import Any
 
 from shorts_engine.config import load_settings
+from shorts_engine.token_utils import (
+    describe_token_text,
+    parse_token_text,
+)
 from shorts_engine.token_utils import token_fingerprint as token_fingerprint_of
 from shorts_engine.services.youtube_client import (
     MANAGE_SCOPES,
@@ -304,16 +308,24 @@ def main(argv: list[str] | None = None) -> int:
     token_scopes: list[str] = []
     token_error = ""
     token_fingerprint = "-"
+    token_shape: dict[str, Any] = {}
     try:
-        raw_token = json.loads(token_path.read_text(encoding="utf-8"))
+        raw_text = token_path.read_text(encoding="utf-8-sig")
+        raw_token = parse_token_text(raw_text)
         token_scopes = list(raw_token.get("scopes") or [])
         token_fingerprint = token_fingerprint_of(raw_token)
     except FileNotFoundError:
         token_error = f"No token file at {token_path}. The channel secret is missing or empty."
     except ValueError:
+        try:
+            token_shape = describe_token_text(
+                token_path.read_text(encoding="utf-8", errors="replace")
+            )
+        except OSError:
+            token_shape = {}
         token_error = (
             f"The token file {token_path} is not valid JSON. The channel secret is "
-            "probably empty or truncated."
+            "probably empty, truncated or mangled by the shell."
         )
     except OSError as exc:
         token_error = f"The token file {token_path} could not be read: {exc}"
@@ -327,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
                 "error": token_error[:2000],
                 "token_scopes": token_scopes,
                 "token_fingerprint": token_fingerprint,
+                "token_value_shape": token_shape,
                 "requested_scopes": list(MANAGE_SCOPES),
                 "hint": (
                     "Check that the repository secret for this channel holds a valid "
@@ -363,6 +376,7 @@ def main(argv: list[str] | None = None) -> int:
                 "error": message[:2000],
                 "token_scopes": token_scopes,
                 "token_fingerprint": token_fingerprint,
+                "token_value_shape": token_shape,
                 "requested_scopes": list(MANAGE_SCOPES),
                 "hint": (
                     "Re-authorise with `python -m shorts_engine.auth_setup` to grant "
@@ -384,6 +398,7 @@ def main(argv: list[str] | None = None) -> int:
                 "duplicates": [],
                 "token_scopes": token_scopes,
                 "token_fingerprint": token_fingerprint,
+                "token_value_shape": token_shape,
             }
         )
         return 0
@@ -398,6 +413,7 @@ def main(argv: list[str] | None = None) -> int:
                 "uploads": len(videos),
                 "token_scopes": token_scopes,
                 "token_fingerprint": token_fingerprint,
+                "token_value_shape": token_shape,
                 "duplicates": {
                     label: [item.get("id") for item in items] for label, items in groups.items()
                 },
@@ -444,6 +460,7 @@ def main(argv: list[str] | None = None) -> int:
             "uploads": len(videos),
             "token_scopes": token_scopes,
                 "token_fingerprint": token_fingerprint,
+                "token_value_shape": token_shape,
             "action": "delete" if args.delete else "private",
             "kept": kept,
             "changed": changed,

@@ -18,6 +18,7 @@ from google_auth_oauthlib.flow import InstalledAppFlow
 
 from shorts_engine.config import load_settings
 from shorts_engine.services.youtube_client import MANAGE_SCOPES, SCOPES
+from shorts_engine.token_utils import parse_token_text
 
 
 def setup_oauth_token(
@@ -172,6 +173,67 @@ def print_secret(token_path: Path) -> int:
     return 0
 
 
+def find_token_file(directory: Path) -> Path | None:
+    """Newest token JSON under a directory, e.g. an unpacked artifact."""
+    candidates = [p for p in directory.rglob("token*.json") if p.is_file()]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+
+def publish_secret(secret_name: str, token_path: Path) -> int:
+    """Send a token file into a GitHub secret, byte for byte.
+
+    The value goes in over standard input, so no shell ever gets to
+    reinterpret the quotes inside the JSON. That is the whole point: a token
+    pasted through `--body "$(cat ...)"` can arrive with its quotes mangled,
+    and the secret then holds something that is not JSON at all.
+    """
+    import shutil
+    import subprocess
+
+    if not token_path.is_file():
+        print(f"No token file at {token_path}.")
+        return 1
+    payload = token_path.read_bytes()
+    try:
+        token = parse_token_text(payload.decode("utf-8-sig"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        print(f"{token_path} is not a usable token: {exc}")
+        return 1
+
+    scopes = list(token.get("scopes") or [])
+    missing = [scope for scope in MANAGE_SCOPES if scope not in scopes]
+    print(f"Token file: {token_path}")
+    print(f"Granted scopes: {', '.join(scopes) if scopes else '(none recorded)'}")
+    print(f"Fingerprint: {token_fingerprint(token)}")
+    if missing:
+        print(
+            "Warning: this token is missing " + ", ".join(missing) + ". "
+            "The cleanup will not be able to list or hide videos."
+        )
+
+    if shutil.which("gh") is None:
+        print(
+            "\nThe GitHub CLI is not on PATH, so the secret cannot be set from "
+            "here. Paste the token into GitHub > Settings > Secrets and "
+            "variables > Actions > New repository secret instead:\n"
+            f"  python -m shorts_engine.auth_setup --print-secret --token-path {token_path.as_posix()}"
+        )
+        return 1
+
+    result = subprocess.run(
+        ["gh", "secret", "set", secret_name],
+        input=payload,
+        capture_output=True,
+    )
+    if result.returncode != 0:
+        print(f"gh secret set failed: {result.stderr.decode('utf-8', 'replace').strip()}")
+        return result.returncode
+    print(f"\nSecret {secret_name} updated.")
+    return 0
+
+
 def main() -> int:
     import argparse
 
@@ -217,6 +279,24 @@ def main() -> int:
             "form. Nothing is written to GitHub."
         ),
     )
+    parser.add_argument(
+        "--publish",
+        action="store_true",
+        help=(
+            "Push the token file into the channel's GitHub secret with "
+            "`gh secret set`, sending the value over stdin so no shell can "
+            "mangle it."
+        ),
+    )
+    parser.add_argument(
+        "--publish-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Search this directory for the newest token*.json (e.g. an "
+            "unpacked Actions artifact) and publish that one."
+        ),
+    )
     args = parser.parse_args()
 
     secret_name = ""
@@ -225,6 +305,38 @@ def main() -> int:
         default_path, secret_name = CHANNELS[args.channel]
         if token_path is None:
             token_path = Path(default_path)
+
+    if args.publish_dir:
+        found = None
+        if args.channel:
+            # Prefer the file this channel is known to use, so a folder that
+            # holds more than one token cannot lead to the wrong secret.
+            expected = Path(CHANNELS[args.channel][0]).name
+            matches = sorted(args.publish_dir.rglob(expected))
+            if matches:
+                found = max(matches, key=lambda p: p.stat().st_mtime)
+        if found is None:
+            found = find_token_file(args.publish_dir)
+        if found is None:
+            print(f"No token*.json found under {args.publish_dir}.")
+            return 1
+        print(f"Using {found}")
+        token_path = found
+        if not secret_name and args.channel is None:
+            for channel, (default, secret) in CHANNELS.items():
+                if default.endswith(found.name):
+                    secret_name = secret
+                    break
+
+    if args.publish:
+        if not secret_name:
+            print(
+                "No secret to publish to. Use --channel "
+                + ", ".join(sorted(CHANNELS))
+                + " or --token-path together with --channel."
+            )
+            return 1
+        return publish_secret(secret_name, token_path or Path("shorts_engine/token_uk.json"))
 
     if args.print_secret:
         return print_secret(token_path or Path("shorts_engine/token_uk.json"))
