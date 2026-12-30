@@ -786,6 +786,51 @@ class UploadGuardTests(unittest.TestCase):
             self.assertEqual(find_token_file(root), new)
             self.assertIsNone(find_token_file(root / "does-not-exist"))
 
+    def test_a_narrower_token_never_silently_replaces_a_broader_one(self) -> None:
+        """Losing a scope must be loud, and the old token must survive."""
+        import contextlib
+        import io
+        import tempfile
+
+        from shorts_engine.auth_setup import _warn_about_lost_scopes
+
+        granted = ["https://www.googleapis.com/auth/youtube.upload"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "token.json"
+            path.write_text(
+                json.dumps(
+                    {
+                        "scopes": granted
+                        + ["https://www.googleapis.com/auth/youtube.force-ssl"]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                _warn_about_lost_scopes(path, granted)
+            backup = path.with_name(path.name + ".bak")
+            self.assertTrue(backup.is_file())
+            self.assertIn("youtube.force-ssl", out.getvalue())
+            self.assertIn(str(backup), out.getvalue())
+
+    def test_a_token_with_the_same_scopes_says_nothing(self) -> None:
+        import contextlib
+        import io
+        import tempfile
+
+        from shorts_engine.auth_setup import _warn_about_lost_scopes
+
+        scopes = ["https://www.googleapis.com/auth/youtube.force-ssl"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "token.json"
+            path.write_text(json.dumps({"scopes": scopes}), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                _warn_about_lost_scopes(path, scopes)
+            self.assertEqual(out.getvalue().strip(), "")
+            self.assertFalse(path.with_name(path.name + ".bak").exists())
+
     def test_publishing_picks_the_file_the_channel_expects(self) -> None:
         """A folder with two tokens must not fill the wrong secret."""
         import os

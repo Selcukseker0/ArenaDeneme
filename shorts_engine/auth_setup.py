@@ -75,10 +75,45 @@ def setup_oauth_token(
         "scopes": granted,
     }
     target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_file():
+        _warn_about_lost_scopes(target, granted)
     target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Saved headless OAuth2 credentials to {target}")
     print(f"Granted scopes: {', '.join(granted)}")
     return target
+
+
+def _warn_about_lost_scopes(target: Path, granted: list[str]) -> None:
+    """Keep the old token and point out any scope the new one is missing.
+
+    Re-running the flow must never quietly weaken a token: the cleanup needs
+    the manage scope, and a token that lost it fails later with
+    `invalid_scope` — far away from the moment it happened.
+    """
+    import shutil
+
+    try:
+        previous = json.loads(target.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return
+    lost = sorted(set(previous.get("scopes") or []) - set(granted))
+    if not lost:
+        return
+    backup = target.with_name(target.name + ".bak")
+    try:
+        shutil.copy2(target, backup)
+    except OSError:
+        backup = None
+    print("")
+    print("WARNING: the new token is missing scopes the previous one had:")
+    for scope in lost:
+        print(f"  - {scope}")
+    if backup is not None:
+        print(f"The previous token was kept at {backup}.")
+    print(
+        "The cleanup needs those scopes: without them the duplicate report "
+        "fails with `invalid_scope`."
+    )
 
 
 # Channel -> (token file the workflows read, GitHub secret that holds it).
