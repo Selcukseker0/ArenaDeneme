@@ -35,6 +35,12 @@
       "pack": "shorts_engine/examples/packs/en/en_football_07_defenders.json",
       "video_id": "4-Oj3K82x_c",
       "uploaded_at": "2026-12-26T08:02:11.139227+00:00"
+    },
+    {
+      "pack": "shorts_engine/examples/packs/en/en_football_08_bundesliga.json",
+      "video_id": "XiaK-ijDQgI",
+      "state": "uploaded",
+      "uploaded_at": "2026-12-30T14:26:53.936733+00:00"
     }
   ],
   "tr": [
