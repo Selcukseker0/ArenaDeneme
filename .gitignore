@@ -14,6 +14,7 @@ canvas_shorts/**/*_voiced.mp4
 
 # OAuth credentials — never commit a token or the OAuth client file
 shorts_engine/token*.json
+shorts_engine/token*.json.bak
 client_secrets.json
 shorts_engine/client_secret*.json
 
