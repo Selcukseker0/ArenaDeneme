@@ -107,7 +107,22 @@ gerekmez.
 
 Workflow token'ı bir artifact olarak da bırakır. `GH_PAT` secret'ı
 (admin yetkili bir PAT) tanımlıysa secret'ı doğrudan günceller; değilse
-artifact'taki dosyayı indirip secret'a yazabilirsiniz:
+artifact'taki dosyayı indirip secret'a yazabilirsiniz.
+
+**Önerilen yol** — değeri `stdin` üzerinden gönderen komut. Böylece hiçbir
+kabuk JSON'daki tırnaklara dokunmaz:
+
+```bash
+# artifact'ı indirdikten sonra
+python -m shorts_engine.auth_setup --publish --channel en-data --publish-dir ~/Downloads/youtube-token-en-data
+python -m shorts_engine.auth_setup --publish --channel tr --publish-dir ~/Downloads/youtube-token-tr
+```
+
+`--publish-dir` klasördeki en yeni `token*.json` dosyasını bulur; `--channel`
+verildiğinde o kanalın beklediği dosya adını tercih eder, böylece klasörde
+birden fazla token varsa yanlış secret'a yazılmaz.
+
+Elle yapmak isterseniz:
 
 ```bash
 gh secret set YOUTUBE_TOKEN_EN --body "$(cat ~/Downloads/youtube-token-en-data/token_uk.json)"
@@ -118,6 +133,13 @@ PowerShell kullanıyorsanız:
 ```powershell
 gh secret set YOUTUBE_TOKEN_EN --body (Get-Content -Raw "$HOME/Downloads/youtube-token-en-data/token_uk.json")
 ```
+
+> **Dikkat:** `gh secret set --body` değeri kabuğa gösterir; PowerShell'de
+> JSON'daki tırnaklar bozulup secret'a geçersiz metin olarak yazılabilir.
+> Bozuk bir secret cleanup raporunda "not valid JSON" hatası olarak görünür
+> ve `token_value_shape` alanı değerin neden bozulduğunu (kesildi mi, tırnak
+> kaçmış mı) credential'i göstermeden anlatır. `--publish` bu tuzağı ortadan
+> kaldırır.
 
 `gh` kurulu ya da oturum açık değilse GitHub web arayüzünü kullanın:
 **Settings → Secrets and variables → Actions → New repository secret**,

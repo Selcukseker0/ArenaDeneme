@@ -713,6 +713,114 @@ class UploadGuardTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("No token file", out.getvalue())
 
+    def test_a_mangled_token_is_still_understood(self) -> None:
+        """A secret that went through a shell must still be readable."""
+        from shorts_engine.token_utils import parse_token_text
+
+        payload = {"refresh_token": "1//03secretA", "scopes": ["scope-a"]}
+        raw = json.dumps(payload)
+
+        self.assertEqual(parse_token_text(raw), payload)
+        # A byte-order mark in front of the JSON.
+        self.assertEqual(parse_token_text("﻿" + raw), payload)
+        # Wrapped in quotes by a shell.
+        self.assertEqual(parse_token_text('"' + raw + '"'), payload)
+        # Inner quotes escaped by a shell.
+        self.assertEqual(parse_token_text(raw.replace('"', '\\"')), payload)
+        # Trailing newline from a pipe.
+        self.assertEqual(parse_token_text(raw + "\n"), payload)
+
+    def test_the_shape_report_never_leaks_the_token(self) -> None:
+        from shorts_engine.token_utils import describe_token_text
+
+        raw = '{"refresh_token": "1//03secretA"}'
+        shape = describe_token_text(raw)
+        self.assertTrue(shape["starts_with_brace"])
+        self.assertTrue(shape["ends_with_brace"])
+        self.assertFalse(shape["starts_with_quote"])
+        self.assertEqual(shape["length"], len(raw))
+        self.assertNotIn("secretA", json.dumps(shape))
+
+    def test_publishing_sends_the_exact_bytes_over_stdin(self) -> None:
+        """The value must reach the secret without a shell touching it."""
+        import json
+        import subprocess
+        import tempfile
+        from unittest import mock
+
+        from shorts_engine.auth_setup import publish_secret
+
+        payload = {"refresh_token": "1//03secretA", "scopes": ["scope-a"]}
+        raw = json.dumps(payload, indent=2)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "token_uk.json"
+            path.write_text(raw, encoding="utf-8")
+            with mock.patch.object(subprocess, "run") as run:
+                run.return_value = subprocess.CompletedProcess([], 0, b"", b"")
+                with mock.patch("shutil.which", return_value="/usr/bin/gh"):
+                    code = publish_secret("YOUTUBE_TOKEN_EN", path)
+        self.assertEqual(code, 0)
+        args, kwargs = run.call_args
+        self.assertEqual(args[0], ["gh", "secret", "set", "YOUTUBE_TOKEN_EN"])
+        # No --body argument: the value travels over stdin, untouched.
+        self.assertNotIn("--body", args[0])
+        self.assertEqual(kwargs["input"], raw.encode("utf-8"))
+
+    def test_publishing_finds_the_newest_token_in_a_folder(self) -> None:
+        import os
+        import tempfile
+        import time
+
+        from shorts_engine.auth_setup import find_token_file
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old = root / "old" / "token_uk.json"
+            old.parent.mkdir()
+            old.write_text("{}", encoding="utf-8")
+            time.sleep(0.01)
+            new = root / "new" / "token.json"
+            new.parent.mkdir()
+            new.write_text("{}", encoding="utf-8")
+            os.utime(new, (time.time() + 5, time.time() + 5))
+            self.assertEqual(find_token_file(root), new)
+            self.assertIsNone(find_token_file(root / "does-not-exist"))
+
+    def test_publishing_picks_the_file_the_channel_expects(self) -> None:
+        """A folder with two tokens must not fill the wrong secret."""
+        import os
+        import tempfile
+        import time
+
+        from shorts_engine.auth_setup import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("token_uk.json", "token.json"):
+                path = root / name
+                path.write_text('{"refresh_token": "1//03x"}', encoding="utf-8")
+            # The wrong file is the newest one.
+            os.utime(root / "token.json", (time.time() + 60, time.time() + 60))
+            argv = [
+                "auth_setup",
+                "--publish",
+                "--channel",
+                "en-data",
+                "--publish-dir",
+                str(root),
+            ]
+            with unittest.mock.patch("sys.argv", argv):
+                with unittest.mock.patch("shutil.which", return_value="/usr/bin/gh"):
+                    with unittest.mock.patch("subprocess.run") as run:
+                        import subprocess
+
+                        run.return_value = subprocess.CompletedProcess([], 0, b"", b"")
+                        code = main()
+        self.assertEqual(code, 0)
+        args, _ = run.call_args
+        self.assertEqual(args[0], ["gh", "secret", "set", "YOUTUBE_TOKEN_EN"])
+        self.assertIn(b"1//03x", _["input"])
+
 
 if __name__ == "__main__":
     unittest.main()
