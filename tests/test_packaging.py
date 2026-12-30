@@ -843,13 +843,15 @@ class UploadGuardTests(unittest.TestCase):
             "defaultLanguage": "tr",
             "defaultAudioLanguage": "tr",
         }
-        body = build_update_body(snippet, "Yeni Başlık #shorts")
+        body = build_update_body(snippet, "Yeni Başlık #shorts", "vid123")
         self.assertEqual(body["snippet"]["title"], "Yeni Başlık #shorts")
         self.assertEqual(body["snippet"]["description"], snippet["description"])
         self.assertEqual(body["snippet"]["tags"], snippet["tags"])
         self.assertEqual(body["snippet"]["categoryId"], "22")
         self.assertEqual(body["snippet"]["defaultLanguage"], "tr")
         self.assertEqual(body["snippet"]["defaultAudioLanguage"], "tr")
+        # The video id travels in the body: `videos.update` has no id parameter.
+        self.assertEqual(body["id"], "vid123")
 
     def test_the_update_body_carries_no_output_only_field(self) -> None:
         """The API rejects the whole request when one of these is sent."""
@@ -867,7 +869,7 @@ class UploadGuardTests(unittest.TestCase):
             "thumbnails": {"default": {"url": "https://example.com/x.jpg"}},
             "localized": {"title": "FUTBOL #1"},
         }
-        body = build_update_body(snippet, "Yeni Başlık #shorts")
+        body = build_update_body(snippet, "Yeni Başlık #shorts", "vid123")
         for field in (
             "publishedAt",
             "channelId",
@@ -927,9 +929,10 @@ class UploadGuardTests(unittest.TestCase):
 
                 return _Request()
 
-            def update(self, part: str, body: dict, id: str):
-                self.titles[id] = body["snippet"]["title"]
-                self.updated.append(id)
+            def update(self, part: str, body: dict):
+                video_id = body["id"]
+                self.titles[video_id] = body["snippet"]["title"]
+                self.updated.append(video_id)
 
                 class _Request:
                     def execute(self_inner):
@@ -1037,8 +1040,8 @@ class UploadGuardTests(unittest.TestCase):
 
                         return _Request()
 
-                    def update(self, part: str, body: dict, id: str):
-                        service.updated.append(id)
+                    def update(self, part: str, body: dict):
+                        service.updated.append(body["id"])
 
                         class _Request:
                             def execute(self_inner):

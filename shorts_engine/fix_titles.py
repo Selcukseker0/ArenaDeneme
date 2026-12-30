@@ -74,13 +74,16 @@ def fetch_snippet(service: Any, video_id: str) -> dict[str, Any] | None:
     return items[0].get("snippet") or {}
 
 
-def build_update_body(snippet: dict[str, Any], title: str) -> dict[str, Any]:
+def build_update_body(snippet: dict[str, Any], title: str, video_id: str) -> dict[str, Any]:
     """Build the update body: the current snippet with only the title changed.
 
     The API replaces the whole snippet, so every writable field is copied
     back verbatim — otherwise the description and the tags would be cleared
     and the default audio language would fall back to "en-US". Fields the API
     does not return stay absent rather than being sent as an empty string.
+
+    The video id belongs in the body, not in a query parameter: the
+    ``videos.update`` method only accepts ``part`` and ``body``.
     """
     updated: dict[str, Any] = {"title": title}
     for field in WRITABLE_SNIPPET_FIELDS:
@@ -88,7 +91,7 @@ def build_update_body(snippet: dict[str, Any], title: str) -> dict[str, Any]:
             continue
         if field in snippet:
             updated[field] = snippet[field]
-    return {"snippet": updated}
+    return {"id": video_id, "snippet": updated}
 
 
 def fix_titles(
@@ -150,9 +153,9 @@ def fix_titles(
             "new_title": want,
         }
         if apply_changes:
-            body = build_update_body(snippet, want)
+            body = build_update_body(snippet, want, str(video_id))
             try:
-                service.videos().update(part="snippet", body=body, id=video_id).execute()
+                service.videos().update(part="snippet", body=body).execute()
             except Exception as exc:  # noqa: BLE001 - one bad video must not stop the rest
                 logger.error("%s could not be updated: %s", video_id, exc)
                 record["status"] = "error"
