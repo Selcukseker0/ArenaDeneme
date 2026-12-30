@@ -60,7 +60,8 @@ SECRET_ENV = {
 }
 
 # The authorization code inside a redirect URL, however the user pasted it.
-_CODE_RE = re.compile(r"code=([0-9A-Za-z._~%\-/]+)")
+# The value may be quoted or wrapped in brackets by a chat client.
+_CODE_RE = re.compile(r"code=[\"'\[]?([0-9A-Za-z._~%\-/]+)")
 
 
 def consent_url(client_id: str, redirect_uri: str = REDIRECT_URI) -> str:
