@@ -636,6 +636,7 @@ class UploadGuardTests(unittest.TestCase):
         Chat clients render the URL as a markdown link, so the value can come
         in with brackets, quotes and the scope list attached.
         """
+
         from shorts_engine.authorise_channel import _CODE_RE
 
         code = "4/0Abco6UlMzNkcs0ZPz6Zke2JHdFhrLamLUtXRFHtoCM35qRRIIfQsvhqCI12j9uGCw96c3w"
@@ -650,6 +651,17 @@ class UploadGuardTests(unittest.TestCase):
         self.assertEqual(match.group(1), code)
         # A plain code is passed through untouched by the caller.
         self.assertTrue(code.startswith("4/"))
+
+    def test_token_fingerprint_identifies_the_token_without_exposing_it(self) -> None:
+        """Two token files must be comparable without showing the credential."""
+        from shorts_engine.token_utils import token_fingerprint
+
+        first = {"refresh_token": "1//03secretA"}
+        second = {"refresh_token": "1//03secretB"}
+        self.assertEqual(token_fingerprint(first), token_fingerprint(dict(first)))
+        self.assertNotEqual(token_fingerprint(first), token_fingerprint(second))
+        self.assertNotIn("secretA", token_fingerprint(first))
+        self.assertEqual(token_fingerprint({}), "-")
 
 
 if __name__ == "__main__":

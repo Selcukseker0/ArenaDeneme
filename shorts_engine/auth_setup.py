@@ -8,6 +8,7 @@ refresh token.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -87,11 +88,23 @@ CHANNELS: dict[str, tuple[str, str]] = {
 }
 
 
+def token_fingerprint(token: dict) -> str:
+    """Short, non-reversible fingerprint of a token's refresh token.
+
+    Two token files can be compared without exposing either of them: the
+    fingerprint is the same only for the very same refresh token.
+    """
+    from shorts_engine.token_utils import token_fingerprint as _fingerprint
+
+    return _fingerprint(token)
+
+
 def check_token(token_path: Path) -> int:
     """Report the scopes a saved token carries, without touching the network.
 
     Useful right before pushing the token into a repository secret: it shows
-    whether the manage scope really made it into the file.
+    whether the manage scope really made it into the file, and which token it
+    is (fingerprint), so a wrong file can be spotted immediately.
     """
     if not token_path.is_file():
         print(f"No token file at {token_path}.")
@@ -104,6 +117,7 @@ def check_token(token_path: Path) -> int:
     scopes = list(raw.get("scopes") or [])
     print(f"Token file: {token_path}")
     print(f"Granted scopes: {', '.join(scopes) if scopes else '(none recorded)'}")
+    print(f"Fingerprint: {token_fingerprint(raw)}")
     missing = [scope for scope in MANAGE_SCOPES if scope not in scopes]
     if missing:
         print("Missing: " + ", ".join(missing))
