@@ -203,8 +203,8 @@ def main() -> int:
         print()
         print(url)
         # The log is not always reachable, so the URL is also written to a
-        # file that the workflow hands over as an artifact.
-        url_file = Path("shorts_engine/authorise_url.txt")
+        # file the workflow commits to the repository.
+        url_file = Path("authorise_url.txt")
         url_file.parent.mkdir(parents=True, exist_ok=True)
         url_file.write_text(url + "\n", encoding="utf-8")
         return 0
