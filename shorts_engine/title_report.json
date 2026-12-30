@@ -1,0 +1,131 @@
+{
+  "status": "ok",
+  "channel": "tr",
+  "mode": "dry-run",
+  "checked": 17,
+  "changed": 0,
+  "pending": 14,
+  "videos": [
+    {
+      "video_id": "ZPKSaPC7XVQ",
+      "pack": "shorts_engine/examples/packs/futbol_01_efsaneler.json",
+      "status": "would-update",
+      "old_title": "FUTBOL #2 | 3 Zor Soru! #shorts",
+      "new_title": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "B6ZuxmMM_Fk",
+      "pack": "shorts_engine/examples/packs/futbol_02_gezginler.json",
+      "status": "would-update",
+      "old_title": "FUTBOL #2 | 3 Zor Soru! #shorts",
+      "new_title": "BU 3 GEZGİN FUTBOLCUYU KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "TD9bFp4Cwqc",
+      "pack": "shorts_engine/examples/packs/futbol_03_turk_yildizlar.json",
+      "status": "would-update",
+      "old_title": "FUTBOL #3 | 3 Zor Soru! #shorts",
+      "new_title": "TÜRK YILDIZLARINI KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "IFstA58MWpU",
+      "pack": "shorts_engine/examples/packs/futbol_04_super_golculer.json",
+      "status": "would-update",
+      "old_title": "Golcülerde kaç/3 yaptın! (FUTBOL #4) #shorts",
+      "new_title": "3 SÜPER GOLCÜYÜ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "SISB56c0XyM",
+      "pack": "shorts_engine/examples/packs/futbol_05_pl_yildizlari.json",
+      "status": "would-update",
+      "old_title": "Son soruyu bilen yorumlara! (FUTBOL #5) #shorts",
+      "new_title": "PL YILDIZLARINI KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "omABZVfnNMc",
+      "pack": "shorts_engine/examples/packs/futbol_06_underrated.json",
+      "status": "would-update",
+      "old_title": "FUTBOL #1 | 3 Zor Soru! #shorts",
+      "new_title": "3 UNDERRATED EFSANEYİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "LoX1WwzyAEU",
+      "pack": "shorts_engine/examples/packs/futbol_07_underrated_2.json",
+      "status": "would-update",
+      "old_title": "Sonuncuyu bilen gerçek futbolsever! (FUTBOL #7) #shorts",
+      "new_title": "GERÇEK FUTBOLSEVER 3/3 YAPAR #shorts"
+    },
+    {
+      "video_id": "acWxja1HbEI",
+      "pack": "shorts_engine/examples/packs/futbol_08_orta_saha.json",
+      "status": "would-update",
+      "old_title": "Orta saha ustalarında kaç/3! (FUTBOL #8) #shorts",
+      "new_title": "ORTA SAHA USTALARINI KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "kyMFZmAbsX0",
+      "pack": "shorts_engine/examples/packs/futbol_09_kaleciler.json",
+      "status": "would-update",
+      "old_title": "Efsane kalecilerde kaç/3! (FUTBOL #9) #shorts",
+      "new_title": "EFSANE KALECİLERİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "R9jhb06JSOI",
+      "pack": "shorts_engine/examples/packs/futbol_10_forvetler.json",
+      "status": "would-update",
+      "old_title": "Bu forvetleri bildin mi? Yorumlara! (FUTBOL #10) #shorts",
+      "new_title": "BU FORVETLERİ BİLDİN Mİ? - 3/3 Yapabilir misin? #shorts"
+    },
+    {
+      "video_id": "vQtd5AMcF-4",
+      "pack": "shorts_engine/examples/packs/futbol_11_savunma.json",
+      "status": "would-update",
+      "old_title": "Savunma devlerinde kaç/3! (FUTBOL #11) #shorts",
+      "new_title": "3 SAVUNMA DEVİNİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "TbHckKZYEzM",
+      "pack": "shorts_engine/examples/packs/futbol_12_alman_ekolu.json",
+      "status": "would-update",
+      "old_title": "Bu yıldızları hatırladın mı! (FUTBOL #12) #shorts",
+      "new_title": "ALMAN EFSANELERİNİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "PkVTUlpOYws",
+      "pack": "shorts_engine/examples/packs/futbol_13_nba_ozel.json",
+      "status": "would-update",
+      "old_title": "NBA efsanelerinde kaç/3! (SPOR #13) #shorts",
+      "new_title": "3 NBA EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "KBUAt78LykA",
+      "pack": "shorts_engine/examples/packs/futbol_14_f1_ozel.json",
+      "status": "would-update",
+      "old_title": "Formula 1 pilotlarında kaç/3! (SPOR #14) #shorts",
+      "new_title": "3 F1 PİLOTUNU KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "-xZM8GDotj0",
+      "pack": "shorts_engine/examples/packs/mix_15_filmler.json",
+      "status": "ok",
+      "title": "3 FİLM VE DİZİYİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "JkEOrKvfAr4",
+      "pack": "shorts_engine/examples/packs/mix_16_ulkeler.json",
+      "status": "ok",
+      "title": "3 ÜLKEYİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "video_id": "chmrU_RvNM0",
+      "pack": "shorts_engine/examples/packs/mix_17_teknoloji.json",
+      "status": "ok",
+      "title": "3 TEKNOLOJİ MARKASINI KAÇ/3 TANIYORSUN? #shorts"
+    }
+  ],
+  "token_scopes": [
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+    "https://www.googleapis.com/auth/youtube.upload"
+  ],
+  "token_fingerprint": "8e552f9f48fc9d3f"
+}
