@@ -1,29 +1,20 @@
 {
   "status": "dry-run",
-  "uploads": 20,
+  "uploads": 25,
   "token_scopes": [
     "https://www.googleapis.com/auth/youtube.force-ssl",
     "https://www.googleapis.com/auth/youtube.upload"
   ],
-  "token_fingerprint": "f65cafe3514244cd",
+  "token_fingerprint": "8e552f9f48fc9d3f",
   "token_value_shape": {},
   "duplicates": {
-    "cta:1 gram per bill adds up fast — 99 eiffel towers heavy and 109,000 km tall!": [
-      "6v96j_AwtSU",
-      "2xzDAQaSlL4",
-      "UE9gcPVoNiI",
-      "6j85UoWNcsA",
-      "UCVxGLtIAUU",
-      "7qAA20N_Uls",
-      "2rbS-CQgfRk"
+    "cta:underrated efsanelerde kaç/3?": [
+      "vRkTRK2kQvo",
+      "omABZVfnNMc"
     ],
-    "cta:comment your score out of 3!": [
-      "KzuDvfEl6nk",
-      "mtyOMe60OM8"
-    ],
-    "cta:how many did you get? comment below!": [
-      "FRgtB-uuJ_s",
-      "-Q5lCssAIL8"
+    "cta:3'te kaç yaptın? yoruma yaz!": [
+      "gSqwnirO65Y",
+      "ZPKSaPC7XVQ"
     ]
   }
 }
