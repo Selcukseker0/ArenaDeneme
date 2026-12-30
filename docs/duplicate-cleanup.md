@@ -50,6 +50,7 @@ yazdırır:
 | `en-data` | `shorts_engine/token_uk.json` | `YOUTUBE_TOKEN_EN` |
 | `tr` | `shorts_engine/token.json` | `YOUTUBE_TOKEN_TR` |
 | `tr-story` | `shorts_engine/token_story.json` | `YOUTUBE_TOKEN_STORY` |
+| `canvas` | `shorts_engine/token_canvas.json` | `YOUTUBE_TOKEN_CANVAS` |
 
 Secret'a yazmadan önce dosyayı doğrulayabilirsiniz:
 
@@ -75,7 +76,7 @@ gh workflow run cleanup_duplicates.yml --ref main -f channel=en-data -f dry_run=
 gh workflow run cleanup_duplicates.yml --ref main -f channel=en-data
 ```
 
-`channel` değerleri: `en-data`, `tr`, `tr-story`.
+`channel` değerleri: `en-data`, `tr`, `tr-story`, `canvas`.
 `delete=true` verilirse videolar kalıcı olarak silinir (varsayılan: `private`).
 
 Sonuç `shorts_engine/duplicate_report.json` dosyasına yazılır ve workflow

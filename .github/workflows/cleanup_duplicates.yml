@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Channel to clean (en-data / tr / tr-story)"
+        description: "Channel to clean (en-data / tr / tr-story / canvas)"
         required: true
         default: "en-data"
       delete:
@@ -42,6 +42,7 @@ jobs:
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
           YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
           YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+          YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
         run: |
           # The secret names must match the upload workflows, otherwise the
           # token file is written empty and the run dies with a cryptic JSON
@@ -59,8 +60,12 @@ jobs:
               printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
               TOKEN=shorts_engine/token.json
               ;;
+            canvas)
+              printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
+              TOKEN=shorts_engine/token_canvas.json
+              ;;
             *)
-              echo "::error::Unknown channel '${{ inputs.channel }}'. Use en-data, tr or tr-story."
+              echo "::error::Unknown channel '${{ inputs.channel }}'. Use en-data, tr, tr-story or canvas."
               exit 1
               ;;
           esac
