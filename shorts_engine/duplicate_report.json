@@ -1,21 +1,29 @@
 {
-  "status": "error",
-  "stage": "token",
-  "error": "The token file shorts_engine/token.json is not valid JSON. The channel secret is probably empty, truncated or mangled by the shell.",
-  "token_scopes": [],
-  "token_fingerprint": "-",
-  "token_value_shape": {
-    "length": 735,
-    "line_count": 11,
-    "starts_with_brace": true,
-    "ends_with_brace": true,
-    "starts_with_quote": false,
-    "has_bom": false,
-    "quote_count": 0
-  },
-  "requested_scopes": [
-    "https://www.googleapis.com/auth/youtube.upload",
-    "https://www.googleapis.com/auth/youtube.force-ssl"
+  "status": "dry-run",
+  "uploads": 20,
+  "token_scopes": [
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+    "https://www.googleapis.com/auth/youtube.upload"
   ],
-  "hint": "Check that the repository secret for this channel holds a valid token JSON."
+  "token_fingerprint": "f65cafe3514244cd",
+  "token_value_shape": {},
+  "duplicates": {
+    "cta:1 gram per bill adds up fast — 99 eiffel towers heavy and 109,000 km tall!": [
+      "6v96j_AwtSU",
+      "2xzDAQaSlL4",
+      "UE9gcPVoNiI",
+      "6j85UoWNcsA",
+      "UCVxGLtIAUU",
+      "7qAA20N_Uls",
+      "2rbS-CQgfRk"
+    ],
+    "cta:comment your score out of 3!": [
+      "KzuDvfEl6nk",
+      "mtyOMe60OM8"
+    ],
+    "cta:how many did you get? comment below!": [
+      "FRgtB-uuJ_s",
+      "-Q5lCssAIL8"
+    ]
+  }
 }
