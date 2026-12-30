@@ -176,3 +176,32 @@ gh workflow run cleanup_duplicates.yml --ref main -f channel=en-data
 Sonuç `shorts_engine/duplicate_report.json` dosyasına yazılır ve workflow
 tarafından `main`'e commit edilir. Kapsam hatası olursa rapor
 `token_scopes` / `requested_scopes` alanlarını içerir.
+
+## Başlık hizalama
+
+Eski yüklemeler başlık olarak seri sayısını taşıyordu (`FUTBOL #1`). Bu bir
+arşiv kaydı gibi görünüyor ve iki farklı pack aynı başlığı taşıyabildiği için
+kanalda "FUTBOL #2" gibi tekrar eden başlıklar oluştu. Güncel yükleme yolu
+seriyi bilerek başlıktan çıkarıyor ve başlığı hook'tan üretiyor.
+
+`shorts_engine/fix_titles.py` yüklenen videoların başlıklarını pack'lerin
+üreteceği başlıkla hizalar:
+
+- **Yalnızca başlık değişir.** Açıklama, etiketler ve diğer snippet alanları
+  API'den okunup aynen geri gönderilir; görünürlük hiç değişmez.
+- Başlık, yükleyicinin kullandığı `_default_upload_metadata` ile üretilir:
+  düzeltilmiş video, aynı pack'in yeni yüklemesiyle birebir aynı görünür.
+- Sadece history'de kayıtlı videolar ele alınır.
+
+Önce önizleme:
+
+```bash
+gh workflow run fix_titles.yml --ref main -f channel=tr
+```
+
+Rapor `shorts_engine/title_report.json` dosyasına yazılır. Onayladıktan sonra
+uygula:
+
+```bash
+gh workflow run fix_titles.yml --ref main -f channel=tr -f apply=true
+```

@@ -831,6 +831,239 @@ class UploadGuardTests(unittest.TestCase):
             self.assertEqual(out.getvalue().strip(), "")
             self.assertFalse(path.with_name(path.name + ".bak").exists())
 
+    def test_the_title_update_keeps_everything_but_the_title(self) -> None:
+        """The API replaces the whole snippet, so every field comes back."""
+        from shorts_engine.fix_titles import build_update_body
+
+        snippet = {
+            "title": "FUTBOL #1",
+            "description": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN?",
+            "tags": ["shorts", "quiz", "futbol"],
+            "categoryId": "22",
+            "channelId": "UC123",
+            "publishedAt": "2026-12-24T10:22:40Z",
+            "defaultLanguage": "tr",
+        }
+        body = build_update_body(snippet, "Yeni Başlık #shorts")
+        self.assertEqual(body["snippet"]["title"], "Yeni Başlık #shorts")
+        self.assertEqual(body["snippet"]["description"], snippet["description"])
+        self.assertEqual(body["snippet"]["tags"], snippet["tags"])
+        self.assertEqual(body["snippet"]["categoryId"], "22")
+        self.assertEqual(body["snippet"]["defaultLanguage"], "tr")
+        # Fields the API refuses to accept in an update.
+        self.assertNotIn("publishedAt", body["snippet"])
+        self.assertNotIn("channelId", body["snippet"])
+
+    def test_only_the_wrong_titles_are_written(self) -> None:
+        """A video whose title is already right must not be touched."""
+        import json
+        import tempfile
+
+        from shorts_engine.fix_titles import fix_titles
+
+        class FakeVideos:
+            def __init__(self, titles: dict[str, str]) -> None:
+                self.titles = titles
+                self.updated: list[str] = []
+
+            def list(self, part: str, id: str, fields: str = ""):
+                body = {
+                    "items": [
+                        {
+                            "id": id,
+                            "snippet": {
+                                "title": self.titles[id],
+                                "description": "açıklama",
+                                "tags": ["shorts"],
+                            },
+                        }
+                    ]
+                }
+
+                class _Request:
+                    def execute(self_inner):
+                        return body
+
+                return _Request()
+
+            def update(self, part: str, body: dict, id: str):
+                self.titles[id] = body["snippet"]["title"]
+                self.updated.append(id)
+
+                class _Request:
+                    def execute(self_inner):
+                        return {}
+
+                return _Request()
+
+        class FakeService:
+            def __init__(self, titles: dict[str, str]) -> None:
+                self._videos = FakeVideos(titles)
+
+            def videos(self):
+                return self._videos
+
+        pack = {
+            "series": "FUTBOL #1",
+            "cta": "Soru",
+            "hook": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN?",
+            "quizzes": [
+                {
+                    "title": "KİM?",
+                    "question": "Soru?",
+                    "answer": "MESSI",
+                    "nodes": [
+                        {"label": "A", "color": "#111111", "color2": "#222222"},
+                        {"label": "B", "color": "#111111", "color2": "#222222"},
+                        {"label": "C", "color": "#111111", "color2": "#222222"},
+                    ],
+                },
+                {
+                    "title": "KİM?",
+                    "question": "Soru 2?",
+                    "answer": "RONALDO",
+                    "nodes": [
+                        {"label": "A", "color": "#111111", "color2": "#222222"},
+                        {"label": "B", "color": "#111111", "color2": "#222222"},
+                        {"label": "C", "color": "#111111", "color2": "#222222"},
+                    ],
+                },
+                {
+                    "title": "KİM?",
+                    "question": "Soru 3?",
+                    "answer": "ZIDANE",
+                    "nodes": [
+                        {"label": "A", "color": "#111111", "color2": "#222222"},
+                        {"label": "B", "color": "#111111", "color2": "#222222"},
+                        {"label": "C", "color": "#111111", "color2": "#222222"},
+                    ],
+                },
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pack_path = root / "pack.json"
+            pack_path.write_text(json.dumps(pack), encoding="utf-8")
+            history = root / "history.json"
+            history.write_text(
+                json.dumps(
+                    {
+                        "tr": [
+                            {"pack": str(pack_path), "video_id": "wrong"},
+                            {"pack": str(pack_path), "video_id": "right"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            service = FakeService(
+                {
+                    "wrong": "FUTBOL #9",
+                    "right": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts",
+                }
+            )
+            report = fix_titles(service, "tr", history, apply_changes=True)
+
+        self.assertEqual(report["checked"], 2)
+        self.assertEqual(report["changed"], 1)
+        self.assertEqual(service.videos().updated, ["wrong"])
+        self.assertEqual(service.videos().titles["wrong"], "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts")
+        # The video that was already right kept its description and tags.
+        self.assertEqual(service.videos().titles["right"], "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts")
+
+    def test_a_dry_run_changes_nothing(self) -> None:
+        import json
+        import tempfile
+
+        from shorts_engine.fix_titles import fix_titles
+
+        class FakeService:
+            def __init__(self) -> None:
+                self.updated: list[str] = []
+
+            def videos(self):
+                service = self
+
+                class FakeVideos:
+                    def list(self, part: str, id: str, fields: str = ""):
+                        class _Request:
+                            def execute(self_inner):
+                                return {
+                                    "items": [
+                                        {"id": id, "snippet": {"title": "FUTBOL #9"}}
+                                    ]
+                                }
+
+                        return _Request()
+
+                    def update(self, part: str, body: dict, id: str):
+                        service.updated.append(id)
+
+                        class _Request:
+                            def execute(self_inner):
+                                return {}
+
+                        return _Request()
+
+                return FakeVideos()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pack_path = root / "pack.json"
+            pack_path.write_text(
+                json.dumps(
+                    {
+                        "series": "FUTBOL #1",
+                        "hook": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN?",
+                        "quizzes": [
+                            {
+                                "title": "KİM?",
+                                "question": "Soru?",
+                                "answer": "MESSI",
+                                "nodes": [
+                                    {"label": "A", "color": "#111111", "color2": "#222222"},
+                                    {"label": "B", "color": "#111111", "color2": "#222222"},
+                                    {"label": "C", "color": "#111111", "color2": "#222222"},
+                                ],
+                            },
+                            {
+                                "title": "KİM?",
+                                "question": "Soru 2?",
+                                "answer": "RONALDO",
+                                "nodes": [
+                                    {"label": "A", "color": "#111111", "color2": "#222222"},
+                                    {"label": "B", "color": "#111111", "color2": "#222222"},
+                                    {"label": "C", "color": "#111111", "color2": "#222222"},
+                                ],
+                            },
+                            {
+                                "title": "KİM?",
+                                "question": "Soru 3?",
+                                "answer": "ZIDANE",
+                                "nodes": [
+                                    {"label": "A", "color": "#111111", "color2": "#222222"},
+                                    {"label": "B", "color": "#111111", "color2": "#222222"},
+                                    {"label": "C", "color": "#111111", "color2": "#222222"},
+                                ],
+                            },
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            history = root / "history.json"
+            history.write_text(
+                json.dumps({"tr": [{"pack": str(pack_path), "video_id": "vid"}]}),
+                encoding="utf-8",
+            )
+            service = FakeService()
+            report = fix_titles(service, "tr", history, apply_changes=False)
+
+        self.assertEqual(report["mode"], "dry-run")
+        self.assertEqual(report["changed"], 0)
+        self.assertEqual(report["pending"], 1)
+        self.assertEqual(service.updated, [])
+
     def test_publishing_picks_the_file_the_channel_expects(self) -> None:
         """A folder with two tokens must not fill the wrong secret."""
         import os
