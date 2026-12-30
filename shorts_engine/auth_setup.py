@@ -56,7 +56,11 @@ def setup_oauth_token(
         raise RuntimeError(
             "Google did not grant the requested scopes: "
             + ", ".join(missing)
-            + ". The account must approve them on the consent screen."
+            + ". The account must approve them on the consent screen. If the "
+            "screen does not offer them, add the scopes to the OAuth client's "
+            "consent screen configuration (Google Cloud Console -> APIs & "
+            "Services -> OAuth consent screen) and revoke this app's access at "
+            "myaccount.google.com/permissions before running this again."
         )
 
     payload = {
@@ -72,6 +76,43 @@ def setup_oauth_token(
     print(f"Saved headless OAuth2 credentials to {target}")
     print(f"Granted scopes: {', '.join(granted)}")
     return target
+
+
+# Channel -> (token file the workflows read, GitHub secret that holds it).
+CHANNELS: dict[str, tuple[str, str]] = {
+    "en-data": ("shorts_engine/token_uk.json", "YOUTUBE_TOKEN_EN"),
+    "tr": ("shorts_engine/token.json", "YOUTUBE_TOKEN_TR"),
+    "tr-story": ("shorts_engine/token_story.json", "YOUTUBE_TOKEN_STORY"),
+}
+
+
+def check_token(token_path: Path) -> int:
+    """Report the scopes a saved token carries, without touching the network.
+
+    Useful right before pushing the token into a repository secret: it shows
+    whether the manage scope really made it into the file.
+    """
+    if not token_path.is_file():
+        print(f"No token file at {token_path}.")
+        return 1
+    try:
+        raw = json.loads(token_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        print(f"{token_path} is not valid JSON: {exc}")
+        return 1
+    scopes = list(raw.get("scopes") or [])
+    print(f"Token file: {token_path}")
+    print(f"Granted scopes: {', '.join(scopes) if scopes else '(none recorded)'}")
+    missing = [scope for scope in MANAGE_SCOPES if scope not in scopes]
+    if missing:
+        print("Missing: " + ", ".join(missing))
+        print(
+            "The token cannot hide or list existing videos. Run "
+            "`python -m shorts_engine.auth_setup` again and approve the new scopes."
+        )
+        return 1
+    print("The token can list and hide existing videos.")
+    return 0
 
 
 def main() -> int:
@@ -91,17 +132,47 @@ def main() -> int:
         ),
     )
     parser.add_argument(
+        "--channel",
+        choices=sorted(CHANNELS),
+        default=None,
+        help=(
+            "Channel to authorise. Picks the right token file and prints the "
+            "matching `gh secret set` command. Values: "
+            + ", ".join(sorted(CHANNELS))
+        ),
+    )
+    parser.add_argument(
         "--client-secrets",
         type=Path,
         default=None,
         help="Path to client_secrets.json.",
     )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Only report the scopes of an existing token file.",
+    )
     args = parser.parse_args()
 
-    setup_oauth_token(
+    secret_name = ""
+    token_path = args.token_path
+    if args.channel:
+        default_path, secret_name = CHANNELS[args.channel]
+        if token_path is None:
+            token_path = Path(default_path)
+
+    if args.check:
+        return check_token(token_path or Path("shorts_engine/token_uk.json"))
+
+    written = setup_oauth_token(
         client_secrets_path=args.client_secrets,
-        token_path=args.token_path,
+        token_path=token_path,
     )
+    if secret_name:
+        print(
+            "\nNext step, copy and paste:\n"
+            f"  gh secret set {secret_name} --body \"$(cat {written})\"\n"
+        )
     return 0
 
 

@@ -293,6 +293,45 @@ class UploadGuardTests(unittest.TestCase):
         # The CLI must be able to target the file the daily workflow reads.
         self.assertIn("--token-path", inspect.getsource(auth_setup.main))
 
+    def test_auth_setup_knows_which_secret_holds_which_token(self) -> None:
+        """Each channel maps to the token file and the secret the workflow reads."""
+        from shorts_engine import auth_setup
+
+        self.assertEqual(
+            auth_setup.CHANNELS,
+            {
+                "en-data": ("shorts_engine/token_uk.json", "YOUTUBE_TOKEN_EN"),
+                "tr": ("shorts_engine/token.json", "YOUTUBE_TOKEN_TR"),
+                "tr-story": ("shorts_engine/token_story.json", "YOUTUBE_TOKEN_STORY"),
+            },
+        )
+
+    def test_token_check_reports_a_missing_manage_scope(self) -> None:
+        """A token without youtube.force-ssl must be rejected before it is used."""
+        from shorts_engine import auth_setup
+        from shorts_engine.services.youtube_client import MANAGE_SCOPES
+
+        with tempfile.TemporaryDirectory() as tmp:
+            token = Path(tmp) / "token.json"
+            token.write_text(
+                json.dumps(
+                    {
+                        "refresh_token": "x",
+                        "client_id": "y",
+                        "client_secret": "z",
+                        "scopes": ["https://www.googleapis.com/auth/youtube.upload"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(auth_setup.check_token(token), 1)
+
+            token.write_text(
+                json.dumps({"scopes": list(MANAGE_SCOPES)}),
+                encoding="utf-8",
+            )
+            self.assertEqual(auth_setup.check_token(token), 0)
+
     def test_thumbnail_upload_retries_while_processing(self) -> None:
         """thumbnails.set is rejected until YouTube finished transcoding."""
         from unittest.mock import MagicMock
