@@ -113,6 +113,28 @@ artifact'taki dosyayı indirip secret'a yazabilirsiniz:
 gh secret set YOUTUBE_TOKEN_EN --body "$(cat ~/Downloads/youtube-token-en-data/token_uk.json)"
 ```
 
+PowerShell kullanıyorsanız:
+
+```powershell
+gh secret set YOUTUBE_TOKEN_EN --body (Get-Content -Raw "$HOME/Downloads/youtube-token-en-data/token_uk.json")
+```
+
+`gh` kurulu ya da oturum açık değilse GitHub web arayüzünü kullanın:
+**Settings → Secrets and variables → Actions → New repository secret**,
+adı `YOUTUBE_TOKEN_EN`, değer ise token dosyasının içeriği. Değeri elle
+yapıştırmak için dosyayı düz metin olarak yazdırın:
+
+```bash
+python -m shorts_engine.auth_setup --print-secret --token-path shorts_engine/token_uk.json
+```
+
+(Parmak izi `stderr` üzerinden yazdırılır; yapıştırılacak JSON `stdout` üzerindedir.
+Böylece ekranda "doğru dosya mı?" sorusunu da cevaplayabilirsiniz.)
+
+GitHub secrets API'si bir uygulama entegrasyonuna (`GH_TOKEN`) izin vermez;
+secret'ı yazmak için kendi hesabınızla giriş yapmanız gerekir. Aynı sebepten
+`gh secret set` çalışmıyorsa web arayüzü tek yoldur.
+
 Onay ekranı `youtube.force-ssl` seçeneğini göstermiyorsa, OAuth istemcinin
 consent screen yapılandırmasında kapsamları güncelleyin (aşağıya bakın).
 

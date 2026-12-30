@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -130,6 +131,47 @@ def check_token(token_path: Path) -> int:
     return 0
 
 
+def secret_update_hint(secret_name: str, token_path: Path) -> str:
+    """Print-ready instructions for putting a token into a GitHub secret.
+
+    The shell command differs between bash and PowerShell, and the PowerShell
+    one is what most of us actually run. The raw value is offered as well, for
+    pasting straight into the GitHub web form.
+    """
+    posix = token_path.as_posix()
+    if os.name == "nt":
+        command = f'gh secret set {secret_name} --body (Get-Content -Raw "{posix}")'
+    else:
+        command = f'gh secret set {secret_name} --body "$(cat {posix})"'
+    return (
+        "\nNext step, copy and paste:\n"
+        f"  {command}\n"
+        "\nOr paste the raw value into GitHub > Settings > Secrets and variables\n"
+        "> Actions > New repository secret:\n"
+        f"  python -m shorts_engine.auth_setup --print-secret --token-path {posix}\n"
+    )
+
+
+def print_secret(token_path: Path) -> int:
+    """Print the token file verbatim, ready to paste into a GitHub secret."""
+    if not token_path.is_file():
+        print(f"No token file at {token_path}.")
+        return 1
+    try:
+        raw = json.loads(token_path.read_text(encoding="utf-8"))
+    except ValueError as exc:
+        print(f"{token_path} is not valid JSON: {exc}")
+        return 1
+    granted = list(raw.get("scopes") or [])
+    print(
+        f"# {token_path} | scopes: {', '.join(granted) if granted else '(none)'} | "
+        f"fingerprint: {token_fingerprint(raw)}",
+        file=sys.stderr,
+    )
+    print(raw and json.dumps(raw, indent=2))
+    return 0
+
+
 def main() -> int:
     import argparse
 
@@ -167,6 +209,14 @@ def main() -> int:
         action="store_true",
         help="Only report the scopes of an existing token file.",
     )
+    parser.add_argument(
+        "--print-secret",
+        action="store_true",
+        help=(
+            "Print the token file as-is, ready to paste into the GitHub secret "
+            "form. Nothing is written to GitHub."
+        ),
+    )
     args = parser.parse_args()
 
     secret_name = ""
@@ -176,6 +226,9 @@ def main() -> int:
         if token_path is None:
             token_path = Path(default_path)
 
+    if args.print_secret:
+        return print_secret(token_path or Path("shorts_engine/token_uk.json"))
+
     if args.check:
         return check_token(token_path or Path("shorts_engine/token_uk.json"))
 
@@ -184,10 +237,7 @@ def main() -> int:
         token_path=token_path,
     )
     if secret_name:
-        print(
-            "\nNext step, copy and paste:\n"
-            f"  gh secret set {secret_name} --body \"$(cat {written})\"\n"
-        )
+        print(secret_update_hint(secret_name, written))
     return 0
 
 
