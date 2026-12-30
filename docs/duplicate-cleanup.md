@@ -34,28 +34,36 @@ token yalnızca kullanıcının zaten onayladığı kapsamlara genişletilebilir
 
 ```bash
 # 1. Tarayıcıda açılacak OAuth onayı (client_secrets.json gerekir)
-python -m shorts_engine.auth_setup --token-path shorts_engine/token_uk.json
+python -m shorts_engine.auth_setup --channel en-data
 
 # 2. Çıktıda HER İKİ kapsam da görünmeli:
 #    Granted scopes: https://www.googleapis.com/auth/youtube.upload,
 #                    https://www.googleapis.com/auth/youtube.force-ssl
+#    ardından hazır `gh secret set` komutu yazdırılır.
 ```
 
-3. Oluşan `token_*.json` dosyasının içeriğini ilgili GitHub secret'ına yazın:
+`--channel` seçeneği doğru token dosyasını seçer ve doğru secret komutunu
+yazdırır:
 
-| Kanal | Token dosyası | GitHub secret |
+| `--channel` | Token dosyası | GitHub secret |
 |---|---|---|
-| EN Veri / EN Quiz | `shorts_engine/token_uk.json` | `YOUTUBE_TOKEN_EN` |
-| TR Quiz | `shorts_engine/token.json` | `YOUTUBE_TOKEN_TR` |
-| TR Hikâye | `shorts_engine/token_story.json` | `YOUTUBE_TOKEN_STORY` |
+| `en-data` | `shorts_engine/token_uk.json` | `YOUTUBE_TOKEN_EN` |
+| `tr` | `shorts_engine/token.json` | `YOUTUBE_TOKEN_TR` |
+| `tr-story` | `shorts_engine/token_story.json` | `YOUTUBE_TOKEN_STORY` |
+
+Secret'a yazmadan önce dosyayı doğrulayabilirsiniz:
 
 ```bash
-gh secret set YOUTUBE_TOKEN_EN --body "$(cat shorts_engine/token_uk.json)"
+python -m shorts_engine.auth_setup --check --channel en-data
 ```
 
-Onay ekranında yalnızca "upload" izni görünüyorsa Google hesabınızdan bu
-uygulamaya verilen erişimi iptal edip (`myaccount.google.com/permissions`)
-tekrar yetkilendirin.
+Çıktı `The token can list and hide existing videos.` değilse kapsam eksiktir.
+
+Onay ekranında yalnızca "upload" izni görünüyorsa, OAuth istemcinin consent
+screen yapılandırmasına (Google Cloud Console → APIs & Services → OAuth
+consent screen) kapsamları ekleyin ve Google hesabınızdan bu uygulamaya
+verilen erişimi iptal edip (`myaccount.google.com/permissions`) tekrar
+yetkilendirin.
 
 ## Çalıştırma
 
