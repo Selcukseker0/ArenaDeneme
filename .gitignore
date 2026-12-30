@@ -11,3 +11,8 @@ venv/
 # Pipeline output artifacts
 shorts_engine/output/
 canvas_shorts/**/*_voiced.mp4
+
+# OAuth credentials — never commit a token or the OAuth client file
+shorts_engine/token*.json
+client_secrets.json
+shorts_engine/client_secret*.json

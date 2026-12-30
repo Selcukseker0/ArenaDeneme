@@ -70,8 +70,7 @@ yetkilendirin.
 
 Bazı durumlarda `auth_setup`'ı kendi makinenizde çalıştırmak pratik olmaz
 (paket kurulumu, `client_secrets.json` bulamama...). GitHub Actions runner'ı
-hem Google'a erişebilir hem de repository secret'ını yazabilir, bu yüzden
-onay adımının tamamı oradan yapılabilir.
+Google'a erişebildiği için onay adımının tamamı orada yapılabilir.
 
 **1. Onay bağlantısını alın** (kod vermeden çalıştırın):
 
@@ -80,7 +79,8 @@ gh workflow run authorise_channel.yml --ref main -f channel=en-data
 ```
 
 Run log'unda çıkan `https://accounts.google.com/o/oauth2/v2/auth?...` bağlantısını
-açın, hesabınızla giriş yapın ve **"Allow"/"İzin ver"** deyin.
+açın, **@QuizENGFoot** kanalının sahibi hesapla giriş yapın ve **"Allow"**
+deyin.
 
 **2. Kodu geri verin.** Yönlendirme `http://localhost:8765` adresine olur ve
 tarayıcınızda açılmaz — bu normaldir. Adres çubuğundaki bağlantıdan `code`
@@ -97,9 +97,21 @@ http://localhost:8765/?code=4/0AeanS0b...&scope=...
 gh workflow run authorise_channel.yml --ref main -f channel=en-data -f code="4/0AeanS0b..."
 ```
 
-Workflow kodu takas eder, kapsamları doğrular ve token'ı `YOUTUBE_TOKEN_EN`
-secret'ına yazar. `include_granted_scopes` kullanıldığı için **tek onay, aynı
-Google hesabına ait tüm kanalları birden kapsar.**
+Workflow kodu takas eder, kapsamları doğrular ve **temizliği aynı job içinde
+çalıştırır** (kopyaları `private` yapar, history'yi günceller). Önizlemek
+isterseniz `-f action=dry-run` ekleyin.
+
+`include_granted_scopes` kullanıldığı için **tek onay, aynı Google hesabına
+ait tüm kanalları birden kapsar** — dört kanal için dört ayrı tarayıcı turu
+gerekmez.
+
+Workflow token'ı bir artifact olarak da bırakır. `GH_PAT` secret'ı
+(admin yetkili bir PAT) tanımlıysa secret'ı doğrudan günceller; değilse
+artifact'taki dosyayı indirip secret'a yazabilirsiniz:
+
+```bash
+gh secret set YOUTUBE_TOKEN_EN --body "$(cat ~/Downloads/youtube-token-en-data/token_uk.json)"
+```
 
 Onay ekranı `youtube.force-ssl` seçeneğini göstermiyorsa, OAuth istemcinin
 consent screen yapılandırmasında kapsamları güncelleyin (aşağıya bakın).

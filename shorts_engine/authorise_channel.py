@@ -5,9 +5,9 @@ only be upgraded to scopes the account actually consented to, so the account
 has to approve the extra scope once in a browser.
 
 This module drives that approval without needing Python on the user's
-machine: a GitHub Actions runner (which can reach Google and can write
-repository secrets) prints the consent URL, then exchanges the code the
-browser hands back for a token that carries the manage scope.
+machine: a GitHub Actions runner (which can reach Google) prints the consent
+URL, then exchanges the code the browser hands back for a token that carries
+the manage scope.
 
 Two steps, both on the same workflow:
 
@@ -15,6 +15,12 @@ Two steps, both on the same workflow:
 2. Open that URL, approve the request, and copy the ``code`` from the
    address bar (the redirect to ``localhost`` fails on the user's machine,
    the code is still in the URL). Run the workflow again with that code.
+
+The renewed token is written to the token file the other workflows read, so
+the cleanup can run with it straight away. ``GITHUB_TOKEN`` may not manage
+repository secrets; when a token with admin rights is available in
+``GH_PAT`` the secret is updated as well, otherwise the token is handed back
+as a workflow artifact.
 """
 
 from __future__ import annotations
@@ -124,10 +130,10 @@ def exchange_code(code: str, client_id: str, client_secret: str) -> dict[str, An
 
 
 def _api(path: str, method: str = "GET", payload: dict[str, Any] | None = None) -> Any:
-    """Call the GitHub API with the workflow's token."""
+    """Call the GitHub API with the given token."""
     import urllib.request as request_module
 
-    token = os.environ.get("GH_TOKEN", "")
+    token = os.environ.get("GH_PAT") or os.environ.get("GH_TOKEN", "")
     url = f"https://api.github.com{path}"
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = request_module.Request(url, data=data, method=method)
@@ -141,7 +147,11 @@ def _api(path: str, method: str = "GET", payload: dict[str, Any] | None = None) 
 
 
 def write_secret(repo: str, name: str, value: str) -> None:
-    """Store the token in the repository secret."""
+    """Store the token in the repository secret.
+
+    ``GITHUB_TOKEN`` has no ``secrets`` permission, so this only works when
+    a token with admin rights is supplied through ``GH_PAT``.
+    """
     public_key = _api(f"/repos/{repo}/actions/secrets/public-key")
     encrypted = encrypt_secret(public_key["key"], value)
     _api(
@@ -229,15 +239,30 @@ def main() -> int:
         )
         return 1
 
-    repo = os.environ.get("REPO", "")
-    try:
-        write_secret(repo, secret_name, json.dumps(payload, indent=2))
-    except Exception as exc:  # noqa: BLE001
-        print(f"::error::Could not update the secret {secret_name}: {exc}")
-        return 1
+    # The renewed token is written to the file the other workflows read, so
+    # the cleanup can use it right away without a secret round-trip.
+    target = Path(token_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(f"Renewed token written to {target}")
 
-    print(f"Secret {secret_name} now carries the manage scope.")
-    print(f"Token file used by the workflows: {token_path}")
+    repo = os.environ.get("REPO", "")
+    updated_secret = False
+    if os.environ.get("GH_PAT"):
+        try:
+            write_secret(repo, secret_name, json.dumps(payload, indent=2))
+            updated_secret = True
+            print(f"Secret {secret_name} now carries the manage scope.")
+        except Exception as exc:  # noqa: BLE001
+            print(f"::warning::Could not update the secret {secret_name}: {exc}")
+    if not updated_secret:
+        print(
+            f"::warning::{secret_name} was not updated (the workflow token "
+            "cannot manage secrets). The token is attached to this run as an "
+            "artifact; update the secret with it if you want the next cleanup "
+            "to run without a new approval."
+        )
+
     print()
     print("Next: run the cleanup")
     print(f"  gh workflow run cleanup_duplicates.yml --ref main -f channel={channel}")
