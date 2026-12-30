@@ -9,6 +9,7 @@ from publishing the same video twice.
 from __future__ import annotations
 
 import json
+
 import tempfile
 import unittest
 import unittest.mock
@@ -574,6 +575,60 @@ class UploadGuardTests(unittest.TestCase):
             self.assertEqual(payload["status"], "error")
             self.assertEqual(payload["stage"], "token")
             self.assertIn("not valid JSON", payload["error"])
+
+    def test_consent_url_asks_for_the_manage_scope(self) -> None:
+        """The consent URL must request both scopes, not upload only."""
+        import urllib.parse
+
+        from shorts_engine.authorise_channel import MANAGE_SCOPE, UPLOAD_SCOPE, consent_url
+
+        url = consent_url("client-id-123")
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        scopes = query["scope"][0].split()
+        self.assertIn(UPLOAD_SCOPE, scopes)
+        self.assertIn(MANAGE_SCOPE, scopes)
+        # One approval has to upgrade the grant the account already has.
+        self.assertEqual(query["include_granted_scopes"][0], "true")
+        self.assertEqual(query["prompt"][0], "consent")
+        self.assertEqual(query["response_type"][0], "code")
+
+    def test_secret_encryption_round_trip(self) -> None:
+        """The secret has to be sealed so GitHub can store it."""
+        from nacl import encoding, public
+        from nacl.utils import random
+
+        from shorts_engine.authorise_channel import encrypt_secret
+
+        private = public.PrivateKey(random(public.PrivateKey.SIZE))
+        public_key = private.public_key.encode(encoding.Base64Encoder).decode()
+        sealed = encrypt_secret(public_key, "super-secret-token")
+        opened = public.SealedBox(private).decrypt(sealed, encoder=encoding.Base64Encoder)
+        self.assertEqual(opened.decode("utf-8"), "super-secret-token")
+        self.assertTrue(public.PublicKey(public_key, encoding.Base64Encoder))
+
+    def test_token_payload_keeps_the_refresh_token(self) -> None:
+        """A response without a new refresh token must not lose the old one."""
+        from shorts_engine.authorise_channel import build_token_payload
+
+        payload = build_token_payload(
+            {"access_token": "abc", "scope": "https://www.googleapis.com/auth/youtube.upload"},
+            client_id="cid",
+            client_secret="secret",
+            previous_refresh_token="old-refresh",
+        )
+        self.assertEqual(payload["refresh_token"], "old-refresh")
+        self.assertEqual(payload["token"], "abc")
+        self.assertEqual(payload["client_id"], "cid")
+        self.assertEqual(payload["scopes"], ["https://www.googleapis.com/auth/youtube.upload"])
+
+    def test_authorise_and_cleanup_agree_on_the_channels(self) -> None:
+        """Both tools must map a channel to the same secret and token file."""
+        from shorts_engine import auth_setup
+        from shorts_engine.authorise_channel import CHANNELS
+
+        for channel, (secret_name, token_path) in CHANNELS.items():
+            self.assertEqual(auth_setup.CHANNELS[channel][1], secret_name)
+            self.assertEqual(auth_setup.CHANNELS[channel][0], token_path)
 
 
 if __name__ == "__main__":

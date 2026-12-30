@@ -1,0 +1,248 @@
+"""Authorise a channel for the duplicate-cleanup tool.
+
+The cleanup tool needs the ``youtube.force-ssl`` scope. A refresh token can
+only be upgraded to scopes the account actually consented to, so the account
+has to approve the extra scope once in a browser.
+
+This module drives that approval without needing Python on the user's
+machine: a GitHub Actions runner (which can reach Google and can write
+repository secrets) prints the consent URL, then exchanges the code the
+browser hands back for a token that carries the manage scope.
+
+Two steps, both on the same workflow:
+
+1. Run it without a code. It prints the consent URL.
+2. Open that URL, approve the request, and copy the ``code`` from the
+   address bar (the redirect to ``localhost`` fails on the user's machine,
+   the code is still in the URL). Run the workflow again with that code.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import os
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+TOKEN_URI = "https://oauth2.googleapis.com/token"
+AUTH_URI = "https://accounts.google.com/o/oauth2/v2/auth"
+# Desktop clients may use any port on localhost; the code is read from the
+# browser's address bar, so the redirect never has to resolve.
+REDIRECT_URI = "http://localhost:8765"
+
+UPLOAD_SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+MANAGE_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
+SCOPES = (UPLOAD_SCOPE, MANAGE_SCOPE)
+
+# channel -> (GitHub secret holding the token, token file the workflows read)
+CHANNELS: dict[str, tuple[str, str]] = {
+    "en-data": ("YOUTUBE_TOKEN_EN", "shorts_engine/token_uk.json"),
+    "tr": ("YOUTUBE_TOKEN_TR", "shorts_engine/token.json"),
+    "tr-story": ("YOUTUBE_TOKEN_STORY", "shorts_engine/token_story.json"),
+    "canvas": ("YOUTUBE_TOKEN_CANVAS", "shorts_engine/token_canvas.json"),
+}
+
+SECRET_ENV = {
+    "YOUTUBE_TOKEN_EN": "YOUTUBE_TOKEN_EN",
+    "YOUTUBE_TOKEN_TR": "YOUTUBE_TOKEN_TR",
+    "YOUTUBE_TOKEN_STORY": "YOUTUBE_TOKEN_STORY",
+    "YOUTUBE_TOKEN_CANVAS": "YOUTUBE_TOKEN_CANVAS",
+}
+
+
+def consent_url(client_id: str, redirect_uri: str = REDIRECT_URI) -> str:
+    """Build the Google consent URL that asks for both scopes.
+
+    ``include_granted_scopes`` lets Google add the new scope to the grant
+    the account already has, so one approval covers every channel the same
+    account owns.
+    """
+    params = {
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": " ".join(SCOPES),
+        "access_type": "offline",
+        "prompt": "consent",
+        "include_granted_scopes": "true",
+    }
+    return f"{AUTH_URI}?{urllib.parse.urlencode(params)}"
+
+
+def encrypt_secret(public_key_b64: str, plaintext: str) -> str:
+    """Seal a secret with the repository's public key.
+
+    GitHub stores secrets encrypted; the workflow can only write a secret by
+    encrypting it with the key from ``/actions/secrets/public-key``.
+    """
+    from nacl import encoding, public
+
+    key = public.PublicKey(public_key_b64, encoding.Base64Encoder)
+    sealed = public.SealedBox(key).encrypt(plaintext.encode("utf-8"))
+    return base64.b64encode(sealed).decode("ascii")
+
+
+def build_token_payload(
+    response: dict[str, Any],
+    client_id: str,
+    client_secret: str,
+    previous_refresh_token: str = "",
+) -> dict[str, Any]:
+    """Turn the token endpoint's answer into the token file the repo reads."""
+    scope = str(response.get("scope") or "")
+    granted = [item for item in scope.split() if item]
+    if not granted:
+        granted = list(SCOPES)
+    return {
+        "token": response.get("access_token", ""),
+        "refresh_token": response.get("refresh_token") or previous_refresh_token,
+        "token_uri": TOKEN_URI,
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "scopes": granted,
+    }
+
+
+def exchange_code(code: str, client_id: str, client_secret: str) -> dict[str, Any]:
+    """Swap an authorization code for an access and refresh token."""
+    body = urllib.parse.urlencode(
+        {
+            "code": code,
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "redirect_uri": REDIRECT_URI,
+            "grant_type": "authorization_code",
+        }
+    ).encode("ascii")
+    request = urllib.request.Request(TOKEN_URI, data=body, method="POST")
+    request.add_header("Content-Type", "application/x-www-form-urlencoded")
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def _api(path: str, method: str = "GET", payload: dict[str, Any] | None = None) -> Any:
+    """Call the GitHub API with the workflow's token."""
+    import urllib.request as request_module
+
+    token = os.environ.get("GH_TOKEN", "")
+    url = f"https://api.github.com{path}"
+    data = json.dumps(payload).encode("utf-8") if payload is not None else None
+    request = request_module.Request(url, data=data, method=method)
+    request.add_header("Accept", "application/vnd.github+json")
+    request.add_header("Authorization", f"Bearer {token}")
+    if data is not None:
+        request.add_header("Content-Type", "application/json")
+    with request_module.urlopen(request, timeout=60) as response:
+        raw = response.read().decode("utf-8")
+    return json.loads(raw) if raw else {}
+
+
+def write_secret(repo: str, name: str, value: str) -> None:
+    """Store the token in the repository secret."""
+    public_key = _api(f"/repos/{repo}/actions/secrets/public-key")
+    encrypted = encrypt_secret(public_key["key"], value)
+    _api(
+        f"/repos/{repo}/actions/secrets/{name}",
+        method="PUT",
+        payload={"encrypted_value": encrypted, "key_id": public_key["key_id"]},
+    )
+
+
+def main() -> int:
+    import sys
+
+    channel = os.environ.get("CHANNEL", "en-data")
+    if channel not in CHANNELS:
+        print(f"::error::Unknown channel {channel!r}. Use {', '.join(CHANNELS)}.")
+        return 1
+
+    secret_name, token_path = CHANNELS[channel]
+    raw = os.environ.get(SECRET_ENV[secret_name], "")
+    if not raw:
+        print(
+            f"::error::Secret {secret_name} is empty. The channel has no token to "
+            "upgrade yet; create one with `python -m shorts_engine.auth_setup "
+            f"--channel {channel}`."
+        )
+        return 1
+
+    try:
+        current = json.loads(raw)
+    except ValueError as exc:
+        print(f"::error::Secret {secret_name} does not hold valid JSON: {exc}")
+        return 1
+
+    client_id = str(current.get("client_id") or "")
+    client_secret = str(current.get("client_secret") or "")
+    if not client_id or not client_secret:
+        print(
+            f"::error::{secret_name} has no client_id/client_secret. The token "
+            "was not created by the OAuth flow and cannot be upgraded."
+        )
+        return 1
+
+    code = (os.environ.get("CODE") or "").strip()
+    if not code:
+        print("Step 1 of 2: open this URL, approve the request, then copy the")
+        print("'code' parameter from the address bar and run this workflow again")
+        print("with that code.")
+        print()
+        print(consent_url(client_id))
+        return 0
+
+    if not code.startswith("4/"):
+        # The user copied the whole redirect URL instead of just the code.
+        parsed = urllib.parse.parse_qs(urllib.parse.urlparse(code).query)
+        code = (parsed.get("code") or [""])[0]
+        if not code:
+            print("::error::No 'code' parameter found in the value you passed.")
+            return 1
+
+    try:
+        response = exchange_code(code, client_id, client_secret)
+    except Exception as exc:  # noqa: BLE001
+        print(f"::error::The token exchange failed: {exc}")
+        print(
+            "If the error mentions invalid_scope or 'Access blocked', the OAuth "
+            "consent screen of this client does not offer "
+            f"{MANAGE_SCOPE}. Add it in the Google Cloud Console (APIs & "
+            "Services -> OAuth consent screen -> Data Access) and try again."
+        )
+        return 1
+
+    payload = build_token_payload(
+        response,
+        client_id,
+        client_secret,
+        previous_refresh_token=str(current.get("refresh_token") or ""),
+    )
+    granted = payload["scopes"]
+    print(f"Granted scopes: {', '.join(granted)}")
+    missing = [scope for scope in SCOPES if scope not in granted]
+    if missing:
+        print(
+            "::error::Google did not grant: " + ", ".join(missing) + ". The "
+            "consent screen of this client has to offer them."
+        )
+        return 1
+
+    repo = os.environ.get("REPO", "")
+    try:
+        write_secret(repo, secret_name, json.dumps(payload, indent=2))
+    except Exception as exc:  # noqa: BLE001
+        print(f"::error::Could not update the secret {secret_name}: {exc}")
+        return 1
+
+    print(f"Secret {secret_name} now carries the manage scope.")
+    print(f"Token file used by the workflows: {token_path}")
+    print()
+    print("Next: run the cleanup")
+    print(f"  gh workflow run cleanup_duplicates.yml --ref main -f channel={channel}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
