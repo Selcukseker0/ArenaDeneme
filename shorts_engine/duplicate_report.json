@@ -1,13 +1,25 @@
 {
-  "status": "error",
-  "stage": "list",
-  "error": "('invalid_scope: Bad Request', {'error': 'invalid_scope', 'error_description': 'Bad Request'})",
+  "status": "ok",
+  "uploads": 20,
   "token_scopes": [
+    "https://www.googleapis.com/auth/youtube.force-ssl",
     "https://www.googleapis.com/auth/youtube.upload"
   ],
-  "requested_scopes": [
-    "https://www.googleapis.com/auth/youtube.upload",
-    "https://www.googleapis.com/auth/youtube.force-ssl"
+  "action": "private",
+  "kept": {
+    "cta:1 gram per bill adds up fast — 99 eiffel towers heavy and 109,000 km tall!": "2rbS-CQgfRk",
+    "cta:comment your score out of 3!": "mtyOMe60OM8",
+    "cta:how many did you get? comment below!": "FRgtB-uuJ_s"
+  },
+  "changed": [
+    "6v96j_AwtSU",
+    "2xzDAQaSlL4",
+    "UE9gcPVoNiI",
+    "KzuDvfEl6nk",
+    "-Q5lCssAIL8"
   ],
-  "hint": "Re-authorise with `python -m shorts_engine.auth_setup` to grant the youtube.force-ssl scope, then update the token secret."
+  "history_updated": [
+    "shorts_engine/upload_history.json",
+    "shorts_engine/data_upload_history.json"
+  ]
 }

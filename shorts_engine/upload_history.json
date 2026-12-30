@@ -17,8 +17,9 @@
     },
     {
       "pack": "shorts_engine/examples/packs/en/en_football_04_midfield.json",
-      "video_id": "KzuDvfEl6nk",
-      "uploaded_at": "2026-12-25T09:34:09.575606+00:00"
+      "video_id": "mtyOMe60OM8",
+      "uploaded_at": "2026-12-25T09:34:09.575606+00:00",
+      "replaced_by": "mtyOMe60OM8"
     },
     {
       "pack": "shorts_engine/examples/packs/en/en_football_05_keepers.json",
