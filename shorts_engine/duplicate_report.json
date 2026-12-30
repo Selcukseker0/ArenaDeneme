@@ -1,9 +1,18 @@
 {
   "status": "error",
   "stage": "token",
-  "error": "The token file shorts_engine/token_uk.json is not valid JSON. The channel secret is probably empty or truncated.",
+  "error": "The token file shorts_engine/token.json is not valid JSON. The channel secret is probably empty, truncated or mangled by the shell.",
   "token_scopes": [],
   "token_fingerprint": "-",
+  "token_value_shape": {
+    "length": 735,
+    "line_count": 11,
+    "starts_with_brace": true,
+    "ends_with_brace": true,
+    "starts_with_quote": false,
+    "has_bom": false,
+    "quote_count": 0
+  },
   "requested_scopes": [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.force-ssl"
