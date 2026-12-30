@@ -29,13 +29,14 @@ from shorts_engine.token_utils import token_fingerprint as token_fingerprint_of
 
 logger = logging.getLogger(__name__)
 
-# The title fields of a snippet that must survive an update untouched.
-SNIPPET_FIELDS = (
+# The snippet fields that `videos.update` accepts. Everything else in a
+# snippet is marked "Output only." on the Video resource and the API refuses
+# the request when one of them is sent back.
+WRITABLE_SNIPPET_FIELDS = (
+    "title",
     "description",
     "tags",
     "categoryId",
-    "channelId",
-    "publishedAt",
     "defaultLanguage",
     "defaultAudioLanguage",
 )
@@ -58,11 +59,14 @@ def expected_title(pack_path: Path, language: str) -> str:
 
 
 def fetch_snippet(service: Any, video_id: str) -> dict[str, Any] | None:
-    """Read the current snippet of one video."""
+    """Read the writable fields of one video's snippet.
+
+    Only the fields that may be sent back are requested, so a field the API
+    marks as "Output only." can never end up in an update body.
+    """
+    fields = "items(id,snippet(" + ",".join(WRITABLE_SNIPPET_FIELDS) + "))"
     response = (
-        service.videos()
-        .list(part="snippet", id=video_id, fields="items(id,snippet)")
-        .execute()
+        service.videos().list(part="snippet", id=video_id, fields=fields).execute()
     )
     items = response.get("items") or []
     if not items:
@@ -73,14 +77,17 @@ def fetch_snippet(service: Any, video_id: str) -> dict[str, Any] | None:
 def build_update_body(snippet: dict[str, Any], title: str) -> dict[str, Any]:
     """Build the update body: the current snippet with only the title changed.
 
-    The API replaces the whole snippet, so every field is copied back
-    verbatim. Anything the API did not return stays absent rather than being
-    sent as an empty string.
+    The API replaces the whole snippet, so every writable field is copied
+    back verbatim — otherwise the description and the tags would be cleared
+    and the default audio language would fall back to "en-US". Fields the API
+    does not return stay absent rather than being sent as an empty string.
     """
-    updated = dict(snippet)
-    updated["title"] = title
-    for field in ("publishedAt", "channelId"):
-        updated.pop(field, None)
+    updated: dict[str, Any] = {"title": title}
+    for field in WRITABLE_SNIPPET_FIELDS:
+        if field == "title":
+            continue
+        if field in snippet:
+            updated[field] = snippet[field]
     return {"snippet": updated}
 
 
@@ -93,6 +100,7 @@ def fix_titles(
     """Check every video of the channel against its pack and fix the titles."""
     entries = load_history(history_path, channel)
     results: list[dict[str, Any]] = []
+    errors: list[dict[str, Any]] = []
     changed = 0
     pending = 0
 
@@ -143,17 +151,26 @@ def fix_titles(
         }
         if apply_changes:
             body = build_update_body(snippet, want)
-            service.videos().update(part="snippet", body=body, id=video_id).execute()
+            try:
+                service.videos().update(part="snippet", body=body, id=video_id).execute()
+            except Exception as exc:  # noqa: BLE001 - one bad video must not stop the rest
+                logger.error("%s could not be updated: %s", video_id, exc)
+                record["status"] = "error"
+                record["error"] = str(exc)[:500]
+                errors.append(record)
+                results.append(record)
+                continue
             changed += 1
         results.append(record)
 
     return {
-        "status": "ok",
+        "status": "error" if errors else "ok",
         "channel": channel,
         "mode": "apply" if apply_changes else "dry-run",
         "checked": len(results),
         "changed": changed,
         "pending": pending,
+        "errors": errors,
         "videos": results,
     }
 
@@ -225,10 +242,13 @@ def main(argv: list[str] | None = None) -> int:
         encoding="utf-8",
     )
     logger.info(
-        "Checked %s videos, %s would change.",
+        "Checked %s videos, %s changed.",
         report["checked"],
         report["changed"],
     )
+    if report.get("errors"):
+        logger.error("%s videos could not be updated.", len(report["errors"]))
+        return 1
     return 0
 
 

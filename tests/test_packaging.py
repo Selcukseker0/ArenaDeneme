@@ -840,9 +840,8 @@ class UploadGuardTests(unittest.TestCase):
             "description": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN?",
             "tags": ["shorts", "quiz", "futbol"],
             "categoryId": "22",
-            "channelId": "UC123",
-            "publishedAt": "2026-12-24T10:22:40Z",
             "defaultLanguage": "tr",
+            "defaultAudioLanguage": "tr",
         }
         body = build_update_body(snippet, "Yeni Başlık #shorts")
         self.assertEqual(body["snippet"]["title"], "Yeni Başlık #shorts")
@@ -850,9 +849,51 @@ class UploadGuardTests(unittest.TestCase):
         self.assertEqual(body["snippet"]["tags"], snippet["tags"])
         self.assertEqual(body["snippet"]["categoryId"], "22")
         self.assertEqual(body["snippet"]["defaultLanguage"], "tr")
-        # Fields the API refuses to accept in an update.
-        self.assertNotIn("publishedAt", body["snippet"])
-        self.assertNotIn("channelId", body["snippet"])
+        self.assertEqual(body["snippet"]["defaultAudioLanguage"], "tr")
+
+    def test_the_update_body_carries_no_output_only_field(self) -> None:
+        """The API rejects the whole request when one of these is sent."""
+        from shorts_engine.fix_titles import build_update_body
+
+        snippet = {
+            "title": "FUTBOL #1",
+            "description": "açıklama",
+            "tags": ["shorts"],
+            "categoryId": "22",
+            "publishedAt": "2026-12-24T10:22:40Z",
+            "channelId": "UC123",
+            "channelTitle": "Quiz TR",
+            "liveBroadcastContent": "none",
+            "thumbnails": {"default": {"url": "https://example.com/x.jpg"}},
+            "localized": {"title": "FUTBOL #1"},
+        }
+        body = build_update_body(snippet, "Yeni Başlık #shorts")
+        for field in (
+            "publishedAt",
+            "channelId",
+            "channelTitle",
+            "liveBroadcastContent",
+            "thumbnails",
+            "localized",
+        ):
+            self.assertNotIn(field, body["snippet"])
+        self.assertEqual(body["snippet"]["title"], "Yeni Başlık #shorts")
+
+    def test_only_the_writable_fields_are_requested(self) -> None:
+        """Nothing that cannot be written may even be fetched."""
+        from shorts_engine.fix_titles import WRITABLE_SNIPPET_FIELDS
+
+        self.assertEqual(
+            set(WRITABLE_SNIPPET_FIELDS),
+            {
+                "title",
+                "description",
+                "tags",
+                "categoryId",
+                "defaultLanguage",
+                "defaultAudioLanguage",
+            },
+        )
 
     def test_only_the_wrong_titles_are_written(self) -> None:
         """A video whose title is already right must not be touched."""

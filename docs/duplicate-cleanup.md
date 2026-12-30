@@ -189,6 +189,13 @@ seriyi bilerek başlıktan çıkarıyor ve başlığı hook'tan üretiyor.
 
 - **Yalnızca başlık değişir.** Açıklama, etiketler ve diğer snippet alanları
   API'den okunup aynen geri gönderilir; görünürlük hiç değişmez.
+- API'nin kuralı: `videos.update` bir `part` içindeki alanları **tam** değiştirir.
+  Atlanan `description`/`tags` **silinir**, `defaultAudioLanguage` "en-US"a
+  düşer. Bu yüzden yazılabilir alanların hepsi (`title`, `description`, `tags`,
+  `categoryId`, `defaultLanguage`, `defaultAudioLanguage`) geri gönderilir;
+  `Output only.` olanlar (`liveBroadcastContent`, `thumbnails`, `channelTitle`,
+  `localized`, `publishedAt`, `channelId`) hiç gönderilmez — API onları
+  reddeder. `title` ve `categoryId` güncellemede zorunludur.
 - Başlık, yükleyicinin kullandığı `_default_upload_metadata` ile üretilir:
   düzeltilmiş video, aynı pack'in yeni yüklemesiyle birebir aynı görünür.
 - Sadece history'de kayıtlı videolar ele alınır.
