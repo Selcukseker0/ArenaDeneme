@@ -196,11 +196,17 @@ def main() -> int:
 
     code = (os.environ.get("CODE") or "").strip()
     if not code:
+        url = consent_url(client_id)
         print("Step 1 of 2: open this URL, approve the request, then copy the")
         print("'code' parameter from the address bar and run this workflow again")
         print("with that code.")
         print()
-        print(consent_url(client_id))
+        print(url)
+        # The log is not always reachable, so the URL is also written to a
+        # file that the workflow hands over as an artifact.
+        url_file = Path("shorts_engine/authorise_url.txt")
+        url_file.parent.mkdir(parents=True, exist_ok=True)
+        url_file.write_text(url + "\n", encoding="utf-8")
         return 0
 
     if not code.startswith("4/"):
