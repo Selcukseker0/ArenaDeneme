@@ -109,12 +109,17 @@ class ChessQueueTests(unittest.TestCase):
     def test_the_chess_queue_holds_only_chess_videos(self) -> None:
         for item in CHESS_QUEUE:
             with self.subTest(folder=item["folder"]):
-                self.assertIn("satranc", str(item["folder"]))
+                folder = str(item["folder"])
+                self.assertTrue(
+                    "satranc" in folder or "acilis" in folder,
+                    f"{folder} satranc kanali icin degil",
+                )
 
     def test_every_chess_entry_passes_the_gates(self) -> None:
+        kinds = QUEUE_DEFAULTS["chess"]["kinds"]
         for item in CHESS_QUEUE:
             with self.subTest(folder=item["folder"], seed=item["seed"]):
-                self.assertTrue(is_animation(item))
+                self.assertTrue(is_animation(item, kinds))
 
     def test_the_chess_queue_has_no_narrated_piece(self) -> None:
         for item in CHESS_QUEUE:
@@ -137,7 +142,7 @@ class ChessUploaderTests(unittest.TestCase):
         self.assertNotEqual(canvas, chess)
 
     def test_the_chess_queue_is_picked_from_the_chess_queue(self) -> None:
-        chosen = pick_next([], CHESS_QUEUE)
+        chosen = pick_next([], CHESS_QUEUE, QUEUE_DEFAULTS["chess"]["kinds"])
         assert chosen is not None
         self.assertIn(chosen["folder"], {i["folder"] for i in CHESS_QUEUE})
 
@@ -147,10 +152,10 @@ class ChessUploaderTests(unittest.TestCase):
         self.assertIn(chosen["folder"], {i["folder"] for i in CANVAS_QUEUE})
 
     def test_a_published_chess_video_is_not_picked_again(self) -> None:
-        first = pick_next([], CHESS_QUEUE)
+        first = pick_next([], CHESS_QUEUE, QUEUE_DEFAULTS["chess"]["kinds"])
         assert first is not None
         history = [{"folder": first["folder"], "seed": first["seed"]}]
-        second = pick_next(history, CHESS_QUEUE)
+        second = pick_next(history, CHESS_QUEUE, QUEUE_DEFAULTS["chess"]["kinds"])
         assert second is not None
         self.assertNotEqual(
             (second["folder"], second["seed"]),

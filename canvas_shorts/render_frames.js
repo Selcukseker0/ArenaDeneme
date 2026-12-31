@@ -77,8 +77,10 @@ function main() {
   //   - yazi ortalanmaz (sola dayanir, saga dogru kacar)
   // Ikincisi daha sinsidir: metin cerceveye sigar ama yarisinda
   // durur ve "kesilmis" gorunur.
-  const BG = [7, 11, 20];
   const MARGIN = 8;
+  // Metin gibi pikseller aranir. Onceki "her sey farkli" yaklasimi
+  // arka plan desenini (radial hale, ahsap gradyani) metin saniyor
+  // ve yanlis pozitif uretiyordu; parlaklik esigi onu eler.
   const bands = [
     { name: "baslik", y0: 44, y1: 108 },
     { name: "alt baslik", y0: 112, y1: 148 },
@@ -88,7 +90,7 @@ function main() {
     const d = canvasEl.getContext("2d").getImageData(0, 0, 720, 1280).data;
     const differs = (i) => {
       const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
-      return Math.abs(r - BG[0]) + Math.abs(g - BG[1]) + Math.abs(b - BG[2]) > 24;
+      return (r + g + b) / 3 > 90;
     };
     for (const band of bands) {
       let min = 720, max = -1;

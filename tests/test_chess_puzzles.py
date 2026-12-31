@@ -23,6 +23,7 @@ from pathlib import Path
 from shorts_engine.auto_canvas_upload import (
     CANVAS_QUEUE,
     CHESS_QUEUE,
+    QUEUE_DEFAULTS,
     is_animation,
     narrative_tokens_found,
 )
@@ -43,6 +44,13 @@ CHESS_FOLDERS = [
     "video16_satranc_findthesquare",
     "video17_satranc_guessthepiece",
 ]
+
+# Reddedilen bulmaca formati artik kuyrukta degil. Sayfalari duruyor
+# (gecmis), ama yayinlanmiyor.
+RETIRED_CHESS_FOLDERS = CHESS_FOLDERS
+
+# Yayinlanan icerik: acilis fikirleri.
+LESSON_FOLDER = "video18_acilis_fikirleri"
 
 
 def _load_generator():
@@ -260,33 +268,42 @@ class ChessChannelTests(unittest.TestCase):
     """Satranc bulmacalari kanalin kurallarina uyuyor mu?"""
 
     def test_chess_entries_are_in_the_queue(self) -> None:
+        """Kuyruktaki her sayfa diskte de var olmali."""
+        for item in CHESS_QUEUE:
+            with self.subTest(folder=item["folder"]):
+                self.assertTrue((CANVAS_ROOT / item["folder"] / "index.html").exists())
+
+    def test_the_retired_puzzle_format_is_not_queued_again(self) -> None:
+        """Reddedilen bulmaca formati kuyruga donemez."""
         queued = {item["folder"] for item in CHESS_QUEUE}
-        for folder in CHESS_FOLDERS:
+        for folder in RETIRED_CHESS_FOLDERS:
             with self.subTest(folder=folder):
-                self.assertIn(folder, queued)
+                self.assertNotIn(folder, queued)
 
     def test_chess_videos_are_not_in_the_canvas_queue(self) -> None:
         """Satranc, animasyon kanalina degil kendi kanalina ait."""
         canvas_folders = {str(item["folder"]) for item in CANVAS_QUEUE}
-        for folder in CHESS_FOLDERS:
+        for folder in [*CHESS_FOLDERS, LESSON_FOLDER]:
             with self.subTest(folder=folder):
                 self.assertNotIn(folder, canvas_folders)
 
-    def test_chess_entries_are_puzzles(self) -> None:
+    def test_chess_entries_are_lessons(self) -> None:
+        """Kanal artik egitim icerigi yayinliyor, bulmaca degil."""
         for item in CHESS_QUEUE:
             with self.subTest(folder=item["folder"], seed=item["seed"]):
-                self.assertEqual(item["kind"], "puzzle")
+                self.assertEqual(item["kind"], "lesson")
 
     def test_chess_entries_pass_the_channel_gates(self) -> None:
+        kinds = QUEUE_DEFAULTS["chess"]["kinds"]
         for item in CHESS_QUEUE:
             with self.subTest(folder=item["folder"], seed=item["seed"]):
                 self.assertTrue(
-                    is_animation(item),
-                    "satranc bulmaci animasyon kanalina ait, iki kapidan da geçmeli",
+                    is_animation(item, kinds),
+                    "satranc icerigi kendi kanalinin iki kapisindan da geçmeli",
                 )
 
     def test_chess_pages_are_not_narrated(self) -> None:
-        for folder in CHESS_FOLDERS:
+        for folder in [*CHESS_FOLDERS, LESSON_FOLDER]:
             with self.subTest(folder=folder):
                 self.assertEqual(
                     narrative_tokens_found(folder),
@@ -295,7 +312,7 @@ class ChessChannelTests(unittest.TestCase):
                 )
 
     def test_every_chess_page_exists(self) -> None:
-        for folder in CHESS_FOLDERS:
+        for folder in [*CHESS_FOLDERS, LESSON_FOLDER]:
             with self.subTest(folder=folder):
                 self.assertTrue((CANVAS_ROOT / folder / "index.html").exists())
 
