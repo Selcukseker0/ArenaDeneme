@@ -1,0 +1,54 @@
+# command: python -m shorts_engine.auto_data_upload --privacy public
+# exit code: 1
+
+Rendering data_shorts_lightning: 750 frames (12.5s) seed=42
+  frame 0/750
+  frame 60/750
+  frame 120/750
+  frame 180/750
+  frame 240/750
+  frame 300/750
+  frame 360/750
+  frame 420/750
+  frame 480/750
+  frame 540/750
+  frame 600/750
+  frame 660/750
+  frame 720/750
+Done -> /home/runner/work/ArenaDeneme/ArenaDeneme/canvas_shorts/data_shorts_lightning/data_shorts_lightning.mp4
+Traceback (most recent call last):
+  File "/home/runner/work/ArenaDeneme/ArenaDeneme/canvas_shorts/add_voiceover_batch.py", line 257, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/ArenaDeneme/ArenaDeneme/canvas_shorts/add_voiceover_batch.py", line 250, in main
+    problems += narrate_folder(name, ffmpeg)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/ArenaDeneme/ArenaDeneme/canvas_shorts/add_voiceover_batch.py", line 221, in narrate_folder
+    asyncio.run(synth(line, target))
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/asyncio/runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/asyncio/base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/runner/work/ArenaDeneme/ArenaDeneme/canvas_shorts/add_voiceover_batch.py", line 139, in synth
+    await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(out_mp3))
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/edge_tts/communicate.py", line 465, in save
+    async for message in self.stream():
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/edge_tts/communicate.py", line 402, in stream
+    async for message in responses:
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/edge_tts/communicate.py", line 362, in __stream
+    check_response(
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/edge_tts/communicate.py", line 72, in check_response
+    raise ConnectionClosedBeforeAudio(
+edge_tts.exceptions.ConnectionClosedBeforeAudio: The service closed the connection before sending any audio (close code 1006, received: turn.start, response). This is usually a temporary problem with the voice on the service side, or rate limiting or blocking of your IP address; try again later, or use a different voice or network. See https://github.com/rany2/edge-tts/blob/master/TROUBLESHOOTING.md
+Rendering data_shorts_lightning ...
+Adding neural voiceover to data_shorts_lightning ...
+Voiceover skipped (Command '['python', 'canvas_shorts/add_voiceover_batch.py', 'data_shorts_lightning']' returned non-zero exit status 1.), using SFX audio.
+data_shorts_lightning.mp4: 12.5s, 720x1280 @60fps, aac 44100 Hz
+  [error] The picture runs at 60 fps, not 30.
+  [error] The video is 12.5s long; under 24s it is over before the question is read.
+data_shorts_lightning.mp4 did not pass the quality gate and is not published.
