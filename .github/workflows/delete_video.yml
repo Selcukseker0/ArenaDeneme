@@ -1,0 +1,89 @@
+name: Delete a video
+
+# Deleting is the last resort. A video that can be hidden is hidden
+# instead. This is here for the videos that cannot be shown in the form
+# they were published in, and that are published again in a correct form.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel the video belongs to (en-data / tr / tr-story / canvas / en)"
+        required: true
+        default: "en"
+        type: choice
+        options:
+          - en
+          - en-data
+          - tr
+          - tr-story
+          - canvas
+      video_id:
+        description: "The video id to delete (the part after ?v= in the URL)"
+        required: true
+      reason:
+        description: "Why the video is being deleted"
+        required: true
+        default: "defective"
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install -q -r shorts_engine/requirements.txt
+
+      - name: Write channel token
+        env:
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
+          YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+          YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
+        run: |
+          case "${{ inputs.channel }}" in
+            en | en-data)
+              printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+              TOKEN=shorts_engine/token_uk.json
+              ;;
+            tr)
+              printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
+              TOKEN=shorts_engine/token.json
+              ;;
+            tr-story)
+              printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
+              TOKEN=shorts_engine/token_story.json
+              ;;
+            canvas)
+              printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
+              TOKEN=shorts_engine/token_canvas.json
+              ;;
+            *)
+              echo "::error::Unknown channel ${{ inputs.channel }}"
+              exit 1
+              ;;
+          esac
+          echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Delete the video
+        env:
+          VIDEO_ID: ${{ inputs.video_id }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          echo "Reason: $REASON"
+          bash scripts/run_upload.sh \
+            python -m shorts_engine.delete_video \
+            --token-path "$TOKEN" \
+            --video-id "$VIDEO_ID" \
+            --yes
