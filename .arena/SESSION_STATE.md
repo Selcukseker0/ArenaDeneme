@@ -284,3 +284,51 @@ Satranç şu an Canvas kanalında (`@CanvasVideoss`). Performans incelemesi
 "ayrı kanal" öneriyordu; içerik hazır, taşımak tek satır. Ayrı kanal için:
 yeni YouTube kanalı + `YOUTUBE_TOKEN_CHESS` secret'ı +
 `authorise_channel.py`'ye giriş + workflow.
+
+---
+
+# Oturum Durumu — educatorChess kanalı (2026-12-31)
+
+## Kullanıcı
+"educatorChess diye kanal açtım, onamı atak animasyonum" → **evet**, oraya
+gidiyor. Performans incelemesi bölüm 6 zaten ayrı kanal öneriyordu; kanal
+açıldığı için o öneri artık uygulanabilir.
+
+## Yapılan
+Satranç videoları Canvas kuyruğundan **ayrıldı**:
+- `shorts_engine/auto_canvas_upload.py`:
+  - `CANVAS_QUEUE` (animasyon kanalı) — satranç girdileri çıkarıldı, 23 kayıt
+  - `CHESS_QUEUE` (yeni) — 6 kayıt
+  - `QUEUE_DEFAULTS`: kanal → kuyruk, geçmiş dosyası, token, etiket, bildirim
+  - `--queue {canvas,chess}` argümanı
+- `shorts_engine/channels.json`: `chess` → handle `educatorChess`,
+  title `EducatorChess`, scopes `["upload"]`
+- `shorts_engine/auth_setup.py`, `authorise_channel.py`,
+  `scripts/check_tokens.py`: `chess` kanalı eklendi
+- `shorts_engine/chess_upload_history.json`: yeni, boş
+- Workflow'lar: `daily_chess_shorts.yml` (yeni); `authorise_channel`,
+  `cleanup_duplicates`, `delete_video`, `fix_titles`, `set_visibility`,
+  `token_health`, `video_performance` → `chess` eklendi
+- `refresh_thumbnails.yml` **eklenmedi**: canvas renderer'ı yok (Canvas kanalı
+  da listede değil), tutarlılık için aynı durumda bırakıldı.
+- `docs/chess-channel-setup.md`: kullanıcı için kurulum adımları
+- `tests/test_chess_channel.py`: 23 test (kanal zincirinin tamamı)
+
+## Kanal doğrulaması
+`https://www.youtube.com/@educatorChess` → **EducatorChess**, "This channel
+doesn't have any content" (yeni, boş). Handle `@educatorChess` registry'de.
+Bağlama denetimi (`check_channel_binding`) büyük/küçük harf duyarsız
+karşılaştırıyor ve yanlış kanal seçilirse yayınlamadan reddediyor.
+
+## Kullanıcının yapması gereken (tek adım)
+```bash
+python -m shorts_engine.auth_setup --channel chess --publish
+```
+Tarayıcıda **EducatorChess**'i seç → token yazılır, kanal bağlaması
+denetlenir, `YOUTUBE_TOKEN_CHESS` secret'ına publish edilir.
+
+Ardından cron-job.org'a 12:00/18:00 UTC için iki iş:
+`POST .../actions/workflows/daily_chess_shorts.yml/dispatches`
+
+## Test sonucu
+**195 geçti, 1 skipped** (önceki 171 → 156 → 150).

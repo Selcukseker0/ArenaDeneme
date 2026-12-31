@@ -124,6 +124,7 @@ CHANNELS: dict[str, tuple[str, str]] = {
     "tr": ("shorts_engine/token.json", "YOUTUBE_TOKEN_TR"),
     "tr-story": ("shorts_engine/token_story.json", "YOUTUBE_TOKEN_STORY"),
     "canvas": ("shorts_engine/token_canvas.json", "YOUTUBE_TOKEN_CANVAS"),
+    "chess": ("shorts_engine/token_chess.json", "YOUTUBE_TOKEN_CHESS"),
 }
 
 

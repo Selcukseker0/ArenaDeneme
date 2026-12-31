@@ -24,5 +24,11 @@
     "title": "CanvasVideos",
     "kind": "Canvas",
     "scopes": ["upload"]
+  },
+  "chess": {
+    "handle": "educatorChess",
+    "title": "EducatorChess",
+    "kind": "Satra\u00e7",
+    "scopes": ["upload"]
   }
 }

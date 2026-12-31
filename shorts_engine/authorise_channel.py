@@ -50,6 +50,7 @@ CHANNELS: dict[str, tuple[str, str]] = {
     "tr": ("YOUTUBE_TOKEN_TR", "shorts_engine/token.json"),
     "tr-story": ("YOUTUBE_TOKEN_STORY", "shorts_engine/token_story.json"),
     "canvas": ("YOUTUBE_TOKEN_CANVAS", "shorts_engine/token_canvas.json"),
+    "chess": ("YOUTUBE_TOKEN_CHESS", "shorts_engine/token_chess.json"),
 }
 
 SECRET_ENV = {

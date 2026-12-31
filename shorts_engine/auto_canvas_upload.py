@@ -47,9 +47,15 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
     {"kind": "simulation", "folder": "video13_mikro_dunya", "seed": 999, "title": "Mikro Dünya #2: Bu Sefer 90 Hücre Daha! #shorts", "desc": "Mikroskobun altında yeni bir kare. Kaç hücre bölünecek?\n\n#shorts #bilim #simulasyon #eğitim"},
     {"kind": "puzzle", "folder": "video14_ipucu_makinesi", "seed": 55, "title": "İpucu Makinesi: 3 İpucu, 1 Cevap! #shorts", "desc": "Makine üç ipucu veriyor. Sen de bilirsen yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
     {"kind": "puzzle", "folder": "video14_ipucu_makinesi", "seed": 314, "title": "İpucu Makinesi #2: Bu Sefer Başka Nesne! #shorts", "desc": "Yeni nesne, yeni ipuçları. Dial her turda biraz daha dönüyor.\n\n#shorts #bulmaca #quiz #challenge"},
-    # --- Batch 4 (Satranc bulmacalari) ---
-    # Pozisyonlar python-chess ile dogrulanir: dogru cevap gercekten mat,
-    # yanlis secenekler mat degil. Bkz. canvas_shorts/make_chess_short.py.
+]
+
+# --- Satranc kanali (educatorChess) -------------------------------------
+# Satranc, animasyon kanalindan ayri bir kanaldadir: izleyici kitle
+# farkli (satranc oynayanlar) ve performans incelemesi konu
+# profilinin karismasini olcumustu. Bu yuzden kuyruk ayri tutulur.
+# Pozisyonlar python-chess ile dogrulanir: dogru cevap gercekten mat,
+# yanlis secenekler mat degil. Bkz. canvas_shorts/make_chess_short.py.
+CHESS_QUEUE: list[dict[str, Any]] = [
     {"kind": "puzzle", "folder": "video15_satranc_mate", "seed": 42, "title": "ŞAH MAT BUL! 3 Soru, 3 Hamle #shorts", "desc": "Hangi hamle şah matı? Üç pozisyon, üç hamle. Kaç/3 yaptığını yoruma yaz!\n\n#shorts #satranç #bulmaca #chess"},
     {"kind": "puzzle", "folder": "video15_satranc_mate", "seed": 777, "title": "ŞAH MAT BUL! 3 Yeni Pozisyon #shorts", "desc": "Boğma matı, arka sıra, vezir desteği. Üç mat, üç hamle. Kaç/3?\n\n#shorts #satranç #bulmaca #chess"},
     {"kind": "puzzle", "folder": "video16_satranc_findthesquare", "seed": 42, "title": "TAŞ NEREYE VURUYOR? 3 Soru #shorts", "desc": "At, kale, vezir: hangi kareleri kontrol ediyorlar? Üç soru, üç cevap.\n\n#shorts #satranç #bulmaca #chess"},
@@ -60,6 +66,26 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
 
 DEFAULT_HISTORY_PATH = Path("shorts_engine/canvas_upload_history.json")
 CANVAS_ROOT = Path("canvas_shorts")
+
+# Her kanalin kuyrugu, gecmisi, token'i, etiketleri ve bildirimi ayri.
+# Kanal, etiketi degil kuyrugu degistirir: iki kanal birbirine karisirsa
+# video yanlis yere gider ve duzeltmesi zordur.
+QUEUE_DEFAULTS: dict[str, dict[str, Any]] = {
+    "canvas": {
+        "queue": CANVAS_QUEUE,
+        "history": DEFAULT_HISTORY_PATH,
+        "token": Path("shorts_engine/token_canvas.json"),
+        "tags": ["shorts", "satisfying", "simulation", "physics", "asmr", "minigame"],
+        "label": "ANIMASYON",
+    },
+    "chess": {
+        "queue": CHESS_QUEUE,
+        "history": Path("shorts_engine/chess_upload_history.json"),
+        "token": Path("shorts_engine/token_chess.json"),
+        "tags": ["shorts", "satranç", "chess", "bulmaca", "puzzle", "eğitim"],
+        "label": "SATRANÇ",
+    },
+}
 
 # The Canvas channel is the animation channel: physics toys, puzzles and
 # satisfying loops. A narrated piece is a different kind of video, and it
@@ -126,13 +152,16 @@ def is_animation(item: dict[str, Any]) -> bool:
     return not narrative_tokens_found(item.get("folder", ""))
 
 
-def pick_next(history: list[dict[str, Any]]) -> dict[str, Any] | None:
+def pick_next(
+    history: list[dict[str, Any]],
+    queue: list[dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
     done = {
         (entry["folder"], entry.get("seed"))
         for entry in history
         if isinstance(entry, dict) and "folder" in entry
     }
-    for item in CANVAS_QUEUE:
+    for item in queue if queue is not None else CANVAS_QUEUE:
         if (item["folder"], item["seed"]) in done:
             continue
         if not is_animation(item):
@@ -163,22 +192,34 @@ def pick_next(history: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render & upload the next canvas_shorts animation.")
+    parser.add_argument(
+        "--queue",
+        choices=sorted(QUEUE_DEFAULTS),
+        default="canvas",
+        help="Hangi kanala yuklenecek. Varsayilan: canvas.",
+    )
     parser.add_argument("--privacy", choices=["public", "private", "unlisted"], default="public")
-    parser.add_argument("--token-path", type=Path, default=Path("shorts_engine/token_canvas.json"))
-    parser.add_argument("--history", type=Path, default=DEFAULT_HISTORY_PATH)
+    parser.add_argument("--token-path", type=Path, default=None)
+    parser.add_argument("--history", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
 
-    history = load_history(args.history)
-    item = pick_next(history)
+    settings_for_queue = QUEUE_DEFAULTS[args.queue]
+    queue = settings_for_queue["queue"]
+    token_path = args.token_path or settings_for_queue["token"]
+    history_path = args.history or settings_for_queue["history"]
+    label = settings_for_queue["label"]
+
+    history = load_history(history_path)
+    item = pick_next(history, queue)
     if item is None:
-        logger.warning("No unuploaded canvas_shorts animations left.")
+        logger.warning("No unuploaded %s videos left.", args.queue)
         return 0
 
     folder = item["folder"]
     seed = item["seed"]
-    logger.info("Next canvas animation: %s (seed=%d)", folder, seed)
+    logger.info("Next %s video: %s (seed=%d)", args.queue, folder, seed)
     if args.dry_run:
         return 0
 
@@ -189,11 +230,11 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_settings()
     cfg = replace(
         cfg,
-        token_path=args.token_path,
+        token_path=token_path,
         youtube_privacy_status=args.privacy,
         youtube_contains_synthetic_media=False,
     )
-    tags = ["shorts", "satisfying", "simulation", "physics", "asmr", "minigame"]
+    tags = settings_for_queue["tags"]
     video_id = upload_video(
         video_path=video_path,
         title=item["title"],
@@ -201,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
         tags=tags,
         settings=cfg,
     )
-    send_telegram_upload_alert(channel="ANIMASYON", title=item["title"], video_id=video_id)
+    send_telegram_upload_alert(channel=label, title=item["title"], video_id=video_id)
 
     history.append(
         {
@@ -211,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
             "uploaded_at": datetime.now(timezone.utc).isoformat(),
         }
     )
-    save_history(args.history, history)
+    save_history(history_path, history)
     logger.info("Uploaded %s -> https://www.youtube.com/shorts/%s", folder, video_id)
     return 0
 

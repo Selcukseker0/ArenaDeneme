@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Channel the video belongs to (en-data / tr / tr-story / canvas)"
+        description: "Channel the video belongs to (en-data / tr / tr-story / canvas / chess)"
         required: true
         default: "tr"
       video_id:
@@ -65,6 +65,10 @@ jobs:
             canvas)
               printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
               TOKEN=shorts_engine/token_canvas.json
+              ;;
+            chess)
+              printf '%s' "$YOUTUBE_TOKEN_CHESS" > shorts_engine/token_chess.json
+              TOKEN=shorts_engine/token_chess.json
               ;;
             *)
               echo "::error::Unknown channel ${{ inputs.channel }}"

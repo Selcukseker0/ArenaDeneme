@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Channel to fix (en-data / tr / tr-story / canvas)"
+        description: "Channel to fix (en-data / tr / tr-story / canvas / chess)"
         required: true
         default: "tr"
       apply:
@@ -56,8 +56,12 @@ jobs:
               printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
               TOKEN=shorts_engine/token_canvas.json
               ;;
+            chess)
+              printf '%s' "$YOUTUBE_TOKEN_CHESS" > shorts_engine/token_chess.json
+              TOKEN=shorts_engine/token_chess.json
+              ;;
             *)
-              echo "::error::Unknown channel '${{ inputs.channel }}'. Use en-data, tr, tr-story or canvas."
+              echo "::error::Unknown channel '${{ inputs.channel }}'. Use en-data, tr, tr-story, canvas or chess."
               exit 1
               ;;
           esac
@@ -75,6 +79,9 @@ jobs:
               ;;
             canvas)
               HISTORY=shorts_engine/canvas_upload_history.json
+              ;;
+            chess)
+              HISTORY=shorts_engine/chess_upload_history.json
               ;;
             *)
               HISTORY=shorts_engine/upload_history.json

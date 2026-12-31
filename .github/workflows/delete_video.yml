@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Channel the video belongs to (en-data / tr / tr-story / canvas / en)"
+        description: "Channel the video belongs to (en-data / tr / tr-story / canvas / chess / en)"
         required: true
         default: "en"
         type: choice
@@ -18,6 +18,7 @@ on:
           - tr
           - tr-story
           - canvas
+          - chess
       video_id:
         description: "The video id to delete (the part after ?v= in the URL)"
         required: true
@@ -68,6 +69,10 @@ jobs:
             canvas)
               printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
               TOKEN=shorts_engine/token_canvas.json
+              ;;
+            chess)
+              printf '%s' "$YOUTUBE_TOKEN_CHESS" > shorts_engine/token_chess.json
+              TOKEN=shorts_engine/token_chess.json
               ;;
             *)
               echo "::error::Unknown channel ${{ inputs.channel }}"

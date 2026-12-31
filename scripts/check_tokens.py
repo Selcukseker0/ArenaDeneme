@@ -58,6 +58,7 @@ CHANNELS: dict[str, str] = {
     "tr": "shorts_engine/token.json",
     "tr-story": "shorts_engine/token_story.json",
     "canvas": "shorts_engine/token_canvas.json",
+    "chess": "shorts_engine/token_chess.json",
 }
 
 
