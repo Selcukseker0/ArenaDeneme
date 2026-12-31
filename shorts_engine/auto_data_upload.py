@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 from dataclasses import replace
 from pathlib import Path
@@ -54,6 +55,18 @@ def save_history(items: list[dict[str, object]]) -> None:
     save_records(HISTORY_PATH, items)
 
 
+def _expected_duration(folder: str) -> float | None:
+    """How long the drawing says the video should be."""
+    data_path = ROOT / "canvas_shorts" / folder / "data.json"
+    if not data_path.exists():
+        return None
+    try:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+        return float(data["duration"])
+    except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError):
+        return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
@@ -93,13 +106,17 @@ def main() -> int:
         youtube_contains_synthetic_media=False,
     )
 
-    # The finished file is read once more. Nothing goes up that has not
-    # passed this gate: a silent video, a cut-off video, or a picture in
-    # the wrong shape would be on the channel for good.
+    # The drawing says how long the video is meant to be. The finished
+    # file is read once more and compared with it. Nothing goes up that
+    # has not passed this gate: a silent video, a video that would be
+    # played back too fast, or a picture in the wrong shape would be on
+    # the channel for good.
+    expected_duration = _expected_duration(folder)
     video_report = check_video(
         video_path,
         ffmpeg_binary=cfg.ffmpeg_binary,
         ffprobe_binary=cfg.ffprobe_binary,
+        expected_duration_s=expected_duration,
     )
     print(video_report.summary())
     for problem in video_report.problems:

@@ -146,6 +146,114 @@ class DataShortPageTests(unittest.TestCase):
         self.assertEqual("1 TRILLION", format_number(1000000000000, "compact"))
 
 
+class FrameRateTests(unittest.TestCase):
+    """The renderer must use the frame rate the drawing asks for.
+
+    A drawing that counts in thirty frames a second but is written out
+    at sixty is shown twice as fast as it was drawn, and every word in
+    it is gone before it can be read.
+    """
+
+    def test_every_page_says_how_fast_it_is_drawn(self) -> None:
+        pages = sorted(CANVAS_ROOT.glob("data_shorts*/index.html")) + sorted(
+            CANVAS_ROOT.glob("video*/index.html")
+        )
+        self.assertTrue(pages)
+        for page in pages:
+            with self.subTest(page=page.name):
+                html = page.read_text(encoding="utf-8")
+                self.assertIn("window.__FPS", html)
+
+    def test_the_renderer_asks_the_page_for_the_frame_rate(self) -> None:
+        renderer = (CANVAS_ROOT / "render.js").read_text(encoding="utf-8")
+        self.assertIn("window.__FPS", renderer)
+        self.assertNotIn('"-framerate", "60"', renderer)
+
+    def test_a_data_short_is_drawn_at_thirty_frames_a_second(self) -> None:
+        for name in DATA_SHORTS:
+            data = json.loads(
+                (CANVAS_ROOT / name / "data.json").read_text(encoding="utf-8")
+            )
+            with self.subTest(folder=name):
+                self.assertEqual(30, data["fps"])
+
+
+class ExpectedDurationTests(unittest.TestCase):
+    """A video must be as long as the drawing says it is."""
+
+    def test_the_expected_length_is_read_from_the_drawing(self) -> None:
+        from shorts_engine.auto_data_upload import _expected_duration
+
+        self.assertEqual(25.0, _expected_duration("data_shorts_emails"))
+        self.assertEqual(25.0, _expected_duration("data_shorts_lightyear"))
+        self.assertIsNone(_expected_duration("there_is_no_such_folder"))
+
+    def test_a_video_shown_too_fast_is_caught(self) -> None:
+        from shorts_engine.qc import check_video
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fast.mp4"
+            _write_video(path, seconds=12.5, fps=60)
+            report = check_video(
+                path,
+                ffmpeg_binary=_ffmpeg(),
+                expected_duration_s=25.0,
+            )
+            self.assertTrue(report.errors)
+            self.assertTrue(any("too fast" in str(p) for p in report.problems))
+
+    def test_a_video_of_the_right_length_passes(self) -> None:
+        from shorts_engine.qc import check_video
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "right.mp4"
+            _write_video(path, seconds=25.0, fps=30)
+            report = check_video(
+                path,
+                ffmpeg_binary=_ffmpeg(),
+                expected_duration_s=25.0,
+            )
+            self.assertFalse(report.errors)
+
+
+def _ffmpeg() -> str:
+    import shutil
+
+    import imageio_ffmpeg
+
+    return shutil.which("ffmpeg") or imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def _write_video(path: Path, seconds: float, fps: int) -> None:
+    """A plain video of a given length, for the gate to read."""
+    import subprocess
+
+    subprocess.run(
+        [
+            _ffmpeg(),
+            "-y",
+            "-f",
+            "lavfi",
+            "-i",
+            f"color=c=black:s=720x1280:d={seconds}:r={fps}",
+            "-f",
+            "lavfi",
+            "-i",
+            f"sine=frequency=300:duration={seconds}",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-shortest",
+            str(path),
+        ],
+        capture_output=True,
+        check=True,
+    )
+
+
 class VoiceLineTests(unittest.TestCase):
     """A caption is spoken as a finished sentence."""
 

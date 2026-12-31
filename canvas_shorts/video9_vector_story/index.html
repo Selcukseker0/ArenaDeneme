@@ -102,7 +102,7 @@
     ctx.fillStyle='rgba(255,255,255,0.14)'; ctx.fillRect(80,1170,W-160,8);
     ctx.fillStyle=sc.accent; ctx.fillRect(80,1170,(W-160)*Math.min(1,t/TOTAL_S),8);
   }
-  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 })();
 </script>
 </body>

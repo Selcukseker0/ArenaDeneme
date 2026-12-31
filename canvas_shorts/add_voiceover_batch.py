@@ -49,6 +49,11 @@ VOICE = "en-US-AndrewMultilingualNeural"
 # of five or six words fits inside its five seconds.
 RATE = "+8%"
 
+# The voice service hangs up now and then. A line is asked for again
+# before the video is given up on.
+TRIES = 4
+RETRY_WAIT_S = 2.0
+
 
 def resolve_ffmpeg() -> str:
     found = shutil.which("ffmpeg")
@@ -134,9 +139,26 @@ def spoken_line(caption: str) -> str:
 
 
 async def synth(text: str, out_mp3: Path) -> None:
+    """Ask the voice service for a line, and try again if it hangs up.
+
+    The service sometimes closes the connection before it sends any
+    sound. That is a fault on its side, not in the line, so the line is
+    asked for again.
+    """
     import edge_tts
 
-    await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(out_mp3))
+    last: Exception | None = None
+    for attempt in range(1, TRIES + 1):
+        try:
+            await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(out_mp3))
+            if out_mp3.exists() and out_mp3.stat().st_size > 0:
+                return
+            last = RuntimeError("the voice service sent nothing")
+        except Exception as exc:  # the service closes the line at times
+            last = exc
+        if attempt < TRIES:
+            await asyncio.sleep(RETRY_WAIT_S * attempt)
+    raise RuntimeError(f"could not get a voice for {text!r}: {last}")
 
 
 def build_mix(

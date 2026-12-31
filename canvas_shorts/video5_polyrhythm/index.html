@@ -37,7 +37,7 @@
     }
     ctx.fillStyle='#f8fafc'; ctx.beginPath(); ctx.arc(W/2,pivotY,8,0,Math.PI*2); ctx.fill();
   }
-  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 })();
 </script>
 </body>

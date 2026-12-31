@@ -260,7 +260,7 @@
     t: s.start + 0.05,
     type: i === 0 ? 'ding' : (s.tone === 'shock' ? 'boom' : 'whoosh')
   }));
-  window.__TOTAL_FRAMES = Math.round(DATA.duration * DATA.fps);
+  window.__FPS = DATA.fps; window.__TOTAL_FRAMES = Math.round(DATA.duration * DATA.fps);
   render(0);
 })();
 </script>

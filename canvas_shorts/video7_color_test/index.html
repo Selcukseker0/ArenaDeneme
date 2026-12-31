@@ -43,7 +43,7 @@
     ctx.fillStyle=reveal?'#22c55e':'#facc15'; ctx.font='bold 56px system-ui,sans-serif';
     ctx.fillText(reveal?'BULABİLDİN Mİ?':String(Math.max(1,sec)),W/2,1020);
   }
-  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 })();
 </script>
 </body>
