@@ -55,14 +55,22 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
 # profilinin karismasini olcumustu. Bu yuzden kuyruk ayri tutulur.
 # Pozisyonlar python-chess ile dogrulanir: dogru cevap gercekten mat,
 # yanlis secenekler mat degil. Bkz. canvas_shorts/make_chess_short.py.
+# Acilis fikirleri: kisa, etkin egitim dili. Her video uc fikir
+# gosterir; sayfa seed ile hangi ucunu gosterecegini secer, bu yuzden
+# ayni klasor farkli seed'lerle farkli video verir.
 CHESS_QUEUE: list[dict[str, Any]] = [
-    {"kind": "puzzle", "folder": "video15_satranc_mate", "seed": 42, "title": "ŞAH MAT BUL! 3 Soru, 3 Hamle #shorts", "desc": "Hangi hamle şah matı? Üç pozisyon, üç hamle. Kaç/3 yaptığını yoruma yaz!\n\n#shorts #satranç #bulmaca #chess"},
-    {"kind": "puzzle", "folder": "video15_satranc_mate", "seed": 777, "title": "ŞAH MAT BUL! 3 Yeni Pozisyon #shorts", "desc": "Boğma matı, arka sıra, vezir desteği. Üç mat, üç hamle. Kaç/3?\n\n#shorts #satranç #bulmaca #chess"},
-    {"kind": "puzzle", "folder": "video16_satranc_findthesquare", "seed": 42, "title": "TAŞ NEREYE VURUYOR? 3 Soru #shorts", "desc": "At, kale, vezir: hangi kareleri kontrol ediyorlar? Üç soru, üç cevap.\n\n#shorts #satranç #bulmaca #chess"},
-    {"kind": "puzzle", "folder": "video16_satranc_findthesquare", "seed": 777, "title": "TAŞ NEREYE VURUYOR? #2 #shorts", "desc": "Bu sefer farklı taşlar. Kaç kareyi buldun? Cevabını yoruma yaz!\n\n#shorts #satranç #bulmaca #chess"},
-    {"kind": "puzzle", "folder": "video17_satranc_guessthepiece", "seed": 42, "title": "BU TAŞI TAN! 3 Soru #shorts", "desc": "Kale, fil, at... Şekilleriyle tanı. Üç soru, üç taş. Kaç/3 yaptın?\n\n#shorts #satranç #bulmaca #chess"},
-    {"kind": "puzzle", "folder": "video17_satranc_guessthepiece", "seed": 777, "title": "BU TAŞI TAN! #2 #shorts", "desc": "Taşların şekilleri, üç yeni soru. Kaç tanesini bildin?\n\n#shorts #satranç #bulmaca #chess"},
+    {"kind": "lesson", "folder": "video18_acilis_fikirleri", "seed": 42, "title": "AÇILIŞ FİKİRİ! 3 Kural, 3 Hamle #shorts", "desc": "Merkezi kontrol, atları geliştir, kale kur. Üç açılış fikri, üç hamle.\n\n#shorts #satranç #açılış #chess #eğitim"},
+    {"kind": "lesson", "folder": "video18_acilis_fikirleri", "seed": 777, "title": "AÇILIŞ FİKİRİ! Vezir, Fil, Rok #shorts", "desc": "Veziri bekle, köşeyi aç, rookları bağla. Üç fikir, üç hamle.\n\n#shorts #satranç #açılış #chess #eğitim"},
+    {"kind": "lesson", "folder": "video18_acilis_fikirleri", "seed": 314, "title": "AÇILIŞ FİKİRİ! Kale Kur, Vezir Bekle #shorts", "desc": "Kale kur, veziri bekle, köşeyi aç. Üç fikir, üç hamle.\n\n#shorts #satranç #açılış #chess #eğitim"},
+    {"kind": "lesson", "folder": "video18_acilis_fikirleri", "seed": 55, "title": "AÇILIŞ FİKİRİ! At, Merkez, Kale #shorts", "desc": "Atları geliştir, merkezi doldur, kale kur. Üç fikir, üç hamle.\n\n#shorts #satranç #açılış #chess #eğitim"},
 ]
+
+# Canvas kanalinin yayinlayabilecegi turler.
+ALLOWED_KINDS = {"simulation", "puzzle", "battle"}
+
+# Ders videosunun gercekten ders videosu oldugunu gosteren isaret.
+# Kuyruga yanlis bir dosya yazilirsa tip belirtisi onu yakalar.
+LESSON_MARKER = "AÇILIŞ FİKİRİ"
 
 DEFAULT_HISTORY_PATH = Path("shorts_engine/canvas_upload_history.json")
 CANVAS_ROOT = Path("canvas_shorts")
@@ -77,13 +85,18 @@ QUEUE_DEFAULTS: dict[str, dict[str, Any]] = {
         "token": Path("shorts_engine/token_canvas.json"),
         "tags": ["shorts", "satisfying", "simulation", "physics", "asmr", "minigame"],
         "label": "ANIMASYON",
+        "kinds": frozenset(ALLOWED_KINDS),
     },
     "chess": {
         "queue": CHESS_QUEUE,
         "history": Path("shorts_engine/chess_upload_history.json"),
         "token": Path("shorts_engine/token_chess.json"),
-        "tags": ["shorts", "satranç", "chess", "bulmaca", "puzzle", "eğitim"],
+        "tags": ["shorts", "satranç", "chess", "açılış", "eğitim", "ders"],
         "label": "SATRANÇ",
+        # Satranc kanali egitim icerigi yayinlar. "puzzle" turu burada
+        # yasak: format reddedildi, ayni icerigin tekrar yayinlanmasi
+        # kuyruga donmesiyle engellenir.
+        "kinds": frozenset({"lesson"}),
     },
 }
 
@@ -92,7 +105,6 @@ QUEUE_DEFAULTS: dict[str, dict[str, Any]] = {
 # belongs on a channel that tells stories. The kind is written down in
 # every queue entry so the mistake is caught here instead of by a viewer
 # who expected a physics toy and found a story instead.
-ALLOWED_KINDS = {"simulation", "puzzle", "battle"}
 
 # The declared kind is written by hand, so it can lie. These tokens only
 # appear in narrated pieces: a scene list that plays in order, a drawn
@@ -140,14 +152,32 @@ def narrative_tokens_found(folder: str) -> list[str]:
     return [token for token in NARRATIVE_TOKENS if token in source]
 
 
-def is_animation(item: dict[str, Any]) -> bool:
-    """May this entry be published on the Canvas channel?
+def lesson_marker_found(folder: str) -> bool:
+    """Does this folder really draw an opening lesson?
+
+    The kind is written by hand, so it can lie. A lesson that is not an
+    opening lesson must not reach the chess channel.
+    """
+    path = CANVAS_ROOT / str(folder) / "index.html"
+    if not path.exists():
+        return False
+    return LESSON_MARKER in path.read_text(encoding="utf-8", errors="ignore")
+
+
+def is_animation(
+    item: dict[str, Any],
+    allowed_kinds: set[str] | frozenset[str] | None = None,
+) -> bool:
+    """May this entry be published on the channel it is queued for?
 
     Two gates, and both have to open. The declared kind says what the
     entry is meant to be; the drawing says what it actually is. A story
     that is mislabelled as an animation is caught by the second gate.
     """
-    if not is_canvas_kind(item):
+    kinds = ALLOWED_KINDS if allowed_kinds is None else allowed_kinds
+    if item.get("kind") not in kinds:
+        return False
+    if item.get("kind") == "lesson" and not lesson_marker_found(item.get("folder", "")):
         return False
     return not narrative_tokens_found(item.get("folder", ""))
 
@@ -155,6 +185,7 @@ def is_animation(item: dict[str, Any]) -> bool:
 def pick_next(
     history: list[dict[str, Any]],
     queue: list[dict[str, Any]] | None = None,
+    allowed_kinds: set[str] | frozenset[str] | None = None,
 ) -> dict[str, Any] | None:
     done = {
         (entry["folder"], entry.get("seed"))
@@ -164,12 +195,12 @@ def pick_next(
     for item in queue if queue is not None else CANVAS_QUEUE:
         if (item["folder"], item["seed"]) in done:
             continue
-        if not is_animation(item):
+        if not is_animation(item, allowed_kinds):
             # Skipped, not failed: the run carries on with the next
             # entry and the channel keeps its rhythm.
             kind = item.get("kind")
             tokens = narrative_tokens_found(item.get("folder", ""))
-            if kind in ALLOWED_KINDS and tokens:
+            if kind in (allowed_kinds or ALLOWED_KINDS) and tokens:
                 logger.error(
                     "%s (seed=%s) is declared %r but its drawing is a narrated "
                     "piece (%s). It is skipped.",
@@ -207,12 +238,13 @@ def main(argv: list[str] | None = None) -> int:
 
     settings_for_queue = QUEUE_DEFAULTS[args.queue]
     queue = settings_for_queue["queue"]
+    allowed_kinds = settings_for_queue.get("kinds", ALLOWED_KINDS)
     token_path = args.token_path or settings_for_queue["token"]
     history_path = args.history or settings_for_queue["history"]
     label = settings_for_queue["label"]
 
     history = load_history(history_path)
-    item = pick_next(history, queue)
+    item = pick_next(history, queue, allowed_kinds)
     if item is None:
         logger.warning("No unuploaded %s videos left.", args.queue)
         return 0

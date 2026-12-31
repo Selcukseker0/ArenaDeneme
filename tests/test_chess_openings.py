@@ -1,0 +1,252 @@
+"""Acilis fikirleri: dogrulama, kuyruk ve regresyon testleri.
+
+Kapsam:
+  - her ilke gercek bir aciilis pozisyonundan gelir (python-chess)
+  - metin etkin egitim dilindedir, pasif yapi reddedilir
+  - taslar font glifiyle degil vektor yolla cizilir
+  - kuyrukta reddedilen puzzle formati geri donemez
+  - farkli seed'ler gercekten farkli icerik uretir
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+OPENINGS_DIR = ROOT / "canvas_shorts"
+FOLDER = "video18_acilis_fikirleri"
+
+try:
+    import chess
+except ModuleNotFoundError:  # pragma: no cover
+    chess = None  # type: ignore[assignment]
+
+
+def _load_generator():
+    spec = importlib.util.spec_from_file_location(
+        "make_chess_openings", OPENINGS_DIR / "make_chess_openings.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_uploader():
+    sys.path.insert(0, str(ROOT))
+    from shorts_engine import auto_canvas_upload
+
+    return auto_canvas_upload
+
+
+@unittest.skipIf(chess is None, "python-chess yok")
+class OpeningPrincipleTests(unittest.TestCase):
+    """Ilkeler gercek pozisyonlara dayanir."""
+
+    def setUp(self) -> None:
+        self.module = _load_generator()
+        self.principles = self.module.load_principles()
+
+    def test_every_principle_holds(self) -> None:
+        for principle in self.principles:
+            with self.subTest(principle=principle["id"]):
+                self.module.validate(principle)
+
+    def test_the_moves_are_real_chess_moves(self) -> None:
+        """Hamleler yasal mi, yoksa uydurma mi?"""
+        for principle in self.principles:
+            with self.subTest(principle=principle["id"]):
+                board = chess.Board()
+                for uci in principle["moves"]:
+                    move = chess.Move.from_uci(uci)
+                    self.assertIn(move, board.legal_moves, f"{uci} yasal degil")
+                    board.push(move)
+
+    def test_an_arrow_starts_on_a_piece_and_ends_on_an_empty_square(self) -> None:
+        """Ok gercekten bir hamleyi gostermeli."""
+        for principle in self.principles:
+            board = self.module.board_after(principle["moves"])
+            with self.subTest(principle=principle["id"]):
+                arrows = principle.get("arrows") or []
+                self.assertTrue(arrows, "ok yok")
+                for group in arrows:
+                    for uci in group:
+                        move = chess.Move.from_uci(uci)
+                        self.assertIsNotNone(board.piece_at(move.from_square))
+                        self.assertIsNone(board.piece_at(move.to_square))
+
+    def test_the_text_is_active_teaching_language(self) -> None:
+        """Pasif yapi ("... edilir") egitim dilinde olmaz."""
+        for principle in self.principles:
+            for key in ("title", "lead", "detail"):
+                text = principle[key]
+                with self.subTest(principle=principle["id"], field=key):
+                    self.assertNotIn(" edilir", text)
+                    self.assertNotIn("ilir ", text)
+                    self.assertTrue(text.strip())
+
+    def test_the_text_is_short_enough_to_read(self) -> None:
+        """Uzun metin Shorts'ta okunmaz."""
+        for principle in self.principles:
+            with self.subTest(principle=principle["id"]):
+                self.assertLessEqual(len(principle["lead"]), 60)
+                self.assertLessEqual(len(principle["detail"]), 90)
+
+
+@unittest.skipIf(chess is None, "python-chess yok")
+class OpeningHtmlTests(unittest.TestCase):
+    """Uretilen sayfa gorsel olarak dogru olmali."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.module = _load_generator()
+        cls.principles = cls.module.load_principles()
+        cls.html = cls.module.render_html(
+            cls.principles, cls.module.SERIES_TITLE, cls.module.SERIES_SUB
+        )
+
+    def test_the_page_exists_on_disk(self) -> None:
+        path = OPENINGS_DIR / FOLDER / "index.html"
+        self.assertTrue(path.exists(), f"{FOLDER}/index.html yok")
+        self.assertEqual(path.read_text(encoding="utf-8"), self.html)
+
+    def test_the_pieces_are_vectors_not_font_glyphs(self) -> None:
+        """Taslar font glifiyle cizilmemeli: her makinede farkli gorunur."""
+        self.assertIn("CHESS_ART", self.html)
+        self.assertIn("drawPiece", self.html)
+        for glyph in "♔♕♖♗♘♙♚♛♜♝♞":
+            self.assertNotIn(glyph, self.html)
+
+    def test_the_page_has_no_narrative_tokens(self) -> None:
+        """Anlatili video satranc kanalina ait degil."""
+        uploader = _load_uploader()
+        self.assertEqual(uploader.narrative_tokens_found(FOLDER), [])
+
+    def test_the_seed_picks_the_principles(self) -> None:
+        """Sayfa seed ile hangi uc fikri gosterecegini secer."""
+        self.assertIn("SEED%ALL.length", self.html)
+        selected = self.module.select_for_seed(self.principles, 777)
+        self.assertEqual(len(selected), 3)
+        self.assertEqual(selected[0]["id"], self.principles[3]["id"])
+
+    def test_different_seeds_give_different_principles(self) -> None:
+        """Ayni icerik iki kez uretilmemeli."""
+        uploader = _load_uploader()
+        seeds = [item["seed"] for item in uploader.CHESS_QUEUE]
+        seen = {}
+        for seed in seeds:
+            key = tuple(p["id"] for p in self.module.select_for_seed(self.principles, seed))
+            self.assertNotIn(
+                key,
+                seen,
+                f"seed {seed} ve {seen.get(key)} ayni icerigi uretiyor",
+            )
+            seen[key] = seed
+
+
+@unittest.skipIf(chess is None, "python-chess yok")
+class ChessQueueFormatTests(unittest.TestCase):
+    """Reddedilen format geri donemez."""
+
+    def setUp(self) -> None:
+        self.uploader = _load_uploader()
+
+    def test_the_chess_queue_holds_only_lessons(self) -> None:
+        for item in self.uploader.CHESS_QUEUE:
+            with self.subTest(folder=item["folder"], seed=item["seed"]):
+                self.assertEqual(item["kind"], "lesson")
+
+    def test_the_rejected_puzzle_format_cannot_come_back(self) -> None:
+        """Eski puzzle kuyrugu geri eklenirse reddedilir."""
+        kinds = self.uploader.QUEUE_DEFAULTS["chess"]["kinds"]
+        stale = {
+            "kind": "puzzle",
+            "folder": "video15_satranc_mate",
+            "seed": 42,
+            "title": "SAH MAT BUL!",
+            "desc": "eski format",
+        }
+        self.assertFalse(self.uploader.is_animation(stale, kinds))
+        chosen = self.uploader.pick_next([], [stale], kinds)
+        self.assertIsNone(chosen)
+
+    def test_a_lesson_without_the_marker_is_rejected(self) -> None:
+        """Dosya yanlissa tip belirtisi onu yakalar."""
+        kinds = self.uploader.QUEUE_DEFAULTS["chess"]["kinds"]
+        wrong = {
+            "kind": "lesson",
+            "folder": "video1_multiplying_balls",
+            "seed": 42,
+            "title": "x",
+            "desc": "y",
+        }
+        self.assertFalse(self.uploader.is_animation(wrong, kinds))
+
+    def test_no_seed_appears_twice_in_the_queue(self) -> None:
+        keys = [(i["folder"], i["seed"]) for i in self.uploader.CHESS_QUEUE]
+        self.assertEqual(len(keys), len(set(keys)))
+
+    def test_the_titles_name_the_lesson(self) -> None:
+        for item in self.uploader.CHESS_QUEUE:
+            with self.subTest(seed=item["seed"]):
+                self.assertIn("AÇILIŞ", item["title"].upper())
+                self.assertTrue(item["desc"].strip())
+
+
+@unittest.skipIf(chess is None, "python-chess yok")
+class OpeningRenderTests(unittest.TestCase):
+    """Cizim tarayicisiz olusturulup olculur."""
+
+    @unittest.skipIf(shutil.which("node") is None, "node yok")
+    def test_the_layout_is_not_broken(self) -> None:
+        result = subprocess.run(
+            [
+                "node",
+                str(OPENINGS_DIR / "render_frames.js"),
+                FOLDER,
+                "--seed",
+                "42",
+                "--out",
+                "/tmp/chess_openings_layout",
+                "--at",
+                "0,540,1080",
+            ],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipIf(shutil.which("node") is None, "node yok")
+    def test_the_frames_are_not_empty(self) -> None:
+        out = Path("/tmp/chess_openings_pixels")
+        result = subprocess.run(
+            [
+                "node",
+                str(OPENINGS_DIR / "render_frames.js"),
+                FOLDER,
+                "--seed",
+                "42",
+                "--out",
+                str(out),
+                "--at",
+                "300",
+            ],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        png = out / "frame_00300.png"
+        self.assertTrue(png.exists())
+        self.assertGreater(png.stat().st_size, 5000)
+
+
+if __name__ == "__main__":
+    unittest.main()
