@@ -9,7 +9,8 @@
         "https://www.googleapis.com/auth/youtube.upload"
       ],
       "fingerprint": "f65cafe3514244cd",
-      "detail": "The token refreshes and carries the manage scope."
+      "detail": "The token refreshes and carries the manage scope.",
+      "actual_channel": "quizengfoot"
     },
     {
       "channel": "tr",
@@ -20,18 +21,20 @@
         "https://www.googleapis.com/auth/youtube.upload"
       ],
       "fingerprint": "8e552f9f48fc9d3f",
-      "detail": "The token refreshes and carries the manage scope."
+      "detail": "The token refreshes and carries the manage scope.",
+      "actual_channel": "selcukseker1471"
     },
     {
       "channel": "tr-story",
       "token_path": "shorts_engine/token_story.json",
-      "status": "ok",
+      "status": "wrong-channel",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.upload",
         "https://www.googleapis.com/auth/youtube.force-ssl"
       ],
       "fingerprint": "d2d0982c935214bb",
-      "detail": "The token refreshes and carries the manage scope."
+      "detail": "The token belongs to @selcukseker1471 but this channel is @selcukseker4503. Authorise again and pick @selcukseker4503 in the channel picker.",
+      "actual_channel": "selcukseker1471"
     },
     {
       "channel": "canvas",
