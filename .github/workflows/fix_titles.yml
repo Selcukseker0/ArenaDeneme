@@ -67,9 +67,24 @@ jobs:
           fi
           echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
 
+      - name: Pick the upload history of the channel
+        run: |
+          case "${{ inputs.channel }}" in
+            tr-story)
+              HISTORY=shorts_engine/chat_upload_history.json
+              ;;
+            canvas)
+              HISTORY=shorts_engine/canvas_upload_history.json
+              ;;
+            *)
+              HISTORY=shorts_engine/upload_history.json
+              ;;
+          esac
+          echo "HISTORY=$HISTORY" >> "$GITHUB_ENV"
+
       - name: Report and align the titles
         run: |
-          ARGS="--channel ${{ inputs.channel }} --token-path $TOKEN"
+          ARGS="--channel ${{ inputs.channel }} --token-path $TOKEN --history $HISTORY"
           if [ "${{ inputs.apply }}" = "true" ]; then
             ARGS="$ARGS --apply"
           fi

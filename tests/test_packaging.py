@@ -1025,6 +1025,102 @@ class UploadGuardTests(unittest.TestCase):
         # The video that was already right kept its description and tags.
         self.assertEqual(service.videos().titles["right"], "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts")
 
+    def test_a_story_episode_title_is_derived_from_the_episode(self) -> None:
+        """A Chat Story upload carries the episode title, not a series counter."""
+        from shorts_engine.auto_chat_upload import episode_title
+        from shorts_engine.chat_story import load_chat_story
+
+        episode = (
+            Path(__file__).resolve().parents[1]
+            / "shorts_engine"
+            / "examples"
+            / "chat_series"
+            / "asansor"
+            / "part5.json"
+        )
+        title = episode_title(load_chat_story(episode))
+
+        self.assertTrue(title.endswith("#shorts"))
+        self.assertNotIn("BÖLÜM", title)
+        self.assertNotIn("FINAL", title)
+        self.assertLessEqual(len(title), 100)
+
+    def test_the_story_history_is_read_as_a_plain_list(self) -> None:
+        """The Chat Story history is a list, the quiz histories are keyed."""
+        import json
+        import tempfile
+
+        from shorts_engine.fix_titles import load_history
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "chat_upload_history.json"
+            path.write_text(
+                json.dumps([{"episode": "a/part1.json", "video_id": "vid"}]),
+                encoding="utf-8",
+            )
+            entries = load_history(path, "tr-story")
+
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["video_id"], "vid")
+
+    def test_a_story_episode_is_fixed_with_the_uploader_title(self) -> None:
+        """An old series-counter title is replaced by the episode title."""
+        import json
+        import tempfile
+
+        from shorts_engine.fix_titles import fix_titles
+
+        class FakeService:
+            def __init__(self) -> None:
+                self.updated: list[str] = []
+
+            def videos(self):
+                service = self
+
+                class FakeVideos:
+                    def list(self, part: str, id: str, fields: str = ""):
+                        class _Request:
+                            def execute(self_inner):
+                                return {
+                                    "items": [
+                                        {"id": id, "snippet": {"title": "13. KAT — BÖLÜM 5/5"}}
+                                    ]
+                                }
+
+                        return _Request()
+
+                    def update(self, part: str, body: dict):
+                        service.updated.append(body["id"])
+
+                        class _Request:
+                            def execute(self_inner):
+                                return {}
+
+                        return _Request()
+
+                return FakeVideos()
+
+        episode = (
+            Path(__file__).resolve().parents[1]
+            / "shorts_engine"
+            / "examples"
+            / "chat_series"
+            / "asansor"
+            / "part5.json"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            history = Path(tmp) / "chat_upload_history.json"
+            history.write_text(
+                json.dumps([{"episode": str(episode), "video_id": "vid"}]),
+                encoding="utf-8",
+            )
+            service = FakeService()
+            report = fix_titles(service, "tr-story", history, apply_changes=True)
+
+        self.assertEqual(report["changed"], 1)
+        self.assertEqual(service.updated, ["vid"])
+        self.assertNotIn("BÖLÜM", report["videos"][0]["new_title"])
+
     def test_a_dry_run_changes_nothing(self) -> None:
         import json
         import tempfile

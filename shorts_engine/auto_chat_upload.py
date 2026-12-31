@@ -60,6 +60,20 @@ def pick_next_episode(history: list[dict[str, Any]]) -> Path | None:
     return None
 
 
+def episode_title(spec: Any) -> str:
+    """The title a Chat Story episode is uploaded with.
+
+    The series counter is deliberately left out: "13. KAT — BÖLÜM 3/5" is
+    an archive entry, not a headline. The hook leads instead. The title
+    fixer uses this same function, so a fixed video looks exactly like a
+    fresh upload.
+    """
+    title = (spec.title or spec.hook)[:100].strip()
+    if not title.endswith("#shorts"):
+        title = f"{title} #shorts"
+    return title[:100].strip()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render and upload the next Chat Story episode.")
     parser.add_argument("--privacy", choices=["public", "private", "unlisted"], default="public")
@@ -90,10 +104,7 @@ def main(argv: list[str] | None = None) -> int:
         youtube_privacy_status=args.privacy,
         youtube_contains_synthetic_media=False,
     )
-    title = (spec.title or spec.hook)[:100].strip()
-    if not title.endswith("#shorts"):
-        title = f"{title} #shorts"
-    title = title[:100].strip()
+    title = episode_title(spec)
     description = (
         f"{spec.hook}\n{spec.ending}\n\n"
         "Bu hikâyeyi sonuna kadar izle! Gerilim doruk noktasında. 👇\n"
