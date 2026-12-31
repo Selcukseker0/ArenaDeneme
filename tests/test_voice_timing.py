@@ -280,6 +280,59 @@ class SpokenLineTests(unittest.TestCase):
 class TrimSilenceTests(unittest.TestCase):
     """The pause before and after a line is not part of the line."""
 
+    def test_the_words_between_two_pauses_are_kept(self) -> None:
+        """A pause inside a line is part of the line, not silence to cut."""
+        ffmpeg = _ffmpeg()
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "line.mp3"
+            # One second of silence, two seconds of sound, a pause, two
+            # seconds of sound, one second of silence.
+            subprocess.run(
+                [
+                    ffmpeg,
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "anullsrc=r=24000:cl=mono:d=1",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "sine=frequency=220:duration=2:sample_rate=24000",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "anullsrc=r=24000:cl=mono:d=0.4",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "sine=frequency=330:duration=2:sample_rate=24000",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "anullsrc=r=24000:cl=mono:d=1",
+                    "-filter_complex",
+                    "[0:a][1:a][2:a][3:a][4:a]concat=n=5:v=0:a=1",
+                    "-c:a",
+                    "libmp3lame",
+                    "-b:a",
+                    "48k",
+                    str(path),
+                ],
+                capture_output=True,
+                check=True,
+            )
+            duration = trim_silence(path, ffmpeg)
+
+        self.assertGreater(
+            duration,
+            3.8,
+            "the second half of the line was cut off with the pause",
+        )
+        self.assertLess(duration, 5.2)
+
     def test_a_file_with_silence_is_shortened(self) -> None:
         ffmpeg = _ffmpeg()
         import tempfile
