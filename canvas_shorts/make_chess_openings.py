@@ -28,7 +28,10 @@ FOLDER = "video18_acilis_fikirleri"
 
 # Kuyruktaki seed'ler. Her biri farkli uc fikir gosterir; ayni icerik
 # iki kez yayinlanmasin diye secim kurali bunu garanti eder.
-QUEUE_SEEDS = (42, 777, 314, 55, 108, 2026, 7, 999, 31, 2718)
+QUEUE_SEEDS = (
+    42, 777, 314, 55, 108, 2026, 7, 999, 31, 2718,
+    12, 88, 512, 1024, 29, 61, 500, 73, 11, 17,
+)
 
 # Ders basligi ve alt baslik.
 SERIES_TITLE = "AÇILIŞ FİKİRİ"

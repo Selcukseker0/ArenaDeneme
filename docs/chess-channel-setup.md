@@ -81,7 +81,9 @@ kez yayınlanabilir; bu yüzden ayrı tutuldu.
 |---|---|
 | `video18_acilis_fikirleri` | 3 açılış fikri, 3 hamle — merkezi kontrol, atları geliştir, kale kur, vezir bekle, köşeyi aç, rookları bağla |
 
-On kayıt (seed 42, 777, 314, 55, 108, 2026, 7, 999, 31, 2718). Sayfa
+Yirmi kayıt (seed 42, 777, 314, 55, 108, 2026, 7, 999, 31, 2718, 12, 88,
+512, 1024, 29, 61, 500, 73, 11, 17) — günde iki video için on günlük
+içerik. Sayfa
 hangi üç fikri göstereceğini seed'den hesaplar: seed ile bir karışım
 (Fisher-Yates) yapılır ve ilk üç ilke seçilir. Bu yüzden her seed farklı
 bir üçlü verir ve aynı içerik iki kez yayınlanmaz.
