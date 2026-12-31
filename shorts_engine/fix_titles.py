@@ -43,9 +43,16 @@ WRITABLE_SNIPPET_FIELDS = (
 
 
 def load_history(path: Path, channel: str) -> list[dict[str, Any]]:
-    """Return the upload history of one channel."""
+    """Return the upload history of one channel.
+
+    The quiz histories are keyed by channel name, the Chat Story history is
+    a plain list. Both shapes are accepted.
+    """
     data = json.loads(path.read_text(encoding="utf-8"))
-    entries = data.get(channel, [])
+    if isinstance(data, list):
+        entries = data
+    else:
+        entries = data.get(channel, [])
     if not isinstance(entries, list):
         return []
     return [entry for entry in entries if isinstance(entry, dict)]
@@ -56,6 +63,18 @@ def expected_title(pack_path: Path, language: str) -> str:
     specs = load_quiz_specs(pack_path)
     title, _description, _tags = _default_upload_metadata(specs, language=language)
     return title
+
+
+def expected_story_title(episode_path: Path) -> str:
+    """The title a fresh upload of this episode would carry.
+
+    The same function the uploader uses, so a fixed video looks exactly
+    like a fresh one.
+    """
+    from shorts_engine.auto_chat_upload import episode_title
+    from shorts_engine.chat_story import load_chat_story
+
+    return episode_title(load_chat_story(episode_path))
 
 
 def fetch_snippet(service: Any, video_id: str) -> dict[str, Any] | None:
@@ -108,23 +127,27 @@ def fix_titles(
     pending = 0
 
     for entry in entries:
-        pack = entry.get("pack")
         video_id = entry.get("video_id")
-        if not pack or not video_id:
+        # A quiz upload points at a pack, a story upload at an episode.
+        source = entry.get("pack") or entry.get("episode")
+        if not source or not video_id:
             continue
-        pack_path = Path(str(pack))
-        if not pack_path.is_file():
-            logger.warning("Pack missing for %s: %s", video_id, pack_path)
+        source_path = Path(str(source))
+        if not source_path.is_file():
+            logger.warning("Source missing for %s: %s", video_id, source_path)
             results.append(
                 {
                     "video_id": video_id,
-                    "pack": str(pack),
+                    "pack": str(source),
                     "status": "pack-missing",
                 }
             )
             continue
 
-        want = expected_title(pack_path, language=channel)
+        if entry.get("episode"):
+            want = expected_story_title(source_path)
+        else:
+            want = expected_title(source_path, language=channel)
         snippet = fetch_snippet(service, str(video_id))
         if snippet is None:
             logger.warning("Video not found: %s", video_id)
@@ -136,7 +159,7 @@ def fix_titles(
             results.append(
                 {
                     "video_id": video_id,
-                    "pack": str(pack),
+                    "pack": str(source),
                     "status": "ok",
                     "title": current,
                 }
@@ -147,7 +170,7 @@ def fix_titles(
         pending += 1
         record = {
             "video_id": video_id,
-            "pack": str(pack),
+            "pack": str(source),
             "status": "updated" if apply_changes else "would-update",
             "old_title": current,
             "new_title": want,
