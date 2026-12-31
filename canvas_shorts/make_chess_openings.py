@@ -26,6 +26,10 @@ PRINCIPLE_FILE = ROOT / "chess_openings.json"
 ART_FILE = ROOT / "chess_pieces.js"
 FOLDER = "video18_acilis_fikirleri"
 
+# Kuyruktaki seed'ler. Her biri farkli uc fikir gosterir; ayni icerik
+# iki kez yayinlanmasin diye secim kurali bunu garanti eder.
+QUEUE_SEEDS = (42, 777, 314, 55, 108, 2026, 7, 999, 31, 2718)
+
 # Ders basligi ve alt baslik.
 SERIES_TITLE = "AÇILIŞ FİKİRİ"
 SERIES_SUB = "3 FİKİR, 3 HAMLE"
@@ -174,11 +178,18 @@ _HTML_TEMPLATE = r"""<!doctype html>
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
   const ALL={data};
   const TITLE={title}, SUB={subtitle};
-  // Seed, gosterilecek uc fikri belirler: ayni klasor farkli seed
-  // ile farkli uc fikir gosterir.
+  // Seed, gosterilecek uc fikri belirler: seed ile bir karisim
+  // (Fisher-Yates) yapilir ve ilk uc ilke secilir. Ayni klasor
+  // farkli seed ile farkli uc fikir gosterir.
   const SEED=(parseInt(new URLSearchParams(location.search||'').get('seed')||'42',10)>>>0)||42;
-  const START=SEED%ALL.length;
-  const DATA=[0,1,2].map(i=>ALL[(START+i)%ALL.length]);
+  const ORDER=ALL.map((_,i)=>i);
+  let st=SEED>>>0;
+  for(let i=ORDER.length-1;i>0;i--){{
+    st=(Math.imul(st,1664525)+1013904223)>>>0;
+    const j=st%(i+1);
+    const tmp=ORDER[i]; ORDER[i]=ORDER[j]; ORDER[j]=tmp;
+  }}
+  const DATA=ORDER.slice(0,3).map(i=>ALL[i]);
   const BOARD=600, SQ=BOARD/8, BX=(W-BOARD)/2, BY=196;
   const GOOD='#f0b429', ACCENT='#38bdf8', MUTED='#94a3b8';
 
@@ -284,6 +295,8 @@ _HTML_TEMPLATE = r"""<!doctype html>
     ctx.font=`bold ${{fit(foot,W-40,20,12)}}px system-ui,sans-serif`;
     ctx.fillText(foot,W/2,1168);
   }}
+  // Testlerin hangi fikirlerin secildigini okuyabilmesi icin.
+  window.__SELECTED_TITLES__=DATA.map(d=>d.title);
   window.__FPS=Math.round(1/DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 }})();
 </script>
@@ -299,15 +312,37 @@ def select_for_seed(
 ) -> list[dict[str, Any]]:
     """Bu seed ile gosterilecek ilkeler.
 
-    Sayfa ayni kurali calistirir (START = SEED % len, sonra count
-    ilke doner). Buradaki fonksiyon kuralin tek yerde yazilmis
-    halini verir: test, kuyruktaki seed'lerin gercekten farkli
-    icerik urettigini bununla dogrular.
+    Sayfa ayni kurali calistirir: seed ile bir karisim (Fisher-Yates)
+    yapilir ve ilk uc ilke secilir. Buradaki fonksiyon kuralin tek
+    yerde yazilmis halini verir; test, kuyruktaki seed'lerin gercekten
+    farkli icerik urettigini bununla dogrular.
     """
     if not principles:
         return []
-    start = seed % len(principles)
-    return [principles[(start + i) % len(principles)] for i in range(count)]
+    state = seed & 0xFFFFFFFF
+    order = list(range(len(principles)))
+    for i in range(len(order) - 1, 0, -1):
+        state = (state * 1664525 + 1013904223) & 0xFFFFFFFF
+        j = state % (i + 1)
+        order[i], order[j] = order[j], order[i]
+    return [principles[i] for i in order[:count]]
+
+
+def video_title(seed: int, principles: list[dict[str, Any]]) -> str:
+    """Seed'in gosterdigi fikirlere gore video basligi."""
+    selected = select_for_seed(principles, seed)
+    labels = " + ".join(str(item.get("short") or item["title"]) for item in selected)
+    return f"AÇILIŞ FİKİRİ! {labels} #shorts"
+
+
+def video_desc(seed: int, principles: list[dict[str, Any]]) -> str:
+    """Seed'in gosterdigi fikirlere gore video aciklamasi."""
+    selected = select_for_seed(principles, seed)
+    parts = [str(item["lead"]).strip().rstrip(".") for item in selected]
+    return (
+        ". ".join(parts)
+        + ".\n\n#shorts #satranç #açılış #chess #eğitim"
+    )
 
 
 def build_videos(principles: list[dict[str, Any]]) -> list[tuple[str, list[dict[str, Any]]]]:
@@ -325,11 +360,25 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--out", type=Path, default=ROOT)
     parser.add_argument("--check", action="store_true", help="sadece dogrula, uretme")
+    parser.add_argument(
+        "--titles",
+        action="store_true",
+        help="kuyruk icin seed/baslik/aciklama listesi yazdir",
+    )
     args = parser.parse_args(argv)
 
     principles = load_principles()
     count = validate_all(principles)
     print(f"{count} acilis ilkesi dogrulandi (python-chess {chess.__version__}).")
+
+    if args.titles:
+        for seed in QUEUE_SEEDS:
+            print(
+                f'    {{"kind": "lesson", "folder": "{FOLDER}", "seed": {seed}, '
+                f'"title": {json.dumps(video_title(seed, principles), ensure_ascii=False)}, '
+                f'"desc": {json.dumps(video_desc(seed, principles), ensure_ascii=False)}}},'
+            )
+        return 0
 
     if args.check:
         return 0
