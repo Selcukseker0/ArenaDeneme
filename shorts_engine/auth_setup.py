@@ -136,6 +136,48 @@ def token_fingerprint(token: dict) -> str:
     return _fingerprint(token)
 
 
+def verify_token(token_path: Path) -> tuple[bool, str]:
+    """Prove the token works, before it is published.
+
+    A file can look perfect and still be unusable: the refresh token may
+    have expired. Minting an access token settles that, and it is the one
+    thing every channel needs. The manage scope is checked separately,
+    and only when the token actually carries it.
+    """
+    try:
+        from google.auth.transport.requests import Request
+
+        from shorts_engine.services.youtube_client import (
+            MANAGE_SCOPES,
+            load_credentials,
+        )
+
+        creds = load_credentials(token_path)
+        creds.refresh(Request())
+    except Exception as exc:  # noqa: BLE001 - the reason is the message
+        return False, str(exc)
+
+    granted = list(getattr(creds, "scopes", None) or [])
+    if not granted or all(scope in granted for scope in MANAGE_SCOPES):
+        try:
+            from dataclasses import replace
+
+            from shorts_engine.config import load_settings
+            from shorts_engine.services.youtube_client import (
+                MANAGE_SCOPES,
+                build_youtube_service,
+                list_own_videos,
+            )
+
+            settings = replace(load_settings(), token_path=token_path)
+            service = build_youtube_service(settings, scopes=MANAGE_SCOPES)
+            videos = list_own_videos(service, max_results=1)
+            return True, f"access token ok, manage scope ok ({len(videos)} video)"
+        except Exception as exc:  # noqa: BLE001
+            return False, f"the access token works but the manage scope does not: {exc}"
+    return True, "access token ok (upload scope only)"
+
+
 def check_token(token_path: Path) -> int:
     """Report the scopes a saved token carries, without touching the network.
 
@@ -239,14 +281,29 @@ def publish_secret(secret_name: str, token_path: Path) -> int:
 
     scopes = list(token.get("scopes") or [])
     missing = [scope for scope in MANAGE_SCOPES if scope not in scopes]
+    fingerprint = token_fingerprint(token)
     print(f"Token file: {token_path}")
     print(f"Granted scopes: {', '.join(scopes) if scopes else '(none recorded)'}")
-    print(f"Fingerprint: {token_fingerprint(token)}")
+    print(f"Fingerprint: {fingerprint}")
     if missing:
         print(
             "Warning: this token is missing " + ", ".join(missing) + ". "
             "The cleanup will not be able to list or hide videos."
         )
+
+    # The token is checked against the live API before it is published. A
+    # token that cannot make a request would only fail later, in a
+    # scheduled run, where nobody is watching.
+    usable, reason = verify_token(token_path)
+    if not usable:
+        print(f"\nThis token does not work: {reason}")
+        print(
+            "The token was NOT published. If the reason is 'invalid_grant', "
+            "the refresh token has expired and the channel has to be "
+            "authorised again."
+        )
+        return 1
+    print(f"Verified against the YouTube API ({reason}).")
 
     if shutil.which("gh") is None:
         print(
@@ -266,6 +323,12 @@ def publish_secret(secret_name: str, token_path: Path) -> int:
         print(f"gh secret set failed: {result.stderr.decode('utf-8', 'replace').strip()}")
         return result.returncode
     print(f"\nSecret {secret_name} updated.")
+    # One line that says everything: which channel, which token, and that
+    # it was proven to work before it was published.
+    print(
+        f"OK  secret={secret_name}  fingerprint={fingerprint}  "
+        f"scopes={len(scopes)}  verified=yes"
+    )
     return 0
 
 
