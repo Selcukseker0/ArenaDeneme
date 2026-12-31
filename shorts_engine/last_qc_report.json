@@ -1,61 +1,61 @@
 {
-  "pack": "shorts_engine/examples/packs/futbol_18_dokuz_numara_b.json",
-  "video": "shorts_engine/output/auto_tr_futbol_18_dokuz_numara_b.mp4",
-  "summary": "auto_tr_futbol_18_dokuz_numara_b.mp4: 41.1s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
-  "duration_s": 41.1,
+  "pack": "shorts_engine/examples/packs/en/en_football_13_journeymen.json",
+  "video": "shorts_engine/output/auto_en_en_football_13_journeymen.mp4",
+  "summary": "auto_en_en_football_13_journeymen.mp4: 38.6s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 38.64,
   "width": 1080,
   "height": 1920,
   "fps": 30.0,
   "narrated": true,
-  "mean_volume_db": -19.2,
+  "mean_volume_db": -22.6,
   "voice_lines": [
     {
       "kind": "hook",
       "start_s": 0.0,
-      "duration_s": 3.04,
-      "text": "Üç efsanevi dokuz numarayı üçte üç yapabilir misin"
+      "duration_s": 1.84,
+      "text": "Hard Mode - Can You Get üçte üç"
     },
     {
       "kind": "question",
-      "start_s": 3.16,
-      "duration_s": 1.63,
-      "text": "Arjantin'in eski gol kralı"
+      "start_s": 1.96,
+      "duration_s": 0.84,
+      "text": "Played everywhere"
     },
     {
       "kind": "answer",
-      "start_s": 9.45,
-      "duration_s": 4.47,
-      "text": "Gabriel Batistuta. Arjantin'in en golcü oyuncusuydu"
+      "start_s": 7.04,
+      "duration_s": 5.96,
+      "text": "Nicolas Anelka. France, Striker. Scored in 3 different decades"
     },
     {
       "kind": "question",
-      "start_s": 14.57,
-      "duration_s": 1.25,
-      "text": "Uruguay'nın gol kralı"
+      "start_s": 13.25,
+      "duration_s": 1.09,
+      "text": "Cameroonian lion"
     },
     {
       "kind": "answer",
-      "start_s": 21.02,
-      "duration_s": 4.62,
-      "text": "Luis Suárez. 2014'te Premier Lig gol kralı oldu"
+      "start_s": 18.76,
+      "duration_s": 5.74,
+      "text": "Samuel Eto'o. Cameroon, Striker. Won back-to-back trebles"
     },
     {
       "kind": "question",
-      "start_s": 26.29,
-      "duration_s": 1.72,
-      "text": "Afrika'nın ilk Ballon d'Or'u"
+      "start_s": 24.75,
+      "duration_s": 0.94,
+      "text": "The Wizard of Oz"
     },
     {
       "kind": "answer",
-      "start_s": 32.74,
-      "duration_s": 4.59,
-      "text": "George Weah. Ballon d'Or'u kazanan ilk Afrika oyuncusu"
+      "start_s": 31.4,
+      "duration_s": 3.1,
+      "text": "Arjen Robben. Netherlands, Winger"
     },
     {
       "kind": "cta",
-      "start_s": 37.45,
-      "duration_s": 3.05,
-      "text": "Üçte kaç yaptın? Yoruma yaz"
+      "start_s": 34.62,
+      "duration_s": 2.9,
+      "text": "Hard mode! Can you get üçte üç"
     }
   ],
   "problems": []
