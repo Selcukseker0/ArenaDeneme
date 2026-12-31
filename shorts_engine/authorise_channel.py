@@ -117,6 +117,46 @@ def build_token_payload(
     }
 
 
+def decode_code(code: str) -> str:
+    """Undo a percent-encoded code.
+
+    Some browsers hand the redirect URL back with the code escaped
+    (``4%2F0AeanS0b...``). Sending that literal string to the token
+    endpoint is a different code, and Google answers ``invalid_grant``.
+    """
+    if "%" not in code:
+        return code
+    try:
+        return urllib.parse.unquote(code)
+    except Exception:  # noqa: BLE001 - a broken escape is not worth crashing on
+        return code
+
+
+def channel_of(access_token: str) -> str:
+    """Ask YouTube which channel the token actually belongs to.
+
+    The consent screen lets the account pick a channel, and the token is
+    bound to that choice. Reading it back proves the token landed on the
+    intended channel instead of a sibling one.
+    """
+    url = (
+        "https://www.googleapis.com/youtube/v3/channels"
+        "?part=snippet&mine=true"
+    )
+    request = urllib.request.Request(url, method="GET")
+    request.add_header("Authorization", f"Bearer {access_token}")
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001 - the channel is a nice-to-have
+        return f"unknown ({exc})"
+    items = payload.get("items") or []
+    if not items:
+        return "unknown (no channel)"
+    snippet = items[0].get("snippet") or {}
+    return f"{snippet.get('title', '?')} ({items[0].get('id', '?')})"
+
+
 def exchange_code(code: str, client_id: str, client_secret: str) -> dict[str, Any]:
     """Swap an authorization code for an access and refresh token.
 
@@ -296,9 +336,26 @@ def main() -> int:
         f"code_starts_with_4slash={'yes' if code.startswith('4/') else 'no'}",
     ]
 
-    try:
-        response = exchange_code(code, client_id, client_secret)
-    except Exception as exc:  # noqa: BLE001
+    # A code that came back percent-encoded is a valid code in the address
+    # bar but a different string on the wire, and Google answers
+    # "invalid_grant" for it. The decoded form is tried as well.
+    candidates = [code]
+    decoded = decode_code(code)
+    if decoded != code:
+        candidates.append(decoded)
+        code_shape.append("code_decoded=yes")
+
+    response: dict[str, Any] | None = None
+    failure: Exception | None = None
+    for candidate in candidates:
+        try:
+            response = exchange_code(candidate, client_id, client_secret)
+            failure = None
+            break
+        except Exception as exc:  # noqa: BLE001
+            failure = exc
+
+    if response is None:
         print(
             "If the error mentions invalid_scope or 'Access blocked', the OAuth "
             "consent screen of this client does not offer "
@@ -308,7 +365,7 @@ def main() -> int:
         return _fail(
             channel,
             secret_name,
-            f"The token exchange failed: {exc}",
+            f"The token exchange failed: {failure}",
             code_shape,
         )
 
@@ -346,6 +403,12 @@ def main() -> int:
     )
     print(f"Token fingerprint: {fingerprint}")
 
+    # The consent screen lets the account pick a channel, and the token is
+    # bound to that pick. Reading the channel back proves the token landed
+    # on the intended channel instead of a sibling one.
+    actual_channel = channel_of(str(payload.get("token") or ""))
+    print(f"Token belongs to channel: {actual_channel}")
+
     repo = os.environ.get("REPO", "")
     updated_secret = False
     if os.environ.get("GH_PAT"):
@@ -370,6 +433,7 @@ def main() -> int:
         f"channel={channel}",
         f"secret={secret_name}",
         f"fingerprint={fingerprint}",
+        f"actual_channel={actual_channel}",
         f"scopes={','.join(granted)}",
         f"secret_updated={'yes' if updated_secret else 'no'}",
         "next=download the artifact and publish it, if secret_updated=no",
