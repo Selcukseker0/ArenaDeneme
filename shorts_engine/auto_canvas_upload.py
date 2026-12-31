@@ -22,35 +22,41 @@ from shorts_engine.services.youtube_client import upload_video
 logger = logging.getLogger(__name__)
 
 CANVAS_QUEUE: list[dict[str, Any]] = [
-    {"folder": "video1_multiplying_balls", "seed": 42, "title": "1 Top 10.000 Topa Dönüşüyor! #shorts", "desc": "Toplar kapıdan geçtikçe çoğalıyor! Sonuna kadar izle!\n\n#shorts #satisfying #simulation #physics"},
-    {"folder": "video2_golden_ball", "seed": 108, "title": "Altın Topu Takip Et! (99% Kaybediyor) #shorts", "desc": "25 bardak arasından altın topu bulabilir misin? Cevabını yoruma yaz!\n\n#shorts #challenge #quiz #game"},
-    {"folder": "video3_escape_rings", "seed": 7, "title": "8 Halkanın Hepsi Kırılır mı? #shorts", "desc": "Top her boşluktan kaçtığında halka parçalanıyor!\n\n#shorts #satisfying #simulation #asmr"},
-    {"folder": "video4_territory_war", "seed": 21, "title": "Rengini Seç: Kırmızı vs Mavi vs Sarı vs Yeşil! #shorts", "desc": "Hangi renk kazanacak? Yorumlara tahminini yaz!\n\n#shorts #simulation #satisfying #battle"},
-    {"folder": "video5_polyrhythm", "seed": 12, "title": "16 Sarkaç Kusursuz Dalga Oluşturuyor! #shorts", "desc": "Kulaklığı tak ve sonuna kadar izle!\n\n#shorts #asmr #satisfying #polyrhythm"},
-    {"folder": "video6_growing_ball", "seed": 33, "title": "Her Sekmede Büyüyen Top! #shorts", "desc": "Kaç sekmede patlayacak?\n\n#shorts #satisfying #physics #simulation"},
-    {"folder": "video7_color_test", "seed": 99, "title": "Seviye 4'ü Geçen Sadece %1! #shorts", "desc": "Farklı rengi 3 saniyede bulabilir misin?\n\n#shorts #eyetest #quiz #challenge"},
-    {"folder": "video8_falling_sand", "seed": 55, "title": "Renkli Kum Fiziği (ASMR) #shorts", "desc": "Rahatlatıcı fizik simülasyonu!\n\n#shorts #asmr #satisfying #sand"},
-    {"folder": "video9_vector_story", "seed": 77, "title": "Mühendis 50.000$ İstifa Etti! #shorts", "desc": "Şirketi kurtarmak yerine 50.000 dolar eğitime harcadı! Sonuna kadar izle!\n\n#shorts #hikaye #animasyon #vektor #kurgu"},
+    {"kind": "simulation", "folder": "video1_multiplying_balls", "seed": 42, "title": "1 Top 10.000 Topa Dönüşüyor! #shorts", "desc": "Toplar kapıdan geçtikçe çoğalıyor! Sonuna kadar izle!\n\n#shorts #satisfying #simulation #physics"},
+    {"kind": "puzzle", "folder": "video2_golden_ball", "seed": 108, "title": "Altın Topu Takip Et! (99% Kaybediyor) #shorts", "desc": "25 bardak arasından altın topu bulabilir misin? Cevabını yoruma yaz!\n\n#shorts #challenge #quiz #game"},
+    {"kind": "simulation", "folder": "video3_escape_rings", "seed": 7, "title": "8 Halkanın Hepsi Kırılır mı? #shorts", "desc": "Top her boşluktan kaçtığında halka parçalanıyor!\n\n#shorts #satisfying #simulation #asmr"},
+    {"kind": "battle", "folder": "video4_territory_war", "seed": 21, "title": "Rengini Seç: Kırmızı vs Mavi vs Sarı vs Yeşil! #shorts", "desc": "Hangi renk kazanacak? Yorumlara tahminini yaz!\n\n#shorts #simulation #satisfying #battle"},
+    {"kind": "simulation", "folder": "video5_polyrhythm", "seed": 12, "title": "16 Sarkaç Kusursuz Dalga Oluşturuyor! #shorts", "desc": "Kulaklığı tak ve sonuna kadar izle!\n\n#shorts #asmr #satisfying #polyrhythm"},
+    {"kind": "simulation", "folder": "video6_growing_ball", "seed": 33, "title": "Her Sekmede Büyüyen Top! #shorts", "desc": "Kaç sekmede patlayacak?\n\n#shorts #satisfying #physics #simulation"},
+    {"kind": "puzzle", "folder": "video7_color_test", "seed": 99, "title": "Seviye 4'ü Geçen Sadece %1! #shorts", "desc": "Farklı rengi 3 saniyede bulabilir misin?\n\n#shorts #eyetest #quiz #challenge"},
+    {"kind": "simulation", "folder": "video8_falling_sand", "seed": 55, "title": "Renkli Kum Fiziği (ASMR) #shorts", "desc": "Rahatlatıcı fizik simülasyonu!\n\n#shorts #asmr #satisfying #sand"},
     # --- Batch 2 (Yeni Oyun + Yeni Seed'ler) ---
-    {"folder": "video10_agar_battle", "seed": 2026, "title": "Rengini Seç! Hangisi Herkesi Yutacak? #shorts", "desc": "Kırmızı vs Mavi vs Sarı vs Yeşil! Sona kalan arenayı kazanıyor! Tarafını yoruma yaz!\n\n#shorts #battle #simulation #satisfying"},
-    {"folder": "video1_multiplying_balls", "seed": 777, "title": "Kaos Modu: 1 Top 10.000'e Çıkıyor! #shorts", "desc": "Bu sefer çok daha hızlı patlıyor! Sonuna kadar izle!\n\n#shorts #satisfying #simulation #physics"},
-    {"folder": "video2_golden_ball", "seed": 314, "title": "Altın Top Testi #2 (Sadece %1 Buluyor!) #shorts", "desc": "Gözünü kırpma! Altın top hangi bardakta?\n\n#shorts #challenge #quiz #game"},
-    {"folder": "video3_escape_rings", "seed": 404, "title": "İmkansız Halka Kaçışı (Seed #404) #shorts", "desc": "Top son halkayı kırabilecek mi? Yorumlara yaz!\n\n#shorts #satisfying #asmr #physics"},
-    {"folder": "video4_territory_war", "seed": 999, "title": "Büyük Renk Savaşı #2 — Kimin Takımı Kazanır? #shorts", "desc": "Kırmızı vs Mavi vs Sarı vs Yeşil! Tarafını seç!\n\n#shorts #simulation #battle #satisfying"},
-    {"folder": "video5_polyrhythm", "seed": 88, "title": "Hipnotik Sarkaç Dalgası (Kulaklıkla İzle) #shorts", "desc": "16 sarkaç kusursuz uyuma nasıl giriyor?\n\n#shorts #asmr #polyrhythm #satisfying"},
-    {"folder": "video6_growing_ball", "seed": 512, "title": "Top Her Çarpmada Büyürse Ne Olur? #shorts", "desc": "Çember ne kadar dayanabilecek?\n\n#shorts #physics #simulation #satisfying"},
+    {"kind": "battle", "folder": "video10_agar_battle", "seed": 2026, "title": "Rengini Seç! Hangisi Herkesi Yutacak? #shorts", "desc": "Kırmızı vs Mavi vs Sarı vs Yeşil! Sona kalan arenayı kazanıyor! Tarafını yoruma yaz!\n\n#shorts #battle #simulation #satisfying"},
+    {"kind": "simulation", "folder": "video1_multiplying_balls", "seed": 777, "title": "Kaos Modu: 1 Top 10.000'e Çıkıyor! #shorts", "desc": "Bu sefer çok daha hızlı patlıyor! Sonuna kadar izle!\n\n#shorts #satisfying #simulation #physics"},
+    {"kind": "puzzle", "folder": "video2_golden_ball", "seed": 314, "title": "Altın Top Testi #2 (Sadece %1 Buluyor!) #shorts", "desc": "Gözünü kırpma! Altın top hangi bardakta?\n\n#shorts #challenge #quiz #game"},
+    {"kind": "simulation", "folder": "video3_escape_rings", "seed": 404, "title": "İmkansız Halka Kaçışı (Seed #404) #shorts", "desc": "Top son halkayı kırabilecek mi? Yorumlara yaz!\n\n#shorts #satisfying #asmr #physics"},
+    {"kind": "battle", "folder": "video4_territory_war", "seed": 999, "title": "Büyük Renk Savaşı #2 — Kimin Takımı Kazanır? #shorts", "desc": "Kırmızı vs Mavi vs Sarı vs Yeşil! Tarafını seç!\n\n#shorts #simulation #battle #satisfying"},
+    {"kind": "simulation", "folder": "video5_polyrhythm", "seed": 88, "title": "Hipnotik Sarkaç Dalgası (Kulaklıkla İzle) #shorts", "desc": "16 sarkaç kusursuz uyuma nasıl giriyor?\n\n#shorts #asmr #polyrhythm #satisfying"},
+    {"kind": "simulation", "folder": "video6_growing_ball", "seed": 512, "title": "Top Her Çarpmada Büyürse Ne Olur? #shorts", "desc": "Çember ne kadar dayanabilecek?\n\n#shorts #physics #simulation #satisfying"},
     # --- Batch 3 (Yeni Animasyonlar) ---
-    {"folder": "video11_bilmece_topu", "seed": 42, "title": "Bilmece Topu: 6 Top, 6 Cevap! #shorts", "desc": "Her top bir ipucu veriyor. Hangi rengi seçeceksin? Cevabını yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
-    {"folder": "video11_bilmece_topu", "seed": 777, "title": "Bilmece Topu: Bu Sefer 6 Farklı İpucu! #shorts", "desc": "Sıralama değişti. Bu kez daha zor! Kaç tanesini bilirsin?\n\n#shorts #bulmaca #quiz #challenge"},
-    {"folder": "video12_ters_dondurucu", "seed": 108, "title": "Ters Döndürücü: En Son Kim Düşer? #shorts", "desc": "Halkalar ters yönde dönüyor. Top ilk nerede yere düşer? Yorumlara yaz!\n\n#shorts #bulmaca #simulation #challenge"},
-    {"folder": "video12_ters_dondurucu", "seed": 404, "title": "Ters Döndürücü #2: Halkalar Karıştı! #shorts", "desc": "Bu sefer halkalar farklı hızda dönüyor. Sonucu tahmin edebilir misin?\n\n#shorts #bulmaca #simulation #challenge"},
-    {"folder": "video13_mikro_dunya", "seed": 21, "title": "Mikro Dünya: Hangi Hücre Bölünecek? #shorts", "desc": "90 hücre bir alanda dolaşıyor. Bölünen hangisi? Cevabını yoruma yaz!\n\n#shorts #bilim #simulasyon #eğitim"},
-    {"folder": "video13_mikro_dunya", "seed": 999, "title": "Mikro Dünya #2: Bu Sefer 90 Hücre Daha! #shorts", "desc": "Mikroskobun altında yeni bir kare. Kaç hücre bölünecek?\n\n#shorts #bilim #simulasyon #eğitim"},
-    {"folder": "video14_ipucu_makinesi", "seed": 55, "title": "İpucu Makinesi: 3 İpucu, 1 Cevap! #shorts", "desc": "Makine üç ipucu veriyor. Sen de bilirsen yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
-    {"folder": "video14_ipucu_makinesi", "seed": 314, "title": "İpucu Makinesi #2: Bu Sefer Başka Nesne! #shorts", "desc": "Yeni nesne, yeni ipuçları. Dial her turda biraz daha dönüyor.\n\n#shorts #bulmaca #quiz #challenge"},
+    {"kind": "puzzle", "folder": "video11_bilmece_topu", "seed": 42, "title": "Bilmece Topu: 6 Top, 6 Cevap! #shorts", "desc": "Her top bir ipucu veriyor. Hangi rengi seçeceksin? Cevabını yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
+    {"kind": "puzzle", "folder": "video11_bilmece_topu", "seed": 777, "title": "Bilmece Topu: Bu Sefer 6 Farklı İpucu! #shorts", "desc": "Sıralama değişti. Bu kez daha zor! Kaç tanesini bilirsin?\n\n#shorts #bulmaca #quiz #challenge"},
+    {"kind": "puzzle", "folder": "video12_ters_dondurucu", "seed": 108, "title": "Ters Döndürücü: En Son Kim Düşer? #shorts", "desc": "Halkalar ters yönde dönüyor. Top ilk nerede yere düşer? Yorumlara yaz!\n\n#shorts #bulmaca #simulation #challenge"},
+    {"kind": "puzzle", "folder": "video12_ters_dondurucu", "seed": 404, "title": "Ters Döndürücü #2: Halkalar Karıştı! #shorts", "desc": "Bu sefer halkalar farklı hızda dönüyor. Sonucu tahmin edebilir misin?\n\n#shorts #bulmaca #simulation #challenge"},
+    {"kind": "simulation", "folder": "video13_mikro_dunya", "seed": 21, "title": "Mikro Dünya: Hangi Hücre Bölünecek? #shorts", "desc": "90 hücre bir alanda dolaşıyor. Bölünen hangisi? Cevabını yoruma yaz!\n\n#shorts #bilim #simulasyon #eğitim"},
+    {"kind": "simulation", "folder": "video13_mikro_dunya", "seed": 999, "title": "Mikro Dünya #2: Bu Sefer 90 Hücre Daha! #shorts", "desc": "Mikroskobun altında yeni bir kare. Kaç hücre bölünecek?\n\n#shorts #bilim #simulasyon #eğitim"},
+    {"kind": "puzzle", "folder": "video14_ipucu_makinesi", "seed": 55, "title": "İpucu Makinesi: 3 İpucu, 1 Cevap! #shorts", "desc": "Makine üç ipucu veriyor. Sen de bilirsen yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
+    {"kind": "puzzle", "folder": "video14_ipucu_makinesi", "seed": 314, "title": "İpucu Makinesi #2: Bu Sefer Başka Nesne! #shorts", "desc": "Yeni nesne, yeni ipuçları. Dial her turda biraz daha dönüyor.\n\n#shorts #bulmaca #quiz #challenge"},
 ]
 
 DEFAULT_HISTORY_PATH = Path("shorts_engine/canvas_upload_history.json")
+
+# The Canvas channel is the animation channel: physics toys, puzzles and
+# satisfying loops. A narrated piece is a different kind of video, and it
+# belongs on a channel that tells stories. The kind is written down in
+# every queue entry so the mistake is caught here instead of by a viewer
+# who expected a physics toy and found a story instead.
+ALLOWED_KINDS = {"simulation", "puzzle", "battle"}
 
 
 def load_history(path: Path) -> list[dict[str, Any]]:
@@ -65,6 +71,11 @@ def save_history(path: Path, history: list[dict[str, Any]]) -> None:
     path.write_text(json.dumps(history, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def is_canvas_kind(item: dict[str, Any]) -> bool:
+    """Is this entry an animation the Canvas channel may publish?"""
+    return item.get("kind") in ALLOWED_KINDS
+
+
 def pick_next(history: list[dict[str, Any]]) -> dict[str, Any] | None:
     done = {
         (entry["folder"], entry.get("seed"))
@@ -72,8 +83,19 @@ def pick_next(history: list[dict[str, Any]]) -> dict[str, Any] | None:
         if isinstance(entry, dict) and "folder" in entry
     }
     for item in CANVAS_QUEUE:
-        if (item["folder"], item["seed"]) not in done:
-            return item
+        if (item["folder"], item["seed"]) in done:
+            continue
+        if not is_canvas_kind(item):
+            # Skipped, not failed: the run carries on with the next
+            # entry and the channel keeps its rhythm.
+            logger.error(
+                "%s (seed=%s) is marked %r, which is not a Canvas animation. It is skipped.",
+                item.get("folder"),
+                item.get("seed"),
+                item.get("kind"),
+            )
+            continue
+        return item
     return None
 
 
