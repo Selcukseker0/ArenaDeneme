@@ -1,61 +1,61 @@
 {
-  "pack": "shorts_engine/examples/packs/en/en_football_11_pl.json",
-  "video": "shorts_engine/output/auto_en_en_football_11_pl.mp4",
-  "summary": "auto_en_en_football_11_pl.mp4: 39.8s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
-  "duration_s": 39.77,
+  "pack": "shorts_engine/examples/packs/en/en_football_12_serie_a.json",
+  "video": "shorts_engine/output/auto_en_en_football_12_serie_a.mp4",
+  "summary": "auto_en_en_football_12_serie_a.mp4: 38.6s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 38.64,
   "width": 1080,
   "height": 1920,
   "fps": 30.0,
   "narrated": true,
-  "mean_volume_db": -25.0,
+  "mean_volume_db": -22.8,
   "voice_lines": [
     {
       "kind": "hook",
       "start_s": 0.0,
-      "duration_s": 2.2,
-      "text": "3 Premier League Legends - Score"
+      "duration_s": 1.66,
+      "text": "3 Serie A Legends - Score"
     },
     {
       "kind": "question",
-      "start_s": 2.32,
-      "duration_s": 1.3,
-      "text": "Belgian magician"
+      "start_s": 1.78,
+      "duration_s": 0.65,
+      "text": "The Maestro"
     },
     {
       "kind": "answer",
-      "start_s": 8.4,
-      "duration_s": 1.12,
-      "text": "Eden Hazard. Belgium, Winger. Chelsea Player of the Year 4 times"
+      "start_s": 6.5,
+      "duration_s": 6.5,
+      "text": "Andrea Pirlo. Italy, Midfielder. Won the Ucl twice with AC Milan"
     },
     {
       "kind": "question",
-      "start_s": 13.82,
-      "duration_s": 1.44,
-      "text": "Algerian wizard"
+      "start_s": 13.25,
+      "duration_s": 1.14,
+      "text": "Brazilian genius"
     },
     {
       "kind": "answer",
-      "start_s": 20.47,
-      "duration_s": 1.24,
-      "text": "Riyad Mahrez. Algeria, Winger. Won the PL with Leicester & City"
+      "start_s": 18.66,
+      "duration_s": 5.84,
+      "text": "Kaká. Brazil, Midfielder. 2007 Ballon d'Or winner"
     },
     {
       "kind": "question",
-      "start_s": 25.9,
-      "duration_s": 1.51,
-      "text": "Senegalese rocket"
+      "start_s": 24.75,
+      "duration_s": 0.9,
+      "text": "Egyptian King"
     },
     {
       "kind": "answer",
-      "start_s": 32.55,
-      "duration_s": 1.28,
-      "text": "Sadio Mané. Senegal, Forward"
+      "start_s": 31.4,
+      "duration_s": 3.06,
+      "text": "Mohamed Salah. Egypt, Forward"
     },
     {
       "kind": "cta",
-      "start_s": 33.95,
-      "duration_s": 1.38,
-      "text": "Premier League quiz! Score"
+      "start_s": 34.58,
+      "duration_s": 2.59,
+      "text": "Serie A legends! Score"
     }
   ],
   "problems": []

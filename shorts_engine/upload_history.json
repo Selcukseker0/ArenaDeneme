@@ -47,6 +47,12 @@
       "video_id": "4Z6PW-Xgkug",
       "state": "uploaded",
       "uploaded_at": "2026-12-31T15:31:10.502169+00:00"
+    },
+    {
+      "pack": "shorts_engine/examples/packs/en/en_football_12_serie_a.json",
+      "video_id": "3PYc_s0dbTw",
+      "state": "uploaded",
+      "uploaded_at": "2026-12-31T15:52:24.681007+00:00"
     }
   ],
   "tr": [
