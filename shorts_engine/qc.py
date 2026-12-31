@@ -83,6 +83,8 @@ class VideoReport:
     sample_rate: int = 0
     mean_volume_db: float | None = None
     narrated: bool = False
+    # The pairs of spoken lines that are heard at the same time.
+    voice_overlaps: list[str] = field(default_factory=list)
     problems: list[VideoProblem] = field(default_factory=list)
 
     @property
@@ -363,8 +365,43 @@ def inspect_video(
                     f"The voice could not be produced: {voice.get('reason') or 'unknown reason'}.",
                 )
             )
+        report.voice_overlaps = _voice_overlaps(voice)
+        for overlap in report.voice_overlaps:
+            report.problems.append(VideoProblem("error", overlap))
 
     return report
+
+
+def _voice_overlaps(voice: dict) -> list[str]:
+    """The spoken lines that are heard at the same time.
+
+    Two voices at once are heard as one garbled voice, so a video with
+    such a moment in it is not ready to be published.
+    """
+    lines = voice.get("lines")
+    if not isinstance(lines, list):
+        return []
+
+    timed = []
+    for line in lines:
+        if not isinstance(line, dict):
+            continue
+        try:
+            duration = float(line.get("duration_s", 0.0))
+            start = float(line.get("start_s", 0.0))
+        except (TypeError, ValueError):
+            continue
+        if duration > 0:
+            timed.append((start, duration, str(line.get("kind", "?"))))
+
+    timed.sort()
+    overlaps: list[str] = []
+    for (start_a, duration_a, kind_a), (start_b, _, kind_b) in zip(timed, timed[1:]):
+        if start_b < start_a + duration_a - 0.05:
+            overlaps.append(
+                f"The {kind_a} line and the {kind_b} line are spoken at the same time."
+            )
+    return overlaps
 
 
 def check_video(

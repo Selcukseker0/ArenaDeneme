@@ -29,6 +29,12 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal, Sequence
 
+from shorts_engine.services.quiz_voiceover import (
+    fit_specs_to_voice,
+    measured_durations,
+    voice_fits,
+)
+
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from shorts_engine.config import resolve_ffmpeg_binary
@@ -728,6 +734,9 @@ def _wrap_for_draw(
 # voice needs to say the answer.
 REVEAL_SLACK_S = 2.0
 
+# The longest a quiz may be. A short that runs longer is not a short.
+MAX_VIDEO_S = 52.0
+
 # The extra time the last answer stays on the screen, so that the call
 # to action is said before the video ends.
 CTA_SLOT_S = 2.6
@@ -1205,66 +1214,106 @@ def render_orbit_quiz_pack(
     # The last answer also has to carry the call to action.
     specs[-1] = replace(specs[-1], reveal_s=specs[-1].reveal_s + CTA_SLOT_S)
 
-    if len(specs) == 1:
-        rendered = render_orbit_quiz(
-            specs[0],
-            output_path,
-            ffmpeg_binary=ffmpeg_binary,
-            question_label=_question_label(specs, 0),
-            is_last=True,
-        )
-        return _narrate(rendered, specs, ffmpeg_binary, narrate)
+    # The cards have to stay on the screen for as long as the words
+    # that belong to them are spoken. Otherwise the voice is still
+    # reading when the card has gone, and the next question starts on
+    # top of it.
+    specs = fit_specs_to_voice(specs)
 
     ffmpeg_bin = ffmpeg_binary or resolve_ffmpeg_binary()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_dir = Path(tmp)
-        clips: list[Path] = []
-        for idx, spec in enumerate(specs):
-            clip = tmp_dir / f"part_{idx:02d}.mp4"
-            logger.info("Rendering quiz %d/%d: %s", idx + 1, len(specs), spec.answer)
-            render_orbit_quiz(
-                spec,
-                clip,
+
+    def _render(current: Sequence[OrbitQuizSpec]) -> Path:
+        if len(current) == 1:
+            return render_orbit_quiz(
+                current[0],
+                output_path,
                 ffmpeg_binary=ffmpeg_bin,
-                question_label=_question_label(specs, idx),
-                is_last=idx == len(specs) - 1,
-            )
-            clips.append(clip)
-
-        concat_file = tmp_dir / "concat.txt"
-        lines = [f"file '{c.as_posix()}'" for c in clips]
-        concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-        cmd = [
-            ffmpeg_bin,
-            "-y",
-            "-hide_banner",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(concat_file),
-            "-c",
-            "copy",
-            "-movflags",
-            "+faststart",
-            str(output_path),
-        ]
-        completed = subprocess.run(cmd, capture_output=True, text=True)
-        if completed.returncode != 0:
-            raise RuntimeError(
-                f"FFmpeg concat failed (exit {completed.returncode}):\n{completed.stderr[-2000:]}"
+                question_label=_question_label(current, 0),
+                is_last=True,
             )
 
-    logger.info(
-        "Orbit quiz pack (%d questions) rendered: %s (%d bytes)",
-        len(specs),
-        output_path,
-        output_path.stat().st_size,
-    )
-    return _narrate(output_path, specs, ffmpeg_bin, narrate)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            clips: list[Path] = []
+            for idx, spec in enumerate(current):
+                clip = tmp_dir / f"part_{idx:02d}.mp4"
+                logger.info("Rendering quiz %d/%d: %s", idx + 1, len(current), spec.answer)
+                render_orbit_quiz(
+                    spec,
+                    clip,
+                    ffmpeg_binary=ffmpeg_bin,
+                    question_label=_question_label(current, idx),
+                    is_last=idx == len(current) - 1,
+                )
+                clips.append(clip)
+
+            concat_file = tmp_dir / "concat.txt"
+            lines = [f"file '{c.as_posix()}'" for c in clips]
+            concat_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            cmd = [
+                ffmpeg_bin,
+                "-y",
+                "-hide_banner",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(concat_file),
+                "-c",
+                "copy",
+                "-movflags",
+                "+faststart",
+                str(output_path),
+            ]
+            completed = subprocess.run(cmd, capture_output=True, text=True)
+            if completed.returncode != 0:
+                raise RuntimeError(
+                    f"FFmpeg concat failed (exit {completed.returncode}):\n{completed.stderr[-2000:]}"
+                )
+
+        logger.info(
+            "Orbit quiz pack (%d questions) rendered: %s (%d bytes)",
+            len(current),
+            output_path,
+            output_path.stat().st_size,
+        )
+        return output_path
+
+    rendered = _render(specs)
+    if not narrate:
+        return rendered
+
+    rendered = _narrate(rendered, specs, ffmpeg_bin, narrate)
+
+    # The voice is the one thing that cannot be predicted exactly. When
+    # the words turned out to be longer than the room that was left for
+    # them, the video is made again, this time with the cards measured
+    # against the voice that was actually recorded.
+    try:
+        fits, reason = voice_fits(rendered)
+        if not fits:
+            logger.warning("The voice does not fit the video: %s", reason)
+            measured = measured_durations(rendered)
+            if measured:
+                longer = fit_specs_to_voice(specs, measured=measured)
+                new_total = sum(s.total_duration_s for s in longer) + longer[0].hook_s
+                if longer != specs and new_total <= MAX_VIDEO_S:
+                    logger.info("The video is made again with the measured voice.")
+                    specs = longer
+                    rendered = _render(specs)
+                    rendered = _narrate(rendered, specs, ffmpeg_bin, narrate)
+                elif new_total > MAX_VIDEO_S:
+                    logger.warning(
+                        "The voice needs %.1fs, which is longer than a short may be.",
+                        new_total,
+                    )
+    except Exception as exc:  # noqa: BLE001 - a missing voice is not a failed upload
+        logger.warning("The voice could not be checked: %s", exc)
+
+    return rendered
 
 
 def _narrate(

@@ -1722,6 +1722,72 @@ class UploadGuardTests(unittest.TestCase):
             f"the missing voice was not caught: {report.errors}",
         )
 
+    def test_two_voices_at_the_same_time_stop_the_video(self) -> None:
+        """A video whose lines talk over each other is not published."""
+        import json
+        import subprocess
+        import tempfile
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.qc import check_video
+
+        settings = load_settings()
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / "overlapping.mp4"
+            result = subprocess.run(
+                [
+                    settings.ffmpeg_binary,
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=black:s=1080x1920:d=30:r=30",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "sine=frequency=300:duration=30",
+                    "-c:v",
+                    "libx264",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-c:a",
+                    "aac",
+                    "-shortest",
+                    str(video),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr[-400:])
+            video.with_suffix(".voice.json").write_text(
+                json.dumps(
+                    {
+                        "narrated": True,
+                        "failed": False,
+                        "reason": "",
+                        "total_s": 30.0,
+                        "lines": [
+                            {"kind": "hook", "start_s": 0.0, "duration_s": 3.0, "text": "a"},
+                            {"kind": "question", "start_s": 3.2, "duration_s": 5.0, "text": "b"},
+                            {"kind": "answer", "start_s": 4.0, "duration_s": 4.0, "text": "c"},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            report = check_video(
+                video,
+                settings.ffmpeg_binary,
+                settings.ffprobe_binary,
+                expect_narration=True,
+            )
+
+        self.assertFalse(report.ok)
+        self.assertTrue(
+            any("same time" in str(p) for p in report.errors),
+            f"the overlapping voice was not caught: {report.errors}",
+        )
+
     def test_the_voice_of_a_pack_follows_its_language(self) -> None:
         """An English pack must not be read by a Turkish voice."""
         from pathlib import Path
