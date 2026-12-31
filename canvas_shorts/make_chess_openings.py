@@ -143,6 +143,7 @@ def render_html(
                 "title": principle["title"],
                 "lead": principle["lead"],
                 "detail": principle["detail"],
+                "voice": principle.get("voice", ""),
                 "rows": _rows(board),
                 "marks": _arrow_marks(principle.get("arrows", [])),
             }
@@ -257,6 +258,8 @@ _HTML_TEMPLATE = r"""<!doctype html>
     if(revealed!==round){{
       revealed=round;
       window.__AUDIO_EVENTS.push({{t,type:'ding'}});
+      // Anlatim sesi: ok cizilirken fikir soylenir.
+      if(p.voice) window.__AUDIO_EVENTS.push({{t:t+0.6,type:'speak',text:p.voice}});
     }}
 
     // Ders basligi

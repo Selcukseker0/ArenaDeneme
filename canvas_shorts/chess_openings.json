@@ -7,55 +7,118 @@
     "beyaz hamlesidir; siyahin sirasinda ise plan gosterilir.",
     "Metin etkin sesle yazilir: 'Merkezi kontrol et', 'Merkez bos kalmasin'."
   ],
-
   "principles": [
     {
       "id": "control_center",
       "title": "MERKEZİ KONTROL ET",
       "lead": "Merkeze piyon sür, boşluğu bırakma.",
       "detail": "İlk iki hamlede merkez dolu olsun. Oradaki iki kareyi kapat.",
-      "moves": ["e2e4", "e7e5"],
-      "arrows": [["d2d4"]]
+      "moves": [
+        "e2e4",
+        "e7e5"
+      ],
+      "arrows": [
+        [
+          "d2d4"
+        ]
+      ],
+      "voice": "Merkezi kontrol et. Merkeze piyon sür, boşluğu bırakma."
     },
     {
       "id": "develop_knights",
       "title": "ATLARI GELİŞTİR",
       "lead": "Atın hapsi yok. Erken çık, merkeze yönel.",
       "detail": "At on iki kareye gider. Beklemek onu zayıflatır.",
-      "moves": ["e2e4", "e7e5"],
-      "arrows": [["g1f3"]]
+      "moves": [
+        "e2e4",
+        "e7e5"
+      ],
+      "arrows": [
+        [
+          "g1f3"
+        ]
+      ],
+      "voice": "Atları geliştir. Atın hapsi yok, erken çık ve merkeze yönel."
     },
     {
       "id": "castle_early",
       "title": "KALE KUR, ERKEN",
       "lead": "Kralını güvenceye al, sonra saldır.",
       "detail": "Kale kurunca kralın açılan iki karesi birden kapanır.",
-      "moves": ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5"],
-      "arrows": [["e1g1"]]
+      "moves": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1c4",
+        "f8c5"
+      ],
+      "arrows": [
+        [
+          "e1g1"
+        ]
+      ],
+      "voice": "Kale kur, erken. Kralını güvenceye al, sonra saldır."
     },
     {
       "id": "queen_waits",
       "title": "VEZİRİ BEKLET",
       "lead": "Vezirin çıkışı pahalıdır. Erken hareket ettirme.",
       "detail": "Vezir tahtaya girince daha çok taş kazanırsın. Erken çıkma.",
-      "moves": ["e2e4", "e7e5"],
-      "arrows": [["d1h5"]]
+      "moves": [
+        "e2e4",
+        "e7e5"
+      ],
+      "arrows": [
+        [
+          "d1h5"
+        ]
+      ],
+      "voice": "Veziri bekle. Vezirin çıkışı pahalıdır, erken hareket ettirme."
     },
     {
       "id": "open_diagonal",
       "title": "KÖŞEYİ AÇ",
       "lead": "Fil köşeye koşunca çapraz iki yandan açılır.",
       "detail": "Köşeye koşan fil, hem kendi hem karşı tarafın taşını tutar.",
-      "moves": ["e2e4", "e7e5", "g1f3", "b8c6"],
-      "arrows": [["f1b5"]]
+      "moves": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6"
+      ],
+      "arrows": [
+        [
+          "f1b5"
+        ]
+      ],
+      "voice": "Köşeyi aç. Fil köşeye koşunca çapraz iki yandan açılır."
     },
     {
       "id": "connect_rooks",
       "title": "ROKLARI BAĞLA",
       "lead": "İki rook birbirini görürse orta hattın boşluğu kapanır.",
       "detail": "Roklar d1'de buluşursa karşıdan gelen taşı tutarlar.",
-      "moves": ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6", "b5c6", "d7c6", "e1g1", "g8f6", "d1e2"],
-      "arrows": [["a1d1", "f1d1"]]
+      "moves": [
+        "e2e4",
+        "e7e5",
+        "g1f3",
+        "b8c6",
+        "f1b5",
+        "a7a6",
+        "b5c6",
+        "d7c6",
+        "e1g1",
+        "g8f6",
+        "d1e2"
+      ],
+      "arrows": [
+        [
+          "a1d1",
+          "f1d1"
+        ]
+      ],
+      "voice": "Rokları bağla. İki rook birbirini görürse orta hattın boşluğu kapanır."
     }
   ]
 }

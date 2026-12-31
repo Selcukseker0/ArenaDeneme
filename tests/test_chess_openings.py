@@ -199,6 +199,68 @@ class ChessQueueFormatTests(unittest.TestCase):
                 self.assertTrue(item["desc"].strip())
 
 
+class OpeningVoiceTests(unittest.TestCase):
+    """Anlatim sesi satirlari dogru yere oturur."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        spec = importlib.util.spec_from_file_location(
+            "synth_audio", OPENINGS_DIR / "synth_audio.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(module)
+        cls.module = module
+
+    def test_every_principle_has_a_spoken_line(self) -> None:
+        module = _load_generator()
+        for principle in module.load_principles():
+            with self.subTest(principle=principle["id"]):
+                voice = principle.get("voice", "")
+                self.assertTrue(voice.strip(), "konusacak bir cumle yok")
+                self.assertLessEqual(len(voice), 90)
+
+    def test_the_page_asks_for_the_line(self) -> None:
+        html = (OPENINGS_DIR / FOLDER / "index.html").read_text(encoding="utf-8")
+        self.assertIn("type:'speak'", html)
+        self.assertIn("p.voice", html)
+
+    def test_the_line_lands_on_the_frame_that_shows_it(self) -> None:
+        """Ses, fikrin basladigi karede baslamali."""
+        spoken: list[str] = []
+
+        def fake_speak(text: str, out_path: Path) -> None:
+            spoken.append(text)
+            out_path.write_bytes(b"not really an mp3")
+
+        def fake_decode(mp3_path: Path, work_dir: Path):
+            return [0.5] * 441  # one tenth of a second
+
+        self.module._speak = fake_speak
+        self.module._decode_to_samples = fake_decode
+        buf = [0.0] * 44100 * 10
+        events = [{"t": 2.0, "type": "speak", "text": "Merkezi kontrol et."}]
+        landed = self.module.add_voice(buf, events, Path("/tmp"))
+
+        self.assertEqual(landed, 1)
+        self.assertEqual(spoken, ["Merkezi kontrol et."])
+        self.assertGreater(buf[int(2.0 * 44100)], 0.0)
+        self.assertEqual(buf[int(2.0 * 44100) - 1], 0.0)
+
+    def test_a_missing_voice_does_not_stop_the_video(self) -> None:
+        """Ses servisi calismazsa da ses dosyasi yazilir."""
+
+        def broken_speak(text: str, out_path: Path) -> None:
+            raise RuntimeError("no network")
+
+        self.module._speak = broken_speak
+        self.module.VOICE_RETRY_WAIT_S = 0
+        buf = [0.0] * 44100
+        events = [{"t": 1.0, "type": "speak", "text": "Merkezi kontrol et."}]
+        landed = self.module.add_voice(buf, events, Path("/tmp"))
+        self.assertEqual(landed, 0)
+
+
 @unittest.skipIf(chess is None, "python-chess yok")
 class OpeningRenderTests(unittest.TestCase):
     """Cizim tarayicisiz olusturulup olculur."""

@@ -95,6 +95,17 @@ değiller: kanal yalnızca `lesson` türündeki açılış fikirlerini yayınlar
 (`QUEUE_DEFAULTS["chess"]["kinds"]`). Böylece aynı format ikinci kez
 kuyruğa giremez; `tests/test_chess_openings.py` bunu denetler.
 
+### Ses
+
+Her fikir hem ekranda yazılı hem de Türkçe sesle anlatılır. Satırlar
+`chess_openings.json` içindeki `voice` alanındadır; sayfa her fikir
+başında bir `speak` olayı üretir, `canvas_shorts/synth_audio.py` bu olayları
+edge-tts (`tr-TR-AhmetNeural`) ile sese çevirip ses efektlerinin üstüne
+koyar.
+
+Ses servisi çalışmazsa video yine çıkar: yalnızca ses efektleri kalır.
+Eksik bir ses, hiç video olmamasından iyidir.
+
 ### Yeni açılış fikri eklemek için
 
 1. `canvas_shorts/chess_openings.json` içine ekle.
