@@ -27,8 +27,10 @@ def setup_oauth_token(
 ) -> Path:
     """Run local OAuth2 flow and persist refresh credentials to ``token.json``."""
     settings = load_settings()
+    print(f"ArenaDeneme auth_setup (commit {repo_version()})")
     secrets = client_secrets_path or settings.client_secrets_path
     target = token_path or settings.token_path
+    print(f"Token file: {target}")
 
     if not secrets.is_file():
         raise FileNotFoundError(
@@ -125,6 +127,29 @@ CHANNELS: dict[str, tuple[str, str]] = {
 }
 
 
+def repo_version() -> str:
+    """The commit the running code comes from.
+
+    An outdated checkout produces old behaviour -- a narrower scope, a
+    different token file -- and the difference is invisible in the output.
+    Naming the commit makes it obvious.
+    """
+    import subprocess
+
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            cwd=str(Path(__file__).resolve().parent.parent),
+            timeout=10,
+        )
+    except Exception:  # noqa: BLE001 - no git is not a reason to fail
+        return "unknown"
+    if result.returncode != 0:
+        return "unknown"
+    return result.stdout.decode("utf-8", "replace").strip() or "unknown"
+
+
 def token_fingerprint(token: dict) -> str:
     """Short, non-reversible fingerprint of a token's refresh token.
 
@@ -185,6 +210,7 @@ def check_token(token_path: Path) -> int:
     whether the manage scope really made it into the file, and which token it
     is (fingerprint), so a wrong file can be spotted immediately.
     """
+    print(f"ArenaDeneme auth_setup (commit {repo_version()})")
     if not token_path.is_file():
         print(f"No token file at {token_path}.")
         return 1
@@ -232,6 +258,8 @@ def secret_update_hint(secret_name: str, token_path: Path) -> str:
 
 def print_secret(token_path: Path) -> int:
     """Print the token file verbatim, ready to paste into a GitHub secret."""
+    # stdout has to stay pure JSON, so the banner goes to stderr.
+    print(f"ArenaDeneme auth_setup (commit {repo_version()})", file=sys.stderr)
     if not token_path.is_file():
         print(f"No token file at {token_path}.")
         return 1
