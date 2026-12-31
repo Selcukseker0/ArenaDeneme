@@ -75,6 +75,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add shorts_engine/upload_history.json
+          # The quality report of the last video, so the run can be read
+          # afterwards without access to the Actions log.
+          git add -f shorts_engine/last_qc_report.json 2>/dev/null || true
           # A failed run leaves its output behind; committing it makes
           # the error readable without access to the Actions log.
           if [ -f shorts_engine/last_run_error.txt ]; then

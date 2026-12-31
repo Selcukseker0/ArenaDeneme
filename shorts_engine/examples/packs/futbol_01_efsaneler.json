@@ -8,6 +8,25 @@
   "reveal_s": 2.6,
   "cta": "3'te kaç yaptın? Yoruma yaz!",
   "hook": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN?",
+  "voice": {
+    "hook": "Üç futbol efsanesini kaçta tanıyorsun?",
+    "questions": [
+      "Isınma turu. Bu herkesin bildiği biri.",
+      "Şimdi geliyor futbolun sihirbazı.",
+      "Ve son olarak, kupa koleksiyoncusu."
+    ],
+    "answers": [
+      "Lionel Messi. Arjantin, forvet.",
+      "Ronaldinho. Brezilya, ofansif orta saha.",
+      "Cristiano Ronaldo. Portekiz, forvet."
+    ],
+    "facts": [
+      "Sekiz Ballon d'Or ile tarih rekoru.",
+      "Bernabéu'da ayakta alkışlandı.",
+      "Şampiyonlar Ligi'nin tüm zamanlar gol kralı."
+    ],
+    "cta": "Üçte kaç yaptın? Yoruma yaz."
+  },
   "quizzes": [
     {
       "title": "BU FUTBOLCU KİM?",
