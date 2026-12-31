@@ -1,0 +1,109 @@
+name: Change a video's visibility
+
+# A video that landed on the wrong channel cannot be moved. It is hidden
+# here (`private`, recoverable, never a permanent deletion) and published
+# again on the right channel.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel the video belongs to (en-data / tr / tr-story / canvas)"
+        required: true
+        default: "tr"
+      video_id:
+        description: "The video id to change (the part after ?v= in the URL)"
+        required: true
+      visibility:
+        description: "What to change the visibility to"
+        type: choice
+        options:
+          - private
+          - public
+          - unlisted
+        default: private
+
+permissions:
+  contents: write
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install -q -r shorts_engine/requirements.txt
+
+      - name: Write channel token
+        env:
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
+          YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+          YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
+        run: |
+          case "${{ inputs.channel }}" in
+            en-data)
+              printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+              TOKEN=shorts_engine/token_uk.json
+              ;;
+            tr-story)
+              printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
+              TOKEN=shorts_engine/token_story.json
+              ;;
+            tr)
+              printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
+              TOKEN=shorts_engine/token.json
+              ;;
+            canvas)
+              printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
+              TOKEN=shorts_engine/token_canvas.json
+              ;;
+            *)
+              echo "::error::Unknown channel ${{ inputs.channel }}"
+              exit 1
+              ;;
+          esac
+          echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Change the visibility
+        env:
+          VIDEO_ID: ${{ inputs.video_id }}
+          VISIBILITY: ${{ inputs.visibility }}
+        run: |
+          bash scripts/run_upload.sh \
+            python -m shorts_engine.set_visibility \
+            --token-path "$TOKEN" \
+            --video-id "$VIDEO_ID" \
+            --"$VISIBILITY"
+
+      - name: Record the outcome
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts_engine/last_run_error.txt 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: record the visibility change [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            if git fetch origin main \
+              && git rebase origin/main \
+              && git push origin HEAD:main; then
+              echo "Pushed (attempt $attempt)."
+              exit 0
+            fi
+            git rebase --abort || true
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push after 5 attempts."
+          exit 1
