@@ -22,3 +22,8 @@ pynacl>=1.5.0
 
 # Optional: bundles a static ffmpeg binary if ffmpeg is not installed on the OS
 imageio-ffmpeg>=0.6.0
+
+# Chess rules engine for the canvas_shorts chess puzzles. Used to verify
+# every position (is the answer really a mate?) before it is drawn.
+# MIT licensed, pure Python.
+chess>=1.11

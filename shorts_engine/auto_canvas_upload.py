@@ -47,6 +47,15 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
     {"kind": "simulation", "folder": "video13_mikro_dunya", "seed": 999, "title": "Mikro Dünya #2: Bu Sefer 90 Hücre Daha! #shorts", "desc": "Mikroskobun altında yeni bir kare. Kaç hücre bölünecek?\n\n#shorts #bilim #simulasyon #eğitim"},
     {"kind": "puzzle", "folder": "video14_ipucu_makinesi", "seed": 55, "title": "İpucu Makinesi: 3 İpucu, 1 Cevap! #shorts", "desc": "Makine üç ipucu veriyor. Sen de bilirsen yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
     {"kind": "puzzle", "folder": "video14_ipucu_makinesi", "seed": 314, "title": "İpucu Makinesi #2: Bu Sefer Başka Nesne! #shorts", "desc": "Yeni nesne, yeni ipuçları. Dial her turda biraz daha dönüyor.\n\n#shorts #bulmaca #quiz #challenge"},
+    # --- Batch 4 (Satranc bulmacalari) ---
+    # Pozisyonlar python-chess ile dogrulanir: dogru cevap gercekten mat,
+    # yanlis secenekler mat degil. Bkz. canvas_shorts/make_chess_short.py.
+    {"kind": "puzzle", "folder": "video15_satranc_mate", "seed": 42, "title": "ŞAH MAT BUL! 3 Soru, 3 Hamle #shorts", "desc": "Hangi hamle şah matı? Üç pozisyon, üç hamle. Kaç/3 yaptığını yoruma yaz!\n\n#shorts #satranç #bulmaca #chess"},
+    {"kind": "puzzle", "folder": "video15_satranc_mate", "seed": 777, "title": "ŞAH MAT BUL! 3 Yeni Pozisyon #shorts", "desc": "Boğma matı, arka sıra, vezir desteği. Üç mat, üç hamle. Kaç/3?\n\n#shorts #satranç #bulmaca #chess"},
+    {"kind": "puzzle", "folder": "video16_satranc_findthesquare", "seed": 42, "title": "TAŞ NEREYE VURUYOR? 3 Soru #shorts", "desc": "At, kale, vezir: hangi kareleri kontrol ediyorlar? Üç soru, üç cevap.\n\n#shorts #satranç #bulmaca #chess"},
+    {"kind": "puzzle", "folder": "video16_satranc_findthesquare", "seed": 777, "title": "TAŞ NEREYE VURUYOR? #2 #shorts", "desc": "Bu sefer farklı taşlar. Kaç kareyi buldun? Cevabını yoruma yaz!\n\n#shorts #satranç #bulmaca #chess"},
+    {"kind": "puzzle", "folder": "video17_satranc_guessthepiece", "seed": 42, "title": "BU TAŞI TAN! 3 Soru #shorts", "desc": "Kale, fil, at... Şekilleriyle tanı. Üç soru, üç taş. Kaç/3 yaptın?\n\n#shorts #satranç #bulmaca #chess"},
+    {"kind": "puzzle", "folder": "video17_satranc_guessthepiece", "seed": 777, "title": "BU TAŞI TAN! #2 #shorts", "desc": "Taşların şekilleri, üç yeni soru. Kaç tanesini bildin?\n\n#shorts #satranç #bulmaca #chess"},
 ]
 
 DEFAULT_HISTORY_PATH = Path("shorts_engine/canvas_upload_history.json")
