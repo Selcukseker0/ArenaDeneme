@@ -1,61 +1,61 @@
 {
-  "pack": "shorts_engine/examples/packs/futbol_16_no_numara.json",
-  "video": "shorts_engine/output/auto_tr_futbol_16_no_numara.mp4",
-  "summary": "auto_tr_futbol_16_no_numara.mp4: 38.1s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
-  "duration_s": 38.07,
+  "pack": "shorts_engine/examples/packs/en/en_football_11_pl.json",
+  "video": "shorts_engine/output/auto_en_en_football_11_pl.mp4",
+  "summary": "auto_en_en_football_11_pl.mp4: 39.8s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 39.77,
   "width": 1080,
   "height": 1920,
   "fps": 30.0,
   "narrated": true,
-  "mean_volume_db": -18.5,
+  "mean_volume_db": -25.0,
   "voice_lines": [
     {
       "kind": "hook",
       "start_s": 0.0,
-      "duration_s": 4.06,
-      "text": "Üç efsanevi on numarayı kaçta tanıyorsun"
+      "duration_s": 2.2,
+      "text": "3 Premier League Legends - Score"
     },
     {
       "kind": "question",
-      "start_s": 4.18,
-      "duration_s": 4.78,
-      "text": "Kral futbol. Üç kez dünya kupası"
+      "start_s": 2.32,
+      "duration_s": 1.3,
+      "text": "Belgian magician"
     },
     {
       "kind": "answer",
-      "start_s": 6.78,
-      "duration_s": 5.62,
-      "text": "Pelé. Santος'ta yetişti, üç kez dünya kupası kazandı"
+      "start_s": 8.4,
+      "duration_s": 1.12,
+      "text": "Eden Hazard. Belgium, Winger. Chelsea Player of the Year 4 times"
     },
     {
       "kind": "question",
-      "start_s": 12.65,
-      "duration_s": 4.56,
-      "text": "Roma'nın kaptanı. Yirmi beş sezon"
+      "start_s": 13.82,
+      "duration_s": 1.44,
+      "text": "Algerian wizard"
     },
     {
       "kind": "answer",
-      "start_s": 19.1,
-      "duration_s": 5.45,
-      "text": "Francesco Totti. Roma'da yirmi beş sezon oynadı"
+      "start_s": 20.47,
+      "duration_s": 1.24,
+      "text": "Riyad Mahrez. Algeria, Winger. Won the PL with Leicester & City"
     },
     {
       "kind": "question",
-      "start_s": 24.8,
-      "duration_s": 4.66,
-      "text": "İlahi ayak. Floransa'dan Torino'ya"
+      "start_s": 25.9,
+      "duration_s": 1.51,
+      "text": "Senegalese rocket"
     },
     {
       "kind": "answer",
-      "start_s": 31.25,
-      "duration_s": 5.9,
-      "text": "Roberto Baggio. Fiorentina ve Juventus'ta efsane oldu"
+      "start_s": 32.55,
+      "duration_s": 1.28,
+      "text": "Sadio Mané. Senegal, Forward"
     },
     {
       "kind": "cta",
-      "start_s": 33.66,
-      "duration_s": 4.39,
-      "text": "Üçte kaç yaptın? Yoruma yaz"
+      "start_s": 33.95,
+      "duration_s": 1.38,
+      "text": "Premier League quiz! Score"
     }
   ],
   "problems": []
