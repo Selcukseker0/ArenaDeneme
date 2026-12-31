@@ -1,0 +1,46 @@
+{
+  "channels": [
+    {
+      "channel": "en-data",
+      "token_path": "shorts_engine/token_uk.json",
+      "status": "ok",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+        "https://www.googleapis.com/auth/youtube.upload"
+      ],
+      "fingerprint": "f65cafe3514244cd",
+      "detail": "The token refreshes and carries the manage scope."
+    },
+    {
+      "channel": "tr",
+      "token_path": "shorts_engine/token.json",
+      "status": "ok",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+        "https://www.googleapis.com/auth/youtube.upload"
+      ],
+      "fingerprint": "8e552f9f48fc9d3f",
+      "detail": "The token refreshes and carries the manage scope."
+    },
+    {
+      "channel": "tr-story",
+      "token_path": "shorts_engine/token_story.json",
+      "status": "revoked",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.upload"
+      ],
+      "fingerprint": "40a72c080acd7ff8",
+      "detail": "The refresh token for this channel has expired or been revoked (('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). Re-authorise the channel and publish the new token:\n  python -m shorts_engine.auth_setup --channel <channel>\n  python -m shorts_engine.auth_setup --publish --channel <channel>"
+    },
+    {
+      "channel": "canvas",
+      "token_path": "shorts_engine/token_canvas.json",
+      "status": "scope-limited",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.upload"
+      ],
+      "fingerprint": "20418ac4c25a6b2d",
+      "detail": "The token was never granted the scopes that were requested (('invalid_scope: Bad Request', {'error': 'invalid_scope', 'error_description': 'Bad Request'})). Re-authorise the channel and approve the wider scopes, then publish the new token:\n  python -m shorts_engine.auth_setup --channel <channel>\n  python -m shorts_engine.auth_setup --publish --channel <channel>"
+    }
+  ]
+}
