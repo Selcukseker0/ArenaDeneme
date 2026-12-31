@@ -1,0 +1,4 @@
+channel=tr-story
+secret=YOUTUBE_TOKEN_STORY
+state=consent-url-issued
+next=open the URL, approve, then re-run with the code
