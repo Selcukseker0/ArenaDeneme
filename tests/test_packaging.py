@@ -1389,3 +1389,28 @@ class TokenVerificationTests(unittest.TestCase):
                         code = auth_setup.publish_secret("YOUTUBE_TOKEN_STORY", path)
         self.assertEqual(code, 1)
         run.assert_not_called()
+
+
+class IgnoreRuleTests(unittest.TestCase):
+    """The repository is public: credentials must never reach it.
+
+    The token files and the OAuth client file are the only secrets this
+    project has. A single missing line in `.gitignore` would publish them,
+    so the rules are checked by a test rather than by remembering.
+    """
+
+    IGNORE = Path(__file__).resolve().parents[1] / ".gitignore"
+
+    def test_the_credential_files_are_ignored(self) -> None:
+        text = self.IGNORE.read_text(encoding="utf-8")
+        for pattern in (
+            "shorts_engine/token*.json",
+            "client_secrets.json",
+            "shorts_engine/client_secret*.json",
+        ):
+            self.assertIn(pattern, text, f"{pattern} is not ignored")
+
+    def test_the_python_caches_are_ignored(self) -> None:
+        text = self.IGNORE.read_text(encoding="utf-8")
+        for pattern in ("__pycache__/", ".venv/"):
+            self.assertIn(pattern, text, f"{pattern} is not ignored")
