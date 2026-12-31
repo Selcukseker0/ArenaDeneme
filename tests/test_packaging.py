@@ -1295,6 +1295,67 @@ class UploadGuardTests(unittest.TestCase):
             self.assertEqual(limited["status"], "scope-limited")
             self.assertIn("cannot list", limited["detail"])
 
+    def test_a_video_is_judged_against_the_channel_median(self) -> None:
+        """A view count only means something next to the channel's own median."""
+        from shorts_engine.video_performance import build_report, classify
+
+        self.assertEqual(classify(1000, 500, 10, 2), "winner")
+        self.assertEqual(classify(500, 500, 5, 1), "winner")
+        self.assertEqual(classify(200, 500, 5, 1), "under-performer")
+        self.assertEqual(classify(50, 500, 1, 0), "unseen")
+        self.assertEqual(classify(0, 500, 0, 0), "silent")
+
+        videos = [
+            {
+                "id": "a",
+                "snippet": {"title": "good", "publishedAt": "2026-01-01T00:00:00Z"},
+                "contentDetails": {"duration": "PT32S"},
+                "statistics": {"viewCount": "1000", "likeCount": "10", "commentCount": "3"},
+                "status": {"privacyStatus": "public"},
+            },
+            {
+                "id": "b",
+                "snippet": {"title": "weak", "publishedAt": "2026-01-02T00:00:00Z"},
+                "contentDetails": {"duration": "PT1M5S"},
+                "statistics": {"viewCount": "40", "likeCount": "1", "commentCount": "0"},
+                "status": {"privacyStatus": "public"},
+            },
+        ]
+        report = build_report(videos, "tr")
+        self.assertEqual(report["median_views"], 520)
+        self.assertEqual(report["counts"], {"unseen": 1, "winner": 1})
+        self.assertEqual(report["videos"][0]["duration_s"], 32)
+        self.assertEqual(report["videos"][1]["duration_s"], 65)
+
+    def test_a_private_video_does_not_move_the_median(self) -> None:
+        """A hidden video is not competing for attention, so it is excluded."""
+        from shorts_engine.video_performance import build_report
+
+        videos = [
+            {
+                "id": "a",
+                "snippet": {"title": "public", "publishedAt": "2026-01-01T00:00:00Z"},
+                "statistics": {"viewCount": "100"},
+                "status": {"privacyStatus": "public"},
+            },
+            {
+                "id": "b",
+                "snippet": {"title": "hidden", "publishedAt": "2026-01-02T00:00:00Z"},
+                "statistics": {"viewCount": "90000"},
+                "status": {"privacyStatus": "private"},
+            },
+        ]
+        report = build_report(videos, "tr")
+        self.assertEqual(report["median_views"], 100)
+
+    def test_an_iso_duration_is_read_as_seconds(self) -> None:
+        from shorts_engine.video_performance import parse_iso_duration
+
+        self.assertEqual(parse_iso_duration("PT17S"), 17)
+        self.assertEqual(parse_iso_duration("PT1M32S"), 92)
+        self.assertEqual(parse_iso_duration("PT1H2M3S"), 3723)
+        self.assertEqual(parse_iso_duration(""), 0)
+
     def test_a_channel_declares_the_scopes_it_really_needs(self) -> None:
         """A channel that only uploads must not be asked for the manage scope."""
         from shorts_engine.channel_registry import required_scopes
