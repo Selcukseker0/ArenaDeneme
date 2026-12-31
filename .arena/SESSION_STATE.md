@@ -187,3 +187,47 @@
 Yayınlanmış `GTgQSi_UUAw` (34 görüntülenme) için bir şey yapılmadı. Kullanıcının
 kendi kuralı gereği eski içerikleri olduğu gibi bırakmak tercih edildi; silme
 geri alınamaz. İstenirse `shorts_engine/delete_video.py` ile silinebilir.
+
+---
+
+# Oturum Durumu — tüm kanalların denetimi (2026-12-31)
+
+## Kullanıcı sorusu
+"Şimdi sıradaki videolarda da anlamsız kanalla uyumsuz videolar olacak mı?"
+
+## Kanal envanteri (doğrulandı)
+| Kanal | Yükleyen | İçerik | Durum |
+|---|---|---|---|
+| @SelcukSeker1471 | TR Quiz | futbol quizi | ✓ |
+| @selcukseker4503 | TR Story | chat hikâyesi | ✓ |
+| @CanvasVideoss | Canvas | animasyon | ✓ |
+| @QuizENGFoot | EN Quiz + EN Data | futbol quizi + genel bilim | kullanıcı onayı: karışık olabilir |
+
+**Bulgu:** `daily_shorts.yml` (EN Quiz) ve `daily_data_shorts.yml` (EN Data) aynı
+`YOUTUBE_TOKEN_EN` secret'ını kullanıyor → `@QuizENGFoot`. Kullanıcı bu kanalın
+karışık kalmasına itiraz etmedi ("karışık olabilir, sorun yok").
+
+## Kuyruk denetimi (sıradaki videolar)
+- **Canvas: 23 kayıt, 16 yayınlanmış, 8 kalan** — hepsi temiz:
+  - 23/23 `kind` beyanı var (`simulation` 11, `puzzle` 9, `battle` 3).
+  - 23/23 çizimde narratif işaret YOK (`SCENES`/`drawCharacter`/`caption`).
+  - Sıradaki: `video11_bilmece_topu` (kind=puzzle).
+- **TR Quiz: 3 kalan** — `futbol_19/20/21_dokuz_numara_{c,d,e}`, hepsi `hold=True`
+  (A/B ölçümü bekliyor, `release_packs.py` çalıştırılmadı).
+- **EN Quiz: 12 kalan** — hepsi quiz formatında (3 soru/paket).
+- **TR Story: 8 kalan** — hepsi chat formatında (`contact_name`, `messages`).
+- **EN Data: 7 kalan** — `neurons`, `hairs`, `words`, ... (karışık kanal onaylı).
+
+## Ek güvenlik katmanı — içerik denetimi
+PR #131'deki `kind` kapısı **elle yazılmış etikete** güveniyordu; yanlış
+etiketlenmiş bir hikâye sessizce yayınlanabilirdi. İkinci kapı eklendi:
+- `NARRATIVE_TOKENS` = `SCENES, drawCharacter, drawPerson, caption, subtitle,
+  narrator, dialogue` — yalnızca narratif çizimlerde bulunur.
+- `narrative_tokens_found(folder)` → klasörün `index.html`'ini okur.
+- `is_animation(item)` → **iki kapı da açılmalı**: `kind` izinli + çizim narratif değil.
+- `pick_next()` yanlış etiketli hikâyeyi "declared 'simulation' but its drawing
+  is a narrated piece (SCENES, drawCharacter, caption)" mesajıyla atlar.
+- Testler: `tests/test_canvas_channel.py` 14 test (8 → 14).
+
+## Test sonucu
+**156 geçti, 1 skipped** (önceki: 150).
