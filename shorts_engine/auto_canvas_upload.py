@@ -50,6 +50,7 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
 ]
 
 DEFAULT_HISTORY_PATH = Path("shorts_engine/canvas_upload_history.json")
+CANVAS_ROOT = Path("canvas_shorts")
 
 # The Canvas channel is the animation channel: physics toys, puzzles and
 # satisfying loops. A narrated piece is a different kind of video, and it
@@ -57,6 +58,21 @@ DEFAULT_HISTORY_PATH = Path("shorts_engine/canvas_upload_history.json")
 # every queue entry so the mistake is caught here instead of by a viewer
 # who expected a physics toy and found a story instead.
 ALLOWED_KINDS = {"simulation", "puzzle", "battle"}
+
+# The declared kind is written by hand, so it can lie. These tokens only
+# appear in narrated pieces: a scene list that plays in order, a drawn
+# character, a caption. An animation on this channel has none of them.
+# Checking the drawing itself means a story cannot reach the channel
+# even if somebody labels it "simulation" by mistake.
+NARRATIVE_TOKENS = (
+    "SCENES",
+    "drawCharacter",
+    "drawPerson",
+    "caption",
+    "subtitle",
+    "narrator",
+    "dialogue",
+)
 
 
 def load_history(path: Path) -> list[dict[str, Any]]:
@@ -76,6 +92,31 @@ def is_canvas_kind(item: dict[str, Any]) -> bool:
     return item.get("kind") in ALLOWED_KINDS
 
 
+def narrative_tokens_found(folder: str) -> list[str]:
+    """Which narrative tokens the drawing of this folder contains.
+
+    A folder that does not exist has no tokens: an empty drawing is not
+    a story, and a missing file is a different problem to report.
+    """
+    path = CANVAS_ROOT / str(folder) / "index.html"
+    if not path.exists():
+        return []
+    source = path.read_text(encoding="utf-8", errors="ignore")
+    return [token for token in NARRATIVE_TOKENS if token in source]
+
+
+def is_animation(item: dict[str, Any]) -> bool:
+    """May this entry be published on the Canvas channel?
+
+    Two gates, and both have to open. The declared kind says what the
+    entry is meant to be; the drawing says what it actually is. A story
+    that is mislabelled as an animation is caught by the second gate.
+    """
+    if not is_canvas_kind(item):
+        return False
+    return not narrative_tokens_found(item.get("folder", ""))
+
+
 def pick_next(history: list[dict[str, Any]]) -> dict[str, Any] | None:
     done = {
         (entry["folder"], entry.get("seed"))
@@ -85,15 +126,27 @@ def pick_next(history: list[dict[str, Any]]) -> dict[str, Any] | None:
     for item in CANVAS_QUEUE:
         if (item["folder"], item["seed"]) in done:
             continue
-        if not is_canvas_kind(item):
+        if not is_animation(item):
             # Skipped, not failed: the run carries on with the next
             # entry and the channel keeps its rhythm.
-            logger.error(
-                "%s (seed=%s) is marked %r, which is not a Canvas animation. It is skipped.",
-                item.get("folder"),
-                item.get("seed"),
-                item.get("kind"),
-            )
+            kind = item.get("kind")
+            tokens = narrative_tokens_found(item.get("folder", ""))
+            if kind in ALLOWED_KINDS and tokens:
+                logger.error(
+                    "%s (seed=%s) is declared %r but its drawing is a narrated "
+                    "piece (%s). It is skipped.",
+                    item.get("folder"),
+                    item.get("seed"),
+                    kind,
+                    ", ".join(tokens),
+                )
+            else:
+                logger.error(
+                    "%s (seed=%s) is marked %r, which is not a Canvas animation. It is skipped.",
+                    item.get("folder"),
+                    item.get("seed"),
+                    kind,
+                )
             continue
         return item
     return None
