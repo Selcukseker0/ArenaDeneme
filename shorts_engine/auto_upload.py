@@ -80,6 +80,35 @@ def _quiz_thumbnail_hint(spec: Any, language: str = "tr") -> str:
     return ""
 
 
+def _voice_overlaps(video_path: Path) -> list[str]:
+    """The lines of the narration that are spoken at the same time."""
+    sidecar = video_path.with_suffix(".voice.json")
+    if not sidecar.exists():
+        return []
+    try:
+        report = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    lines = report.get("lines")
+    if not isinstance(lines, list):
+        return []
+
+    timed = sorted(
+        (line for line in lines if isinstance(line, dict) and line.get("duration_s")),
+        key=lambda line: float(line.get("start_s", 0.0)),
+    )
+    overlaps: list[str] = []
+    for earlier, later in zip(timed, timed[1:]):
+        start = float(later.get("start_s", 0.0))
+        end = float(earlier.get("start_s", 0.0)) + float(earlier.get("duration_s", 0.0))
+        if start < end - 0.05:
+            overlaps.append(
+                f"the {earlier.get('kind', '?')} line and the "
+                f"{later.get('kind', '?')} line are spoken at the same time"
+            )
+    return overlaps
+
+
 def _voice_lines(video_path: Path) -> list[dict[str, Any]]:
     """What the voice said, as the narrator wrote it down."""
     sidecar = video_path.with_suffix(".voice.json")
@@ -171,7 +200,13 @@ def main(argv: list[str] | None = None) -> int:
         + "\n",
         encoding="utf-8",
     )
-    if video_report.errors:
+    # Two voices at once are heard as one garbled voice. A video whose
+    # lines talk over each other is not ready to be published.
+    overlaps = _voice_overlaps(out)
+    for overlap in overlaps:
+        logger.error("%s: %s", out.name, overlap)
+
+    if video_report.errors or overlaps:
         logger.error(
             "%s did not pass the quality gate and is not published.",
             out.name,

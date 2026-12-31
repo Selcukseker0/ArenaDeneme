@@ -53,6 +53,68 @@ def probe_audio_duration(audio_path: Path, ffprobe_binary: str = "ffprobe") -> f
     raise RuntimeError(f"Could not determine duration for audio file: {audio_path}")
 
 
+def trim_silence(
+    audio_path: Path,
+    ffmpeg_binary: str = "ffmpeg",
+) -> float:
+    """Cut the silence at the start and the end of a spoken file.
+
+    The voice service sends the line with a pause before it and a pause
+    after it. Left in, every line is three seconds longer than the
+    words in it, and a video written to those timings is far too long
+    and its lines talk over each other.
+
+    The file is trimmed in place. When the trim cannot be done the file
+    is left as it is: a longer line is better than no line at all.
+
+    Returns the duration of the trimmed file.
+    """
+    filter_chain = (
+        "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB"
+        ":start_silence=0.02:stop_periods=1:stop_duration=0.2:stop_threshold=-50dB"
+        ":stop_silence=0.1:detection=rms"
+    )
+    trimmed = audio_path.with_name(f"{audio_path.stem}_trim{_audio_suffix(audio_path)}")
+    command = [
+        ffmpeg_binary,
+        "-y",
+        "-i",
+        str(audio_path),
+        "-af",
+        filter_chain,
+        "-c:a",
+        "libmp3lame",
+        "-b:a",
+        "48k",
+        str(trimmed),
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        logger.warning("Could not trim the silence: %s", exc)
+        return probe_audio_duration(audio_path)
+
+    if result.returncode != 0 or not trimmed.is_file() or trimmed.stat().st_size == 0:
+        logger.warning("Could not trim the silence, the line keeps its pauses.")
+        trimmed.unlink(missing_ok=True)
+        return probe_audio_duration(audio_path)
+
+    original = probe_audio_duration(audio_path)
+    new = probe_audio_duration(trimmed)
+    if new <= 0 or new >= original:
+        # Nothing was silence, so nothing is gained by trimming.
+        trimmed.unlink(missing_ok=True)
+        return original
+
+    trimmed.replace(audio_path)
+    logger.info("Trimmed %.2fs of silence: %.2fs -> %.2fs", original - new, original, new)
+    return new
+
+
+def _audio_suffix(path: Path) -> str:
+    return path.suffix or ".mp3"
+
+
 async def synthesize_speech(
     script: str,
     output_path: Path,
@@ -87,5 +149,6 @@ async def synthesize_speech(
         raise RuntimeError(f"TTS produced an empty or missing file: {output_path}")
 
     duration = probe_audio_duration(output_path, settings.ffprobe_binary)
+    duration = trim_silence(output_path, settings.ffmpeg_binary)
     logger.info("TTS complete: %.2f s (%d bytes)", duration, output_path.stat().st_size)
     return duration

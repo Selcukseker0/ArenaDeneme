@@ -46,6 +46,29 @@ OVERRUN_TOLERANCE_S = 0.45
 # The gap between two spoken lines, so the ear can separate them.
 LINE_GAP_S = 0.12
 
+# How fast each voice reads, and how much silence comes with every line.
+# The Turkish voice is slower than the English one, and both carry a
+# small pause at the start and at the end. The silence at the edges is
+# cut off before the line is measured, so only the words are counted.
+#
+#   length of a line = padding + words / words per second
+#
+# The estimate is deliberately on the generous side: a reveal that is a
+# little too long is harmless, an answer that is cut off is not. When the
+# voice turns out to be longer than the estimate, the video is made
+# again with the voice that was actually recorded.
+VOICE_PACE = {
+    "tr": (0.9, 2.5),
+    "en": (0.7, 2.7),
+}
+
+
+def estimate_line_seconds(text: str, language: str = "tr") -> float:
+    """How long a line takes to say, roughly."""
+    padding, rate = VOICE_PACE.get(language, VOICE_PACE["tr"])
+    words = len(str(text).split())
+    return padding + words / rate
+
 # How much of the end of the video belongs to the call to action.
 CTA_SLOT_S = 2.6
 
@@ -176,6 +199,246 @@ def _voice_block(spec: Any) -> dict[str, Any]:
     return dict(raw) if isinstance(raw, dict) else {}
 
 
+def spoken_answer_text(specs: Sequence[Any], index: int) -> str:
+    """The words that are said when an answer is revealed.
+
+    A pack that writes the line itself says exactly what it wants. When
+    it does not, the answer, its subtitle and the fact are said
+    together, so the fact belongs to the answer it explains.
+    """
+    spec = specs[index]
+    voice = _voice_block(spec)
+    answers = voice.get("answers")
+    spoken_by_hand = (
+        isinstance(answers, list)
+        and index < len(answers)
+        and bool(str(answers[index]).strip())
+    )
+    if spoken_by_hand:
+        return to_speech(str(answers[index]))
+
+    answer_text = str(getattr(spec, "answer", "") or "")
+    subtitle = str(getattr(spec, "answer_subtitle", "") or "")
+    if subtitle:
+        answer_text = f"{answer_text}. {subtitle}"
+
+    is_last = index == len(specs) - 1
+    fact = str(getattr(spec, "fact", "") or "")
+    facts = voice.get("facts")
+    if isinstance(facts, list) and index < len(facts):
+        fact = str(facts[index]) or fact
+    if fact and not is_last:
+        answer_text = f"{answer_text.rstrip(' .,!?:;-')}. {fact}"
+    return to_speech(answer_text)
+
+
+def spoken_question_text(specs: Sequence[Any], index: int) -> str:
+    """The words that are said when a question card appears."""
+    spec = specs[index]
+    voice = _voice_block(spec)
+    questions = voice.get("questions")
+    if isinstance(questions, list) and index < len(questions):
+        text = str(questions[index])
+        if text.strip():
+            return to_speech(text)
+    return to_speech(str(getattr(spec, "question", "") or ""))
+
+
+def spoken_hook_text(specs: Sequence[Any]) -> str:
+    """The words that open the video."""
+    voice = _voice_block(specs[0])
+    return to_speech(str(voice.get("hook") or getattr(specs[0], "hook", "") or ""))
+
+
+def spoken_cta_text(specs: Sequence[Any]) -> str:
+    """The words that close the video."""
+    voice = _voice_block(specs[-1])
+    return to_speech(str(voice.get("cta") or getattr(specs[-1], "cta", "") or ""))
+
+
+def measured_durations(video_path: Path) -> dict[str, Any]:
+    """How long each spoken line really took, read from the voice report.
+
+    The report is written next to the video when the voice is added. When
+    it is missing the measurements are unknown, and the estimates are
+    used instead.
+    """
+    sidecar = video_path.with_suffix(".voice.json")
+    if not sidecar.exists():
+        return {}
+    try:
+        report = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    lines = report.get("lines")
+    if not isinstance(lines, list):
+        return {}
+
+    measured: dict[str, Any] = {"questions": [], "answers": []}
+    for line in lines:
+        if not isinstance(line, dict):
+            continue
+        kind = str(line.get("kind", ""))
+        try:
+            duration = float(line.get("duration_s", 0.0))
+        except (TypeError, ValueError):
+            continue
+        if duration <= 0:
+            continue
+        if kind == "hook":
+            measured["hook"] = duration
+        elif kind == "cta":
+            measured["cta"] = duration
+        elif kind == "question":
+            measured["questions"].append(duration)
+        elif kind == "answer":
+            measured["answers"].append(duration)
+    return measured
+
+
+def voice_fits(video_path: Path) -> tuple[bool, str]:
+    """Whether the spoken lines sit neatly inside the video.
+
+    Two lines that are spoken at the same time are heard as one garbled
+    voice, and a line that runs past the end of the video is cut off in
+    the middle of a word.
+    """
+    sidecar = video_path.with_suffix(".voice.json")
+    if not sidecar.exists():
+        return True, ""
+    try:
+        report = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return True, ""
+
+    lines = [line for line in report.get("lines", []) if isinstance(line, dict)]
+    if not lines:
+        return True, ""
+
+    timed = sorted(
+        (line for line in lines if float(line.get("duration_s", 0.0)) > 0),
+        key=lambda line: float(line.get("start_s", 0.0)),
+    )
+    for earlier, later in zip(timed, timed[1:]):
+        start = float(later.get("start_s", 0.0))
+        end = float(earlier.get("start_s", 0.0)) + float(earlier.get("duration_s", 0.0))
+        if start < end - 0.05:
+            return (
+                False,
+                f"the {earlier.get('kind', '?')} line and the "
+                f"{later.get('kind', '?')} line are spoken at the same time",
+            )
+
+    last = timed[-1]
+    end = float(last.get("start_s", 0.0)) + float(last.get("duration_s", 0.0))
+    try:
+        total = float(report.get("total_s", 0.0))
+    except (TypeError, ValueError):
+        total = 0.0
+    if total > 0 and end > total + 0.05:
+        return False, f"the {last.get('kind', '?')} line runs past the end of the video"
+    return True, ""
+
+
+def fit_specs_to_voice(
+    specs: Sequence[Any],
+    language: str = "",
+    measured: dict[str, Any] | None = None,
+) -> list[Any]:
+    """Give every question enough room for the words that belong to it.
+
+    The video is laid out in three parts: the question card, the hops of
+    the countdown, and the answer card. The voice needs room in each of
+    them. When the words are longer than the room, the room is made
+    longer: the answer card stays up until the answer has been said, and
+    the reveal waits until the question has been finished.
+
+    Without this the answer starts while the question is still being
+    read, and the two voices talk over each other.
+    """
+    if not specs:
+        return []
+
+    lang = (language or str(getattr(specs[0], "language", "") or "tr")).lower() or "tr"
+    known = measured or {}
+
+    def _length(kind: str, index: int, text: str) -> float:
+        """How long a line takes, measured when it is known."""
+        if kind == "hook" and known.get("hook"):
+            return float(known["hook"])
+        if kind == "cta" and known.get("cta"):
+            return float(known["cta"])
+        bucket = known.get(f"{kind}s")
+        if isinstance(bucket, list) and index < len(bucket) and bucket[index]:
+            return float(bucket[index])
+        return estimate_line_seconds(text, lang)
+
+    # The call to action is said over the last answer card.
+    cta_len = _length("cta", 0, spoken_cta_text(specs))
+
+    fitted: list[Any] = []
+    # When the voice is free to say the next thing.
+    voice_free_at = _length("hook", 0, spoken_hook_text(specs))
+    # When the first card of the video is on the screen.
+    quiz_start = float(getattr(specs[0], "hook_s", 0.0)) if getattr(specs[0], "hook", "") else 0.0
+
+    for index, spec in enumerate(specs):
+        hops = max(0, len(getattr(spec, "nodes", []) or []) - 1)
+        intro = float(spec.intro_s)
+        reveal_natural = (
+            intro
+            + hops * (float(spec.step_s) + float(spec.hold_s))
+            + float(spec.hold_s)
+            + float(spec.countdown_s)
+        )
+
+        question_len = _length("question", index, spoken_question_text(specs, index))
+        answer_len = _length("answer", index, spoken_answer_text(specs, index))
+
+        # The question is spoken when its card appears, unless the hook
+        # is still being read.
+        question_start = max(quiz_start + intro + 0.25, voice_free_at)
+        question_end = question_start + question_len
+
+        # The reveal cannot come before the question has been finished.
+        reveal_start = max(quiz_start + reveal_natural, question_end + 0.15)
+        delay = reveal_start - (quiz_start + reveal_natural)
+
+        # The answer card stays up until the answer has been said. The
+        # last answer also carries the call to action, so it stays up
+        # for both.
+        answer_window = answer_len + 0.4
+        if index == len(specs) - 1:
+            answer_window += cta_len + 0.3
+        reveal_s = max(float(spec.reveal_s), delay + answer_window)
+
+        new_spec = replace(spec, reveal_s=reveal_s)
+        fitted.append(new_spec)
+
+        answer_end = reveal_start + answer_len
+        voice_free_at = answer_end + 0.1
+        quiz_start += float(spec.total_duration_s) + (reveal_s - float(spec.reveal_s))
+
+    return fitted
+
+
+def find_overlaps(lines: Sequence[Any]) -> list[tuple[str, str]]:
+    """The pairs of lines that are spoken at the same time.
+
+    Two voices at once are heard as one garbled voice, so a video with
+    an overlap is not ready to be published.
+    """
+    timed = sorted(
+        (line for line in lines if getattr(line, "duration_s", 0.0) > 0),
+        key=lambda line: line.start_s,
+    )
+    overlaps: list[tuple[str, str]] = []
+    for earlier, later in zip(timed, timed[1:]):
+        if later.start_s < earlier.start_s + earlier.duration_s - 0.05:
+            overlaps.append((str(earlier.kind), str(later.kind)))
+    return overlaps
+
+
 def build_plan(
     specs: Sequence[Any],
     total_s: float,
@@ -190,13 +453,12 @@ def build_plan(
     if not specs:
         return NarrationPlan(lines=[], total_s=total_s)
 
-    voice = _voice_block(specs[0])
     lines: list[NarrationLine] = []
 
     # --- the hook card, which opens the video ---
-    hook_text = str(voice.get("hook") or getattr(specs[0], "hook", "") or "")
+    hook_text = spoken_hook_text(specs)
     if hook_text:
-        spoken = to_speech(hook_text)
+        spoken = hook_text
         if spoken:
             lines.append(
                 NarrationLine(
@@ -216,13 +478,7 @@ def build_plan(
         total_duration = float(spec.total_duration_s)
 
         # The question card is on screen from the first frame of the quiz.
-        question_text = ""
-        questions = voice.get("questions")
-        if isinstance(questions, list) and index < len(questions):
-            question_text = str(questions[index])
-        if not question_text:
-            question_text = str(getattr(spec, "question", "") or "")
-        spoken = to_speech(question_text)
+        spoken = spoken_question_text(specs, index)
         if spoken:
             lines.append(
                 NarrationLine(
@@ -246,30 +502,7 @@ def build_plan(
         last_reveal_start = quiz_start + reveal_start
         is_last = index == len(specs) - 1
 
-        answer_text = ""
-        answers = voice.get("answers")
-        spoken_by_hand = False
-        if isinstance(answers, list) and index < len(answers):
-            answer_text = str(answers[index])
-            spoken_by_hand = True
-        if not answer_text:
-            answer_text = str(getattr(spec, "answer", "") or "")
-            subtitle = str(getattr(spec, "answer_subtitle", "") or "")
-            if subtitle:
-                answer_text = f"{answer_text}. {subtitle}"
-
-        # The fact belongs to the answer, so it is spoken with it: one
-        # sentence, said while the answer card is on the screen. A pack
-        # that writes the line itself says exactly what it wants.
-        if not spoken_by_hand:
-            fact = str(getattr(spec, "fact", "") or "")
-            facts = voice.get("facts")
-            if isinstance(facts, list) and index < len(facts):
-                fact = str(facts[index]) or fact
-            if fact and not is_last:
-                answer_text = f"{answer_text.rstrip(' .,!?:;-')}. {fact}"
-
-        spoken = to_speech(answer_text)
+        spoken = spoken_answer_text(specs, index)
         if spoken:
             lines.append(
                 NarrationLine(
@@ -288,8 +521,7 @@ def build_plan(
     # The call to action starts when the last answer is shown, so the
     # viewer is asked to comment once they know their score.
     cta_start = max(0.0, last_reveal_start)
-    cta_text = str(voice.get("cta") or getattr(specs[-1], "cta", "") or "")
-    spoken = to_speech(cta_text)
+    spoken = spoken_cta_text(specs)
     if spoken:
         lines.append(
             NarrationLine(
@@ -328,9 +560,21 @@ def schedule(plan: NarrationPlan) -> list[NarrationLine]:
             if line.optional:
                 logger.info("Dropping the %s line, it does not fit.", line.kind)
                 continue
-            # A line that has to be heard may start a little earlier.
-            start = max(0.0, line.latest_end_s - line.duration_s)
+            # A line that has to be heard starts as early as it may, but
+            # never before the line before it has finished: two voices at
+            # once are worse than a late answer.
+            start = max(
+                cursor,
+                min(round(line.start_s, 3), line.latest_end_s - line.duration_s),
+                0.0,
+            )
             end = start + line.duration_s
+            if end > line.latest_end_s + OVERRUN_TOLERANCE_S:
+                logger.info(
+                    "The %s line runs past its slot by %.1fs.",
+                    line.kind,
+                    end - line.latest_end_s,
+                )
         placed.append(
             NarrationLine(
                 start_s=start,
@@ -544,6 +788,7 @@ def narrate_pack(
             {"kind": line.kind, "start_s": round(line.start_s, 2), "duration_s": round(line.duration_s, 2), "text": line.text}
             for line in plan.lines
         ],
+        total_s=total_s,
     )
     logger.info("The video now has a spoken narration.")
     return video_path
@@ -555,6 +800,7 @@ def _write_voice_report(
     failed: bool,
     reason: str,
     lines: list[dict[str, Any]] | None = None,
+    total_s: float = 0.0,
 ) -> None:
     """Write down what the voice did, next to the video.
 
@@ -565,6 +811,7 @@ def _write_voice_report(
         "narrated": narrated,
         "failed": failed,
         "reason": reason,
+        "total_s": round(total_s, 2),
         "lines": lines or [],
     }
     sidecar = video_path.with_suffix(".voice.json")
