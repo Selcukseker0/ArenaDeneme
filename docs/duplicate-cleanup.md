@@ -23,6 +23,39 @@ Kanaldaki aynı videonun birden fazla kopyasını bulup `private` yapan araç:
 > şablonu kullanıyordu ("FUTBOL #1 | 3 Zor Soru!"), bu yüzden iki farklı bölüm
 > aynı başlığı taşıyor, tek bir bölüm ise iki farklı başlıkla yayınlanmıştı.
 
+## Token 7 gün sonra ölüyor — kalıcı çözüm
+
+OAuth uygulaması Google Cloud Console'da **"Testing"** yayın durumundaysa
+Google, test kullanıcılarına verilen refresh token'ları **7 gün sonra** sona
+eridir. Belirti şudur:
+
+```
+google.auth.exceptions.RefreshError: invalid_grant: Token has been expired or revoked.
+```
+
+Bu, ağ hatası değil ve tekrar denemekle düzelmez; token'ın yenilenmesi
+gerekir. Kalıcı çözüm:
+
+1. Google Cloud Console → **APIs & Services → OAuth consent screen**
+2. **Publish app** → **In production**
+3. *Ancak bundan sonra* onay verip token'ları yenile.
+
+> **Sıra önemli.** Uygulama "Testing" durumundayken verilen onaylar 7 günlük
+> token üretir; durumu "In production"a çevirdikten sonra **yeniden onay**
+> almak gerekir, çünkü eski token'lar kendi sürelerini doldurur. Önce
+> "Publish app", sonra onay — tersi hâlde bir hafta sonra aynı sorun tekrar
+> eder.
+
+"Testing" durumundayken token'lar 7 günde bir ölürse uygulama yalnızca kendi
+kullanıcıları için çalışır. YouTube Data API `youtube.upload` ve
+`youtube.force-ssl` kapsamları hassas kapsamdır; "In production"a geçtikten
+sonra doğrulanmamış uygulama uyarısı çıkabilir. Bu uyarı tek kullanıcılı
+kendi projede sorun değildir, ancak doğrulama istenirse kapsamları
+Google Cloud Console'da tanımlamanız gerekir.
+
+Haftalık `token_health.yml` koşusu bu yüzden var: token öldüğünde sessizce
+kalmaz, rapor `shorts_engine/health_report.json` dosyasına düşer.
+
 ## Token gereksinimi
 
 Araç kanalın videolarını listeleyip görünürlüğü değiştirebilmelidir; bu için
@@ -97,9 +130,18 @@ http://localhost:8765/?code=4/0AeanS0b...&scope=...
 gh workflow run authorise_channel.yml --ref main -f channel=en-data -f code="4/0AeanS0b..."
 ```
 
-Workflow kodu takas eder, kapsamları doğrular ve **temizliği aynı job içinde
-çalıştırır** (kopyaları `private` yapar, history'yi günceller). Önizlemek
-isterseniz `-f action=dry-run` ekleyin.
+Workflow kodu takas eder ve kapsamları doğrular. `action` girdisi ne yapılacağını
+belirler:
+
+| `action` | Ne olur |
+|---|---|
+| `skip` (varsayılan) | **Sadece token yenilenir**, kanalın videolarına dokunulmaz |
+| `dry-run` | Kopyalar listelenir, hiçbiri gizlenmez |
+| `clean` | Kopyalar `private` yapılır, history güncellenir |
+
+`tr-story` ve `canvas` için **`skip` kullanılır**: bu kanallarda doğrulanmış
+duplicate yok, temizlik yapılmayacak. `en-data` ve `tr` için önce `dry-run`,
+sonra `clean` çalıştırılır.
 
 `include_granted_scopes` kullanıldığı için **tek onay, aynı Google hesabına
 ait tüm kanalları birden kapsar** — dört kanal için dört ayrı tarayıcı turu
