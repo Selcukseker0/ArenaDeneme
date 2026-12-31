@@ -28,7 +28,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from shorts_engine.services.youtube_client import (  # noqa: E402
     MANAGE_SCOPES,
     TokenRevokedError,
+    TokenScopeError,
     build_youtube_service,
+    list_own_videos,
 )
 from shorts_engine.config import load_settings  # noqa: E402
 from shorts_engine.token_utils import parse_token_text  # noqa: E402
@@ -72,9 +74,16 @@ def check_channel(name: str, token_path: Path) -> dict[str, Any]:
         from dataclasses import replace
 
         cfg = replace(cfg, token_path=token_path)
-        build_youtube_service(cfg, scopes=MANAGE_SCOPES)
+        service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
+        # A real API call: building the service proves nothing, only a
+        # request with the manage scope shows whether the token carries it.
+        list_own_videos(service, max_results=1)
     except TokenRevokedError as exc:
         record["status"] = "revoked"
+        record["detail"] = str(exc)[:400]
+        return record
+    except TokenScopeError as exc:
+        record["status"] = "scope-limited"
         record["detail"] = str(exc)[:400]
         return record
     except Exception as exc:  # noqa: BLE001 - report, never crash the check
@@ -89,6 +98,13 @@ def check_channel(name: str, token_path: Path) -> dict[str, Any]:
         elif "invalid_grant" in message:
             record["status"] = "revoked"
             record["detail"] = f"The refresh token was rejected: {message}"[:400]
+        elif "insufficient authentication scopes" in message or "403" in message:
+            record["status"] = "scope-limited"
+            record["detail"] = (
+                "The API refused the request: the token does not carry the "
+                "manage scope. It can upload, but it cannot list, hide or "
+                "retitle videos."
+            )
         else:
             record["status"] = "error"
             record["detail"] = message[:400]

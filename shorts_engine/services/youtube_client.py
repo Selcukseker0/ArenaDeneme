@@ -38,6 +38,15 @@ class TokenRevokedError(RuntimeError):
     """
 
 
+class TokenScopeError(RuntimeError):
+    """The token works, but it was never granted the requested scopes.
+
+    A refresh token can only be upgraded to scopes the user consented to.
+    Asking for ``youtube.force-ssl`` on a token that was created without it
+    fails with ``invalid_scope`` at the token endpoint.
+    """
+
+
 def load_credentials(token_path: Path, scopes: Sequence[str] | None = None) -> Credentials:
     """Load OAuth2 credentials from ``token.json`` and refresh headlessly.
 
@@ -80,6 +89,14 @@ def load_credentials(token_path: Path, scopes: Sequence[str] | None = None) -> C
         try:
             creds.refresh(Request())
         except RefreshError as exc:
+            if "invalid_scope" in str(exc):
+                raise TokenScopeError(
+                    "The token was never granted the scopes that were requested "
+                    f"({exc}). Re-authorise the channel and approve the wider "
+                    "scopes, then publish the new token:\n"
+                    "  python -m shorts_engine.auth_setup --channel <channel>\n"
+                    "  python -m shorts_engine.auth_setup --publish --channel <channel>"
+                ) from exc
             raise TokenRevokedError(
                 "The refresh token for this channel has expired or been revoked "
                 f"({exc}). Re-authorise the channel and publish the new token:\n"
