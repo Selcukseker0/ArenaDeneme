@@ -44,17 +44,17 @@
       "bigFormat": "comma",
       "result": "Dry carbon mass",
       "tone": "shock",
-      "caption": "They weigh about twelve million tons combined"
+      "caption": "Their bodies hold twelve million tons of carbon"
     },
     {
       "start": 15.0,
       "end": 20.0,
       "tag": "MORE THAN",
       "bigFrom": 0,
-      "bigTo": 100,
-      "bigSuffix": "% BIRDS",
+      "bigTo": 20,
+      "bigSuffix": " QUADRILLION ANTS",
       "bigFormat": "int",
-      "result": "Wild birds & mammals",
+      "result": "More than birds & mammals",
       "tone": "shock",
       "caption": "More than all wild birds and mammals combined"
     },

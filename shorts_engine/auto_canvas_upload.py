@@ -30,6 +30,7 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
     {"folder": "video6_growing_ball", "seed": 33, "title": "Her Sekmede Büyüyen Top! #shorts", "desc": "Kaç sekmede patlayacak?\n\n#shorts #satisfying #physics #simulation"},
     {"folder": "video7_color_test", "seed": 99, "title": "Seviye 4'ü Geçen Sadece %1! #shorts", "desc": "Farklı rengi 3 saniyede bulabilir misin?\n\n#shorts #eyetest #quiz #challenge"},
     {"folder": "video8_falling_sand", "seed": 55, "title": "Renkli Kum Fiziği (ASMR) #shorts", "desc": "Rahatlatıcı fizik simülasyonu!\n\n#shorts #asmr #satisfying #sand"},
+    {"folder": "video9_vector_story", "seed": 77, "title": "Mühendis 50.000$ İstifa Etti! #shorts", "desc": "Şirketi kurtarmak yerine 50.000 dolar eğitime harcadı! Sonuna kadar izle!\n\n#shorts #hikaye #animasyon #vektor #kurgu"},
     # --- Batch 2 (Yeni Oyun + Yeni Seed'ler) ---
     {"folder": "video10_agar_battle", "seed": 2026, "title": "Rengini Seç! Hangisi Herkesi Yutacak? #shorts", "desc": "Kırmızı vs Mavi vs Sarı vs Yeşil! Sona kalan arenayı kazanıyor! Tarafını yoruma yaz!\n\n#shorts #battle #simulation #satisfying"},
     {"folder": "video1_multiplying_balls", "seed": 777, "title": "Kaos Modu: 1 Top 10.000'e Çıkıyor! #shorts", "desc": "Bu sefer çok daha hızlı patlıyor! Sonuna kadar izle!\n\n#shorts #satisfying #simulation #physics"},

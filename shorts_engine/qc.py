@@ -32,17 +32,22 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-# The shape of a Short.
+# The shape of a Short. The canvas videos are drawn at a smaller size
+# and the quiz videos at a larger one; both are nine by sixteen.
 EXPECTED_WIDTH = 1080
 EXPECTED_HEIGHT = 1920
+CANVAS_WIDTH = 720
+CANVAS_HEIGHT = 1280
 EXPECTED_FPS = 30
 
 # The length that holds a viewer.
 MIN_DURATION_S = 24.0
 MAX_DURATION_S = 55.0
 
-# The sound must be there and must be audible.
+# The sound must be there and must be audible. A format that only has
+# sound effects between the words of the screen is quieter.
 MIN_MEAN_VOLUME_DB = -38.0
+MIN_MEAN_VOLUME_DB_QUIET = -45.0
 REQUIRED_SAMPLE_RATE = 44100
 REQUIRED_AUDIO_CODEC = "aac"
 
@@ -211,6 +216,9 @@ def inspect_video(
     path: Path,
     ffmpeg_binary: str,
     ffprobe_binary: str = "",
+    min_duration_s: float = MIN_DURATION_S,
+    max_duration_s: float = MAX_DURATION_S,
+    min_mean_volume_db: float = MIN_MEAN_VOLUME_DB,
 ) -> VideoReport:
     """Read a finished video and say what is wrong with it."""
     report = VideoReport(path=path.as_posix())
@@ -253,31 +261,35 @@ def inspect_video(
     except (TypeError, ValueError):
         report.duration_s = 0.0
 
-    if (report.width, report.height) != (EXPECTED_WIDTH, EXPECTED_HEIGHT):
+    expected_shapes = {
+        (EXPECTED_WIDTH, EXPECTED_HEIGHT),
+        (CANVAS_WIDTH, CANVAS_HEIGHT),
+    }
+    if (report.width, report.height) not in expected_shapes:
         report.problems.append(
             VideoProblem(
                 "error",
                 f"The picture is {report.width}x{report.height}; a Short must be "
-                f"{EXPECTED_WIDTH}x{EXPECTED_HEIGHT}.",
+                f"{EXPECTED_WIDTH}x{EXPECTED_HEIGHT} or {CANVAS_WIDTH}x{CANVAS_HEIGHT}.",
             )
         )
     if report.fps and abs(report.fps - EXPECTED_FPS) > 1:
         report.problems.append(
             VideoProblem("error", f"The picture runs at {report.fps:.0f} fps, not {EXPECTED_FPS}.")
         )
-    if report.duration_s < MIN_DURATION_S:
+    if report.duration_s < min_duration_s:
         report.problems.append(
             VideoProblem(
                 "error",
-                f"The video is {report.duration_s:.1f}s long; under {MIN_DURATION_S:.0f}s "
+                f"The video is {report.duration_s:.1f}s long; under {min_duration_s:.0f}s "
                 "it is over before the question is read.",
             )
         )
-    if report.duration_s > MAX_DURATION_S:
+    if report.duration_s > max_duration_s:
         report.problems.append(
             VideoProblem(
                 "error",
-                f"The video is {report.duration_s:.1f}s long; over {MAX_DURATION_S:.0f}s "
+                f"The video is {report.duration_s:.1f}s long; over {max_duration_s:.0f}s "
                 "it is over before the end.",
             )
         )
@@ -308,7 +320,7 @@ def inspect_video(
             report.problems.append(
                 VideoProblem("warning", "The loudness of the sound track could not be measured.")
             )
-        elif report.mean_volume_db < MIN_MEAN_VOLUME_DB:
+        elif report.mean_volume_db < min_mean_volume_db:
             report.problems.append(
                 VideoProblem(
                     "error",
@@ -340,9 +352,24 @@ def check_video(
     ffmpeg_binary: str,
     ffprobe_binary: str = "",
     expect_narration: bool = False,
+    min_duration_s: float = MIN_DURATION_S,
+    max_duration_s: float = MAX_DURATION_S,
+    min_mean_volume_db: float = MIN_MEAN_VOLUME_DB,
 ) -> VideoReport:
-    """Read a finished video and check it against the rules of the channel."""
-    report = inspect_video(path, ffmpeg_binary, ffprobe_binary)
+    """Read a finished video and check it against the rules of the channel.
+
+    The rules are not the same for every format. A quiz is a question
+    with an answer and needs thirty seconds and a voice; a chat story is
+    a conversation and needs fifteen seconds of text and a little sound.
+    """
+    report = inspect_video(
+        path,
+        ffmpeg_binary,
+        ffprobe_binary,
+        min_duration_s=min_duration_s,
+        max_duration_s=max_duration_s,
+        min_mean_volume_db=min_mean_volume_db,
+    )
     sidecar = _voice_sidecar(path)
     if expect_narration and not report.narrated:
         if sidecar.exists():

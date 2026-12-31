@@ -24,3 +24,10 @@ shorts_engine/client_secret*.json
 # Written by the authorise workflow, published on purpose with `git add -f`
 authorise_url.txt
 authorise_fingerprint.txt
+
+# Puppeteer bagimliliklari (yeniden indirilir)
+canvas_shorts/node_modules/
+canvas_shorts/*/_frames/
+canvas_shorts/*/audio.wav
+canvas_shorts/*/events.json
+canvas_shorts/*/*.mp4

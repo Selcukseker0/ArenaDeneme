@@ -381,11 +381,23 @@ def render_chat_story(spec: ChatStorySpec, output_path: Path, ffmpeg_binary: str
 
             # Ending twist overlay
             if cur_t >= total_s - spec.outro_s and spec.ending:
-                overlay = Image.new("RGBA", (w, h), (0, 0, 0, 170))
+                overlay = Image.new("RGBA", (w, h), (0, 0, 0, 205))
                 img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
                 draw = ImageDraw.Draw(img)
-                end_lines = _wrap_text(draw, spec.ending, font_end, w - 140)
-                ey = h // 2 - (len(end_lines) * 68) // 2
+                end_lines = _wrap_text(draw, spec.ending, font_end, w - 200)
+                # The twist stands on its own card. Without it the words
+                # sit on top of the chat and neither can be read.
+                box_h = len(end_lines) * 68 + 72
+                box_w = min(w - 80, 780)
+                box_y = h // 2 - box_h // 2
+                draw.rounded_rectangle(
+                    (w // 2 - box_w // 2, box_y, w // 2 + box_w // 2, box_y + box_h),
+                    radius=36,
+                    fill=(14, 24, 48),
+                    outline=(250, 204, 21),
+                    width=5,
+                )
+                ey = box_y + 36
                 for li, ln in enumerate(end_lines):
                     draw.text((w // 2, ey + li * 68), ln, font=font_end, fill=(250, 204, 21), anchor="mm")
 

@@ -80,6 +80,19 @@ def _quiz_thumbnail_hint(spec: Any, language: str = "tr") -> str:
     return ""
 
 
+def _voice_lines(video_path: Path) -> list[dict[str, Any]]:
+    """What the voice said, as the narrator wrote it down."""
+    sidecar = video_path.with_suffix(".voice.json")
+    if not sidecar.exists():
+        return []
+    try:
+        report = json.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    lines = report.get("lines")
+    return lines if isinstance(lines, list) else []
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Upload the next unuploaded Orbit Quiz pack.")
     parser.add_argument("--channel", choices=["tr", "en"], default="tr")
@@ -149,6 +162,7 @@ def main(argv: list[str] | None = None) -> int:
                 "fps": video_report.fps,
                 "narrated": video_report.narrated,
                 "mean_volume_db": video_report.mean_volume_db,
+                "voice_lines": _voice_lines(out),
                 "problems": [str(p) for p in video_report.problems],
             },
             ensure_ascii=False,
