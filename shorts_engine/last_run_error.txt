@@ -28,12 +28,13 @@
     {
       "channel": "tr-story",
       "token_path": "shorts_engine/token_story.json",
-      "status": "revoked",
+      "status": "ok",
       "scopes": [
-        "https://www.googleapis.com/auth/youtube.upload"
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube.force-ssl"
       ],
-      "fingerprint": "40a72c080acd7ff8",
-      "detail": "The refresh token for this channel has expired or been revoked (('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). Re-authorise the channel and publish the new token:\n  python -m shorts_engine.auth_setup --channel <channel>\n  python -m shorts_engine.auth_setup --publish --channel <channel>"
+      "fingerprint": "d2d0982c935214bb",
+      "detail": "The token refreshes and carries the manage scope."
     },
     {
       "channel": "canvas",
@@ -48,9 +49,6 @@
   ]
 }
 
-!! tr-story: revoked - The refresh token for this channel has expired or been revoked (('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). Re-authorise the channel and publish the new token:
-  python -m shorts_engine.auth_setup --channel <channel>
-  python -m shorts_engine.auth_setup --publish --channel <channel>
 !! canvas: scope-limited - The token was never granted the scopes that were requested (('invalid_scope: Bad Request', {'error': 'invalid_scope', 'error_description': 'Bad Request'})). Re-authorise the channel and approve the wider scopes, then publish the new token:
   python -m shorts_engine.auth_setup --channel <channel>
   python -m shorts_engine.auth_setup --publish --channel <channel>
