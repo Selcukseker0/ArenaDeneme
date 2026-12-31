@@ -1,59 +1,59 @@
 {
-  "pack": "shorts_engine/examples/packs/futbol_17_dokuz_numara.json",
-  "video": "shorts_engine/output/auto_tr_futbol_17_dokuz_numara.mp4",
-  "summary": "auto_tr_futbol_17_dokuz_numara.mp4: 37.1s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
-  "duration_s": 37.11,
+  "pack": "shorts_engine/examples/packs/futbol_18_dokuz_numara_b.json",
+  "video": "shorts_engine/output/auto_tr_futbol_18_dokuz_numara_b.mp4",
+  "summary": "auto_tr_futbol_18_dokuz_numara_b.mp4: 41.1s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 41.1,
   "width": 1080,
   "height": 1920,
   "fps": 30.0,
   "narrated": true,
-  "mean_volume_db": -19.0,
+  "mean_volume_db": -19.2,
   "voice_lines": [
     {
       "kind": "hook",
       "start_s": 0.0,
-      "duration_s": 2.56,
-      "text": "Üç efsanevi dokuz numarayı kaçta tanıyorsun"
+      "duration_s": 3.04,
+      "text": "Üç efsanevi dokuz numarayı üçte üç yapabilir misin"
     },
     {
       "kind": "question",
-      "start_s": 2.68,
-      "duration_s": 3.21,
-      "text": "Bomber. Almanya'nın efsanesi"
+      "start_s": 3.16,
+      "duration_s": 1.63,
+      "text": "Arjantin'in eski gol kralı"
     },
     {
       "kind": "answer",
-      "start_s": 6.95,
-      "duration_s": 3.95,
-      "text": "Gerd Müller. Bayern'in en golcü oyuncusu"
+      "start_s": 9.45,
+      "duration_s": 4.47,
+      "text": "Gabriel Batistuta. Arjantin'in en golcü oyuncusuydu"
     },
     {
       "kind": "question",
-      "start_s": 11.55,
-      "duration_s": 2.78,
-      "text": "Fenomeno. Üç dünya kupası"
+      "start_s": 14.57,
+      "duration_s": 1.25,
+      "text": "Uruguay'nın gol kralı"
     },
     {
       "kind": "answer",
-      "start_s": 19.25,
-      "duration_s": 3.97,
-      "text": "Ronaldo Nazário. Üç kez dünya kupası kazandı"
+      "start_s": 21.02,
+      "duration_s": 4.62,
+      "text": "Luis Suárez. 2014'te Premier Lig gol kralı oldu"
     },
     {
       "kind": "question",
-      "start_s": 23.87,
-      "duration_s": 1.35,
-      "text": "İngiltere'nin gol kralı"
+      "start_s": 26.29,
+      "duration_s": 1.72,
+      "text": "Afrika'nın ilk Ballon d'Or'u"
     },
     {
       "kind": "answer",
-      "start_s": 29.07,
-      "duration_s": 4.27,
-      "text": "Alan Shearer. Premier Lig'in tüm zamanlar gol kralı"
+      "start_s": 32.74,
+      "duration_s": 4.59,
+      "text": "George Weah. Ballon d'Or'u kazanan ilk Afrika oyuncusu"
     },
     {
       "kind": "cta",
-      "start_s": 33.46,
+      "start_s": 37.45,
       "duration_s": 3.05,
       "text": "Üçte kaç yaptın? Yoruma yaz"
     }
