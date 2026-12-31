@@ -2,6 +2,11 @@ name: Check channel token health
 
 on:
   workflow_dispatch:
+  schedule:
+    # Weekly, Monday morning. A refresh token in an OAuth app that is still
+    # in the "testing" publishing status dies after seven days, so a channel
+    # can go quiet without anyone noticing until a pipeline fails.
+    - cron: "0 8 * * 1"
 
 permissions:
   contents: write
