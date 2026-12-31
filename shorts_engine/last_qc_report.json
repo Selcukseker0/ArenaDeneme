@@ -1,61 +1,61 @@
 {
-  "pack": "shorts_engine/examples/packs/en/en_football_11_pl.json",
-  "video": "shorts_engine/output/auto_en_en_football_11_pl.mp4",
-  "summary": "auto_en_en_football_11_pl.mp4: 38.6s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
-  "duration_s": 38.64,
+  "pack": "shorts_engine/examples/packs/futbol_17_dokuz_numara.json",
+  "video": "shorts_engine/output/auto_tr_futbol_17_dokuz_numara.mp4",
+  "summary": "auto_tr_futbol_17_dokuz_numara.mp4: 37.1s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 37.11,
   "width": 1080,
   "height": 1920,
   "fps": 30.0,
   "narrated": true,
-  "mean_volume_db": -22.6,
+  "mean_volume_db": -19.0,
   "voice_lines": [
     {
       "kind": "hook",
       "start_s": 0.0,
-      "duration_s": 1.85,
-      "text": "3 Premier League Legends - Score"
+      "duration_s": 2.56,
+      "text": "Üç efsanevi dokuz numarayı kaçta tanıyorsun"
     },
     {
       "kind": "question",
-      "start_s": 1.97,
-      "duration_s": 0.95,
-      "text": "Belgian magician"
+      "start_s": 2.68,
+      "duration_s": 3.21,
+      "text": "Bomber. Almanya'nın efsanesi"
     },
     {
       "kind": "answer",
-      "start_s": 7.3,
-      "duration_s": 5.7,
-      "text": "Eden Hazard. Belgium, Winger. Chelsea Player of the Year 4 times"
+      "start_s": 6.95,
+      "duration_s": 3.95,
+      "text": "Gerd Müller. Bayern'in en golcü oyuncusu"
     },
     {
       "kind": "question",
-      "start_s": 13.25,
-      "duration_s": 1.09,
-      "text": "Algerian wizard"
+      "start_s": 11.55,
+      "duration_s": 2.78,
+      "text": "Fenomeno. Üç dünya kupası"
     },
     {
       "kind": "answer",
-      "start_s": 18.42,
-      "duration_s": 6.08,
-      "text": "Riyad Mahrez. Algeria, Winger. Won the PL with Leicester & City"
+      "start_s": 19.25,
+      "duration_s": 3.97,
+      "text": "Ronaldo Nazário. Üç kez dünya kupası kazandı"
     },
     {
       "kind": "question",
-      "start_s": 24.75,
-      "duration_s": 1.15,
-      "text": "Senegalese rocket"
+      "start_s": 23.87,
+      "duration_s": 1.35,
+      "text": "İngiltere'nin gol kralı"
     },
     {
       "kind": "answer",
-      "start_s": 31.4,
-      "duration_s": 3.23,
-      "text": "Sadio Mané. Senegal, Forward"
+      "start_s": 29.07,
+      "duration_s": 4.27,
+      "text": "Alan Shearer. Premier Lig'in tüm zamanlar gol kralı"
     },
     {
       "kind": "cta",
-      "start_s": 34.75,
-      "duration_s": 2.57,
-      "text": "Premier League quiz! Score"
+      "start_s": 33.46,
+      "duration_s": 3.05,
+      "text": "Üçte kaç yaptın? Yoruma yaz"
     }
   ],
   "problems": []
