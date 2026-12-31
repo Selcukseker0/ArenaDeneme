@@ -30,14 +30,14 @@
     {
       "channel": "tr-story",
       "token_path": "shorts_engine/token_story.json",
-      "status": "wrong-channel",
+      "status": "ok",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.upload",
         "https://www.googleapis.com/auth/youtube.force-ssl"
       ],
-      "fingerprint": "d2d0982c935214bb",
-      "detail": "The token belongs to @selcukseker1471 but this channel is @selcukseker4503. Authorise again and pick @selcukseker4503 in the channel picker.",
-      "actual_channel": "selcukseker1471"
+      "fingerprint": "34c9399e1769e60f",
+      "detail": "The token refreshes and carries the manage scope.",
+      "actual_channel": "selcukseker4503"
     },
     {
       "channel": "canvas",
@@ -52,7 +52,6 @@
   ]
 }
 
-!! tr-story: wrong-channel - The token belongs to @selcukseker1471 but this channel is @selcukseker4503. Authorise again and pick @selcukseker4503 in the channel picker.
 !! canvas: scope-limited - The token was never granted the scopes that were requested (('invalid_scope: Bad Request', {'error': 'invalid_scope', 'error_description': 'Bad Request'})). Re-authorise the channel and approve the wider scopes, then publish the new token:
   python -m shorts_engine.auth_setup --channel <channel>
   python -m shorts_engine.auth_setup --publish --channel <channel>

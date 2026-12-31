@@ -27,14 +27,14 @@
     {
       "channel": "tr-story",
       "token_path": "shorts_engine/token_story.json",
-      "status": "wrong-channel",
+      "status": "ok",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.upload",
         "https://www.googleapis.com/auth/youtube.force-ssl"
       ],
-      "fingerprint": "d2d0982c935214bb",
-      "detail": "The token belongs to @selcukseker1471 but this channel is @selcukseker4503. Authorise again and pick @selcukseker4503 in the channel picker.",
-      "actual_channel": "selcukseker1471"
+      "fingerprint": "34c9399e1769e60f",
+      "detail": "The token refreshes and carries the manage scope.",
+      "actual_channel": "selcukseker4503"
     },
     {
       "channel": "canvas",
