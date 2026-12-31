@@ -1299,3 +1299,10 @@ class ReauthorisationWorkflowTests(unittest.TestCase):
             with self.assertRaises(RuntimeError) as caught:
                 authorise_channel.exchange_code("4/0Atest", "client", "secret")
         self.assertIn("invalid_grant", str(caught.exception))
+
+    def test_an_encoded_code_is_decoded_before_the_exchange(self) -> None:
+        """4%2F0A... in the address bar is still one code."""
+        from shorts_engine import authorise_channel
+
+        self.assertEqual(authorise_channel.decode_code("4%2F0AeanS0b"), "4/0AeanS0b")
+        self.assertEqual(authorise_channel.decode_code("4/0AeanS0b"), "4/0AeanS0b")
