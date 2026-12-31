@@ -1,0 +1,121 @@
+{
+    "series": "MOVIES #18",
+    "language": "en",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "Drop your score in the comments!",
+    "hook": "3 FILMS EVERYONE SHOULD SEE - HOW MANY?",
+    "voice": {
+        "hook": "Three films everyone should see. How many did you get?",
+        "questions": [
+            "The Shawshank Redemption.",
+            "Travelling back in time with a DeLorean.",
+            "The cult sci-fi with a robot out to save Earth."
+        ],
+        "answers": [
+            "The Shawshank Redemption. The prison drama.",
+            "Back to the Future. The time travel classic.",
+            "Alien. The Ridley Scott horror classic."
+        ],
+        "cta": "Drop your score in the comments!"
+    },
+    "quizzes": [
+        {
+            "title": "WHAT IS THIS FILM?",
+            "question": "The Shawshank Redemption.",
+            "answer": "THE SHAWSHANK REDEMPTION",
+            "answer_subtitle": "USA - Drama",
+            "fact": "One of the highest rated films of all time!",
+            "difficulty": "4/10",
+            "nodes": [
+                {
+                    "label": "1994",
+                    "sublabel": "FRANK DARABONT",
+                    "color": "#111827",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "MAINE",
+                    "sublabel": "PRISON",
+                    "color": "#94a3b8",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "HOPE",
+                    "sublabel": "ESCAPE",
+                    "color": "#16a34a",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHAT IS THIS FILM?",
+            "question": "Travelling back in time with a DeLorean.",
+            "answer": "BACK TO THE FUTURE",
+            "answer_subtitle": "USA - Sci-Fi",
+            "fact": "The trilogy starred Michael J. Fox!",
+            "difficulty": "3/10",
+            "nodes": [
+                {
+                    "label": "1985",
+                    "sublabel": "ROBERT ZEMECKIS",
+                    "color": "#111827",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "1985",
+                    "sublabel": "HILL VALLEY",
+                    "color": "#f97316",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "88 MPH",
+                    "sublabel": "DE LOREAN",
+                    "color": "#38bdf8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHAT IS THIS FILM?",
+            "question": "The cult sci-fi with a robot out to save Earth.",
+            "answer": "ALIEN",
+            "answer_subtitle": "USA - Horror",
+            "fact": "Sigourney Weaver starred as Ripley!",
+            "difficulty": "4/10",
+            "nodes": [
+                {
+                    "label": "1979",
+                    "sublabel": "RIDLEY SCOTT",
+                    "color": "#111827",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "SPACE",
+                    "sublabel": "NOSTROMO",
+                    "color": "#94a3b8",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "XENOMORPH",
+                    "sublabel": "FACEHUGGER",
+                    "color": "#16a34a",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        }
+    ]
+}

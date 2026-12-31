@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>İpucu Makinesi</title>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'42',10)>>>0)||42;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  // A machine that gives three clues, one at a time, and hides the
+  // answer until the very end.
+  const ITEMS=[
+    {name:'PİYANO',clues:['98 tuş','Çıngırak gibi','Kara ve beyaz']},
+    {name:'ŞEMSİYE',clues:['Yağmurda açılır','Kemik gibi sap','Yuvarlak şemsiye']},
+    {name:'PİL',clues:['Küçük cepte','Bitince biter','1,5 volt']},
+    {name:'LİSTE',clues: ['Numaralı kağıt','Alışveriş için','Kredi kartı gibi']},
+    {name:'TEL',clutes:null,clues:['Uzun bir kablo','Kulağa girer','Yıldız çıkar']},
+  ];
+  const pick=ITEMS[Math.floor(rand()*ITEMS.length)];
+  const slotX=360, slotY=430, slotR=190;
+  const BAR_MIN=-Math.PI/2, BAR_MAX=BAR_MIN+Math.PI*1.35;
+  let t=0,unlocked=false;
+  window.__AUDIO_EVENTS=[];
+  function step(){
+    t+=DT;
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(W/2,430,30,W/2,430,560);
+    bg.addColorStop(0,'rgba(250,204,21,0.16)'); bg.addColorStop(1,'transparent');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
+    ctx.fillText('İPUCU MAKİNESİ',W/2,120);
+    ctx.fillStyle='#fbbf24'; ctx.font='bold 24px system-ui,sans-serif';
+    ctx.fillText('ÜÇ İPUCU, TEK CEVAP',W/2,168);
+    // The dial turns a little with every clue it gives.
+    const cluesGiven=Math.min(3,Math.floor(t/4.6));
+    const target=BAR_MIN+(BAR_MAX-BAR_MIN)*(cluesGiven/3);
+    const angle=target+Math.sin(t*3)*0.02;
+    ctx.strokeStyle='rgba(248,250,252,0.16)'; ctx.lineWidth=20;
+    ctx.beginPath(); ctx.arc(slotX,slotY,slotR,BAR_MIN,BAR_MAX); ctx.stroke();
+    ctx.strokeStyle='#fbbf24'; ctx.lineWidth=20; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(slotX,slotY,slotR,BAR_MIN,angle); ctx.stroke();
+    ctx.fillStyle='rgba(248,250,252,0.10)';
+    ctx.beginPath(); ctx.arc(slotX,slotY,slotR-44,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 30px system-ui,sans-serif';
+    if(cluesGiven>=3){
+      ctx.fillStyle='#fbbf24'; ctx.font='bold 58px system-ui,sans-serif';
+      ctx.fillText(pick.name,slotX,slotY+18);
+      if(!unlocked){unlocked=true;window.__AUDIO_EVENTS.push({t,type:'ding'});}
+    }else{
+      ctx.fillStyle='#fbbf24'; ctx.font='bold 120px system-ui,sans-serif';
+      ctx.fillText('?',slotX,slotY+42);
+    }
+    for(let i=0;i<3;i++){
+      const shown=i<cluesGiven;
+      const y=760+i*96;
+      ctx.textAlign='left';
+      ctx.fillStyle=shown?'#38bdf8':'rgba(148,163,184,0.35)';
+      ctx.font='bold 32px system-ui,sans-serif';
+      ctx.fillText((i+1)+'.',70,y);
+      ctx.fillStyle=shown?'#f8fafc':'rgba(148,163,184,0.30)';
+      ctx.font='bold 30px system-ui,sans-serif';
+      ctx.fillText(shown?pick.clues[i]:'— — —',120,y);
+    }
+    ctx.textAlign='center';
+    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1080,W-140,12);
+    ctx.fillStyle='#fbbf24'; ctx.fillRect(70,1080,(W-140)*Math.min(1,t/TOTAL_S),12);
+    ctx.fillStyle='#64748b'; ctx.font='bold 22px system-ui,sans-serif';
+    ctx.fillText('CEVABI SEN BİLİYORSUN',W/2,1150);
+  }
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>

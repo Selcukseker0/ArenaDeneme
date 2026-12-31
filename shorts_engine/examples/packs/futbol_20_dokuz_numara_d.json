@@ -1,0 +1,124 @@
+{
+    "series": "FUTBOL",
+    "language": "tr",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "3'te kaç yaptın? Yoruma yaz!",
+    "hook": "3 EFSANEVİ 9 NUMARAYI KAÇ/3 TANIYORSUN?",
+    "hold": true,
+    "use_winner_hook": true,
+    "winner_hook_subject": "9 NUMARAYI",
+    "voice": {
+        "hook": "Üç efsanevi dokuz numarayı kaçta tanıyorsun?",
+        "questions": [
+            "Kuzey İrlandalı efsane.",
+            "Galler'in rekor kıran golcüsü.",
+            "Totteham'ın efsane forveti."
+        ],
+        "answers": [
+            "George Best. Manchester United'ın yıldızı.",
+            "Ian Rush. Liverpool'ın tüm zamanlar gol kralı.",
+            "Les Ferdinand. İngiltere'nin eski gol kralı."
+        ],
+        "cta": "Üçte kaç yaptın? Yoruma yaz."
+    },
+    "quizzes": [
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "Kuzey İrlandalı efsane.",
+            "answer": "GEORGE BEST",
+            "answer_subtitle": "Kuzey İrlanda • Kanat",
+            "fact": "17 yaşında debut etti, 9 numarayı bir kez giydi ve gol attı!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "MAN UTD",
+                    "sublabel": "1963–1974",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "FULHAM",
+                    "sublabel": "1976–1977",
+                    "color": "#f8fafc",
+                    "color2": "#dc2626",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "K. IRLANDA",
+                    "sublabel": "1964–1977",
+                    "color": "#16a34a",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "Galler'in rekor kıran golcüsü.",
+            "answer": "IAN RUSH",
+            "answer_subtitle": "Galler • Forvet",
+            "fact": "Liverpool'da 346 gol attı, ilk İngiliz Avrupa Altın Ayakkabı sahibi!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "CHESTER",
+                    "sublabel": "1978–1980",
+                    "color": "#eab308",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "LIVERPOOL",
+                    "sublabel": "1980–1996",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "JUWENTUS",
+                    "sublabel": "1986–1988",
+                    "color": "#f8fafc",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                }
+            ]
+        },
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "Totteham'ın efsane forveti.",
+            "answer": "LES FERDINAND",
+            "answer_subtitle": "İngiltere • Forvet",
+            "fact": "Shearer'ın 9 numarasını ona bırakmasıyla Premier Lig'e geçti!",
+            "difficulty": "7/10",
+            "nodes": [
+                {
+                    "label": "QPR",
+                    "sublabel": "1990–1993",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "TOTTENHAM",
+                    "sublabel": "1993–1997",
+                    "color": "#f8fafc",
+                    "color2": "#1d4ed8",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "İNGTERE",
+                    "sublabel": "1990–2002",
+                    "color": "#f8fafc",
+                    "color2": "#dc2626",
+                    "stripe": "vertical"
+                }
+            ]
+        }
+    ]
+}

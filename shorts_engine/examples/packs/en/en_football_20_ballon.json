@@ -1,0 +1,121 @@
+{
+    "series": "FOOTY #20",
+    "language": "en",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "Drop your score in the comments!",
+    "hook": "3 BALLON D'OR WINNERS - CAN YOU GET 3/3?",
+    "voice": {
+        "hook": "Three Ballon d'Or winners. How many did you get?",
+        "questions": [
+            "The only African to win the Ballon d'Or.",
+            "The Brazilian winner of the 2007 award.",
+            "The Italian who won it twice with AC Milan."
+        ],
+        "answers": [
+            "George Weah. The Liberian striker.",
+            "Kaka. The Brazilian playmaker of AC Milan.",
+            "Andrea Pirlo. The Italian midfielder."
+        ],
+        "cta": "Drop your score in the comments!"
+    },
+    "quizzes": [
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "The only African to win the Ballon d'Or.",
+            "answer": "GEORGE WEAH",
+            "answer_subtitle": "Liberia - Forward",
+            "fact": "Won it in 1995 with Paris Saint-Germain!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "MONACO",
+                    "sublabel": "1988–1992",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "PARIS SG",
+                    "sublabel": "1992–1995",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "AC MILAN",
+                    "sublabel": "1995–1999",
+                    "color": "#dc2626",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "The Brazilian winner of the 2007 award.",
+            "answer": "KAKÁ",
+            "answer_subtitle": "Brazil - Midfielder",
+            "fact": "Won it while playing for AC Milan!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "SAO PAULO",
+                    "sublabel": "2001–2002",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "AC MILAN",
+                    "sublabel": "2003–2007",
+                    "color": "#dc2626",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "REAL MADRID",
+                    "sublabel": "2007–2012",
+                    "color": "#f8fafc",
+                    "color2": "#eab308",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "The Italian who won it twice with AC Milan.",
+            "answer": "ANDREA PIRLO",
+            "answer_subtitle": "Italy - Midfielder",
+            "fact": "Won the Champions League twice with AC Milan!",
+            "difficulty": "5/10",
+            "nodes": [
+                {
+                    "label": "BRESCIA",
+                    "sublabel": "1995–1999",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "AC MILAN",
+                    "sublabel": "1999–2011",
+                    "color": "#dc2626",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "JUVENTUS",
+                    "sublabel": "2011–2015",
+                    "color": "#f8fafc",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                }
+            ]
+        }
+    ]
+}

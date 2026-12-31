@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><title>How Many Hairs Do You Lose Every Day?</title>
+  <style>html,body{margin:0;width:720px;height:1280px;background:#0b0f19;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+(() => {
+  const W=1080,H=1920,canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  const DATA = {"title": "How Many Hairs Do You Lose Every Day?", "fps": 30, "duration": 25.0, "palette": {"bg": "#0b0f19", "surface": "#151c2e", "text": "#f8fafc", "muted": "#94a3b8", "normal": "#38bdf8", "shock": "#fb7185"}, "sources": ["Scalp hair count: BioNumbers (Flindt and Springer, 2006) puts the average human scalp at about 100,000 hairs.", "Body hair: the Canadian Dermatology Association counts roughly 5 million hair follicles over the whole body.", "Colour: blondes average around 150,000 scalp hairs, redheads around 90,000.", "Shedding: 50 to 100 hairs are lost every day; the follicle is not gone, only the hair."], "scenes": [{"start": 0.0, "end": 5.0, "tag": "ON YOUR SCALP", "bigFrom": 0, "bigTo": 100000, "bigSuffix": " HAIRS", "bigFormat": "comma", "result": "HOW MANY HAIRS?", "tone": "shock", "caption": "Your scalp holds about a hundred thousand hairs"}, {"start": 5.0, "end": 10.0, "tag": "EVERY DAY", "bigFrom": 50, "bigTo": 100, "bigSuffix": " HAIRS", "bigFormat": "int", "result": "Fall out", "tone": "normal", "caption": "Fifty to a hundred hairs fall out every single day"}, {"start": 10.0, "end": 15.0, "tag": "BLONDES", "bigFrom": 0, "bigTo": 150000, "bigSuffix": " HAIRS", "bigFormat": "comma", "result": "The most", "tone": "normal", "caption": "Blondes have the most, a hundred and fifty thousand"}, {"start": 15.0, "end": 20.0, "tag": "REDHEADS", "bigFrom": 0, "bigTo": 90000, "bigSuffix": " HAIRS", "bigFormat": "comma", "result": "The fewest", "tone": "shock", "caption": "Redheads have the fewest, ninety thousand"}, {"start": 20.0, "end": 25.0, "tag": "WHOLE BODY", "bigFrom": 0, "bigTo": 5000000, "bigSuffix": " HAIRS", "bigFormat": "comma", "result": "Over your body", "tone": "normal", "caption": "Five million hair follicles over your whole body"}]};
+  let currentT=0;
+  const easeOut=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
+  const fmt=(v,f)=>f==='comma'?Math.round(v).toLocaleString('en-US'):String(Math.round(v));
+  function drawRing(cx,cy,lt,accent,progress){
+    ctx.save(); ctx.translate(cx,cy);
+    ctx.strokeStyle='rgba(255,255,255,0.10)'; ctx.lineWidth=26;
+    ctx.beginPath(); ctx.arc(0,0,220,0,Math.PI*2); ctx.stroke();
+    const g=ctx.createLinearGradient(-220,-220,220,220);
+    g.addColorStop(0,'#f8fafc'); g.addColorStop(1,accent);
+    ctx.strokeStyle=g; ctx.lineWidth=26; ctx.lineCap='round';
+    ctx.shadowColor=accent; ctx.shadowBlur=30;
+    const ang=-Math.PI/2+Math.PI*2*progress;
+    ctx.beginPath(); ctx.arc(0,0,220,-Math.PI/2,ang); ctx.stroke();
+    ctx.shadowBlur=0;
+    // Orbiting spark
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.arc(Math.cos(ang)*220,Math.sin(ang)*220,18,0,Math.PI*2); ctx.fill();
+    // Center pulse
+    const pulse=52+Math.sin(lt*4)*8;
+    ctx.fillStyle=accent+'33'; ctx.beginPath(); ctx.arc(0,0,pulse*1.8,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=accent; ctx.beginPath(); ctx.arc(0,0,pulse,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  // The biggest word in a video is the number. It has to fit on the
+  // canvas: a number that runs off the edge is a mistake the viewer
+  // sees in the first second.
+  function fitFont(text, maxWidth, weight, basePx, minPx) {
+    let px = basePx;
+    ctx.font = `${weight} ${px}px system-ui, sans-serif`;
+    while (px > minPx && ctx.measureText(text).width > maxWidth) {
+      px -= 2;
+      ctx.font = `${weight} ${px}px system-ui, sans-serif`;
+    }
+    return `${weight} ${px}px system-ui, sans-serif`;
+  }
+  function drawCaption(text,lt,dur,accent,pal){
+    const words=text.split(' '),active=Math.min(words.length-1,Math.floor((lt/Math.max(0.5,dur))*words.length));
+    const lines=[]; for(let i=0;i<words.length;i+=4) lines.push(words.slice(i,i+4));
+    ctx.font='800 56px system-ui'; ctx.textBaseline='middle';
+    const sy=1400-(lines.length-1)*40; let gi=0;
+    for(let li=0;li<lines.length;li++){
+      const line=lines[li];
+      // A line that is too wide is made smaller rather than cut off.
+      ctx.font=fitFont(line.join(' '),W-90,800,56,24);
+      const ws=line.map(w=>ctx.measureText(w+' ').width),tot=ws.reduce((a,b)=>a+b,0);
+      let x=W/2-tot/2;
+      for(let wi=0;wi<line.length;wi++){
+        ctx.fillStyle=gi===active?accent:pal.text; ctx.textAlign='left'; ctx.fillText(line[wi],x,sy+li*80);
+        x+=ws[wi]; gi++;
+      }
+    }
+  }
+  function render(t){
+    currentT=t; const pal=DATA.palette;
+    const sc=DATA.scenes.find(s=>t>=s.start&&t<s.end)||DATA.scenes[DATA.scenes.length-1];
+    const dur=sc.end-sc.start,lt=Math.max(0,t-sc.start),accent=sc.tone==='shock'?pal.shock:pal.normal;
+    ctx.fillStyle=pal.bg; ctx.fillRect(0,0,W,H);
+    const g=ctx.createRadialGradient(W/2,900,40,W/2,900,560); g.addColorStop(0,accent+'30'); g.addColorStop(1,'transparent');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center'; ctx.fillStyle=accent;
+    ctx.font=fitFont(sc.tag,W-80,800,34,18); ctx.fillText(sc.tag,W/2,210);
+    const val=sc.bigFrom+(sc.bigTo-sc.bigFrom)*easeOut(lt/1.1);
+    const big=fmt(val,sc.bigFormat)+sc.bigSuffix;
+    ctx.fillStyle=pal.text; ctx.font=fitFont(big,W-70,900,98,30); ctx.fillText(big,W/2,360);
+    ctx.fillStyle=pal.muted; ctx.font=fitFont(sc.result,W-80,700,50,20); ctx.fillText(sc.result,W/2,455);
+    const p=Math.min(1,0.18+(t/DATA.duration)*0.82);
+    drawRing(W/2,900,lt,accent,p);
+    drawCaption(sc.caption,lt,dur,accent,pal);
+    ctx.fillStyle='rgba(255,255,255,0.12)'; ctx.fillRect(90,1590,W-180,10);
+    ctx.fillStyle=accent; ctx.fillRect(90,1590,(W-180)*Math.min(1,t/DATA.duration),10);
+  }
+  window.__renderAt=render; window.__stepFrame=()=>render(currentT+1/DATA.fps);
+  window.__AUDIO_EVENTS=DATA.scenes.map((s,i)=>({t:s.start+0.05,type:i===0?'ding':(s.tone==='shock'?'boom':'whoosh')}));
+  window.__FPS = DATA.fps; window.__TOTAL_FRAMES=Math.round(DATA.duration*DATA.fps); render(0);
+})();
+</script>
+</body>
+</html>

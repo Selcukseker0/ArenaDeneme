@@ -41,6 +41,13 @@ FOLDERS = [
     "data_shorts_ants",
     "data_shorts_lightyear",
     "data_shorts_emails",
+    "data_shorts_neurons",
+    "data_shorts_hairs",
+    "data_shorts_words",
+    "data_shorts_birds",
+    "data_shorts_bloodcells",
+    "data_shorts_trees",
+    "data_shorts_sand",
 ]
 
 VOICE = "en-US-AndrewMultilingualNeural"

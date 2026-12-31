@@ -39,6 +39,15 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
     {"folder": "video4_territory_war", "seed": 999, "title": "Büyük Renk Savaşı #2 — Kimin Takımı Kazanır? #shorts", "desc": "Kırmızı vs Mavi vs Sarı vs Yeşil! Tarafını seç!\n\n#shorts #simulation #battle #satisfying"},
     {"folder": "video5_polyrhythm", "seed": 88, "title": "Hipnotik Sarkaç Dalgası (Kulaklıkla İzle) #shorts", "desc": "16 sarkaç kusursuz uyuma nasıl giriyor?\n\n#shorts #asmr #polyrhythm #satisfying"},
     {"folder": "video6_growing_ball", "seed": 512, "title": "Top Her Çarpmada Büyürse Ne Olur? #shorts", "desc": "Çember ne kadar dayanabilecek?\n\n#shorts #physics #simulation #satisfying"},
+    # --- Batch 3 (Yeni Animasyonlar) ---
+    {"folder": "video11_bilmece_topu", "seed": 42, "title": "Bilmece Topu: 6 Top, 6 Cevap! #shorts", "desc": "Her top bir ipucu veriyor. Hangi rengi seçeceksin? Cevabını yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
+    {"folder": "video11_bilmece_topu", "seed": 777, "title": "Bilmece Topu: Bu Sefer 6 Farklı İpucu! #shorts", "desc": "Sıralama değişti. Bu kez daha zor! Kaç tanesini bilirsin?\n\n#shorts #bulmaca #quiz #challenge"},
+    {"folder": "video12_ters_dondurucu", "seed": 108, "title": "Ters Döndürücü: En Son Kim Düşer? #shorts", "desc": "Halkalar ters yönde dönüyor. Top ilk nerede yere düşer? Yorumlara yaz!\n\n#shorts #bulmaca #simulation #challenge"},
+    {"folder": "video12_ters_dondurucu", "seed": 404, "title": "Ters Döndürücü #2: Halkalar Karıştı! #shorts", "desc": "Bu sefer halkalar farklı hızda dönüyor. Sonucu tahmin edebilir misin?\n\n#shorts #bulmaca #simulation #challenge"},
+    {"folder": "video13_mikro_dunya", "seed": 21, "title": "Mikro Dünya: Hangi Hücre Bölünecek? #shorts", "desc": "90 hücre bir alanda dolaşıyor. Bölünen hangisi? Cevabını yoruma yaz!\n\n#shorts #bilim #simulasyon #eğitim"},
+    {"folder": "video13_mikro_dunya", "seed": 999, "title": "Mikro Dünya #2: Bu Sefer 90 Hücre Daha! #shorts", "desc": "Mikroskobun altında yeni bir kare. Kaç hücre bölünecek?\n\n#shorts #bilim #simulasyon #eğitim"},
+    {"folder": "video14_ipucu_makinesi", "seed": 55, "title": "İpucu Makinesi: 3 İpucu, 1 Cevap! #shorts", "desc": "Makine üç ipucu veriyor. Sen de bilirsen yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
+    {"folder": "video14_ipucu_makinesi", "seed": 314, "title": "İpucu Makinesi #2: Bu Sefer Başka Nesne! #shorts", "desc": "Yeni nesne, yeni ipuçları. Dial her turda biraz daha dönüyor.\n\n#shorts #bulmaca #quiz #challenge"},
 ]
 
 DEFAULT_HISTORY_PATH = Path("shorts_engine/canvas_upload_history.json")

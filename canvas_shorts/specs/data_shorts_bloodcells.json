@@ -1,0 +1,82 @@
+{
+  "title": "How Many Blood Cells Do You Replace Every Second?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#fb7185"
+  },
+  "sources": [
+    "Production rate: MedlinePlus Genetics and the National Library of Medicine state that the body makes about 2 million red blood cells every second, around 200 billion a day.",
+    "Lifespan: a red blood cell circulates for about 120 days before macrophages in the spleen and liver clear it.",
+    "Death rate: macrophages engulf roughly 5 million erythrocytes every second, and the 120-day lifespan gives the same figure by calculation.",
+    "Share of all cells: a 2016 Weizmann Institute census put red blood cells at 84% of all the cells in the body.",
+    "Iron: about 25 mg of iron a day is needed for new red cells, and around 90% of it is recycled rather than eaten."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "CELL FACTORY",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " BODY",
+      "bigFormat": "int",
+      "result": "HOW FAST?",
+      "tone": "shock",
+      "caption": "How many blood cells do you replace every second?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "NEW RED CELLS",
+      "bigFrom": 0,
+      "bigTo": 2,
+      "bigSuffix": " MILLION/SEC",
+      "bigFormat": "int",
+      "result": "Made in the marrow",
+      "tone": "normal",
+      "caption": "Two million new red blood cells every second"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "EVERY DAY",
+      "bigFrom": 0,
+      "bigTo": 200,
+      "bigSuffix": " BILLION",
+      "bigFormat": "int",
+      "result": "A day of churn",
+      "tone": "normal",
+      "caption": "Two hundred billion cells replaced every day"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "HOW LONG THEY LAST",
+      "bigFrom": 0,
+      "bigTo": 120,
+      "bigSuffix": " DAYS",
+      "bigFormat": "int",
+      "result": "Then they are gone",
+      "tone": "normal",
+      "caption": "Each one lives for about one hundred twenty days"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "SHARE OF ALL CELLS",
+      "bigFrom": 0,
+      "bigTo": 84,
+      "bigSuffix": " %",
+      "bigFormat": "int",
+      "result": "Most of you is blood",
+      "tone": "shock",
+      "caption": "Red blood cells are eighty four percent of your cells"
+    }
+  ]
+}

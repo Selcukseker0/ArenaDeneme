@@ -70,3 +70,82 @@
 - `shorts_engine/qc.py` — çakışma ve kesik satır denetimi.
 - `shorts_engine/delete_video.py` — video silme aracı.
 - `tests/test_voice_timing.py` — 12 ses zamanlaması testi.
+
+---
+
+# Oturum Durumu — 2026-12-22 (kuyruk doldurma)
+
+## Bu oturumda yapılan iş
+
+### 1. TR A/B ölçümü kirlenmesin diye "hold" mekanizması
+- `shorts_engine/auto_upload.py` → `is_on_hold()`: `"hold": true` taşıyan paket seçimden çıkarılır, uploader onu atlar.
+- `shorts_engine/release_packs.py`: karar verildiğinde bekleyiş kaldırılır ve kazanan başlık formatı hook'a yazılır.
+  - `python -m shorts_engine.release_packs --winner a|b` → `3 EFSANEVİ {subject} KAÇ/3 TANIYORSUN?` / `3 EFSANEVİ {subject} - 3/3 Yapabilir misin?`
+  - `python -m shorts_engine.release_packs --all` → yalnız beklemeyi kaldırır.
+- **Düzeltilen hata:** `subject.lower()` Türkçe büyük/küçük harf kuralını bozuyordu ("9 NUMARAYI" → "9 numarayi"). `turkish_lower()` eklendi; çeviri `.lower()`'dan **önce** yapılıyor, yoksa "I" çoktan "i" olmuş olur.
+- Test: `tests/test_hold_release.py` (14 test).
+
+### 2. Yeni TR Quiz paketleri (3 adet, hepsi hold'lu)
+| Dosya | Cevaplar | Not |
+|---|---|---|
+| `futbol_19_dokuz_numara_c.json` | Van Basten / Hugo Sánchez / Paolo Rossi | 9 numara teması, `hold: true` |
+| `futbol_20_dokuz_numara_d.json` | George Best / Ian Rush / Les Ferdinand | `hold: true` |
+| `futbol_21_dokuz_numara_e.json` | Cristiano Ronaldo / Ronaldo Nazário / Batistuta | `hold: true` |
+- Üçü de `"use_winner_hook": true`, `"winner_hook_subject": "9 NUMARAYI"`.
+- **Doğrulama:** 47 pack, 0 error, 0 warning.
+- **Not:** A/B ölçümü bitene kadar bu paketler yayınlanmaz; ölçüm en az **2027-01-02 16:50 UTC**'den önce temizlenmez.
+
+### 3. EN Quiz için 6 yeni paket
+`en_football_18_playmakers`, `en_football_19_expensive`, `en_football_20_ballon`,
+`en_sport_11_nba2`, `en_sport_12_f1legends`, `en_mix_18_movies2`.
+- EN kuyruğu 17 → **23** paket. 6 kullanılmamış paket normal scheduled akışta kullanılacak.
+
+### 4. TR Story: 8 yeni bölüm
+- `kapi_goruntusu/part1..4.json` — güvenlik kamerası serisi (4 bölüm).
+- `standalone/eski_telefon.json` — çekmecedeki eski telefon çaldı.
+- `standalone/otel_odasi.json` — otelde oda benim adıma.
+- `standalone/eski_arkadas.json` — eski arkadaş hatırlatmadığı bir geceden bahsetti.
+- `standalone/eski_gunluk.json` — ikinci el masanın çekmecesinde günlük.
+- **`SERIES_ORDER` düzeltildi:** `kapi_goruntusu` eklenmeden seri hiç seçilmiyordu.
+- **Semantik benzersizlik:** `kilit_icin_ses` (kilit kodu) `daire4` kilit/anahtar temasıyla, `eski_kisi` (numara) `ters_kapi` ile örtüştüğü için ikisi de değiştirildi.
+- **Türkçe karakter düzeltmesi:** yeni dosyalarda ASCII kalmış "kapiyi ac / once / yil" gibi yazımlar düzeltildi.
+- **Doğrulama:** 29 episode'ın tamamı render oldu (1080x1920, ses var, 18–27 sn); kare görüntüsünde Türkçe karakterler doğru.
+
+### 5. Canvas: 4 yeni animasyon
+`video11_bilmece_topu`, `video12_ters_dondurucu`, `video13_mikro_dunya`, `video14_ipucu_makinesi`.
+- Queue 16 → **24** kayıt; her animasyon için iki seed.
+- **Düzeltme:** `video13`'te "HANGİ HÜCRE BÖLÜNECEK?" çerçeveden taşıyordu. `drawFit()` eklendi (font küçülür, konum kırpılır, arkasına koyu zemin gelir); alt metinler de aynı muameleyi aldı.
+- `canvas_shorts/render.js` artık standart `PUPPETEER_EXECUTABLE_PATH` değişkenini destekliyor (CI'da değişmez, yerelde başka bir tarayıcı kullanılabilir).
+
+### 6. EN Data: 7 yeni konu
+| Klasör | Yeni soru | Ana rakam |
+|---|---|---|
+| `data_shorts_neurons` | How Many Neurons Are in Your Brain? | 86 milyar |
+| `data_shorts_hairs` | How Many Hairs Do You Lose Every Day? | 100.000 / 50–100 gün |
+| `data_shorts_words` | How Many Words Do You Speak Every Day? | 16.000 gün |
+| `data_shorts_birds` | How Many Bird Species Are There? | 9.700 tür |
+| `data_shorts_bloodcells` | How Many Blood Cells Do You Replace Every Second? | 2 milyon/sn |
+| `data_shorts_trees` | How Many Trees Have We Cut Down? | 3,04 trilyon, %46 kayıp |
+| `data_shorts_sand` | How Long to Count Every Grain of Sand? | 237 milyar yıl |
+- **Sorular yeniden yazıldı:** "Dünyada kaç X var?" kalıbı `ants` videosuyla örtüşüyordu; artık yedi sorunun da biçimi farklı.
+- **Yanlış veri düzeltildi:** kum spec'indeki "yıldızlar kumdan 26 kat fazla" iddiası kaynaklarda desteklenmiyor (modeller 20:1 ile 10.000:1 arasında) → sahne çıkarıldı.
+- **Süre kapısı:** iki caption 5 saniyeye sığmıyordu (`birds` sahne 5, `sand` sahne 4) → yeniden yazıldı.
+- **Doğrulama:** 7 klasörün tamamı render oldu; `data.json` ↔ `index.html` eşleşiyor; spec kontrolü "sound".
+
+## Otomatik yayınlama — değişiklik yok
+- Native GitHub `schedule:` **eklenmedi**. Mevcut cron-job.org → `workflow_dispatch` akışı aynen korundu.
+- Program: Quiz 07:00/13:00, Data 08:00/14:00, Story 09:00/15:00, Canvas 11:00/17:00 UTC.
+- Rutin işler elle tek tek tetiklenmedi.
+
+## Doğrulama
+- Testler: **142 geçti, 1 skipped** (128 → 142; 14 yeni hold/release testi).
+- Quiz validator: **47 pack, 0 error, 0 warning**.
+- Render: 8 TR Story + 4 Canvas + 7 EN Data yerelde üretildi ve görsel olarak kontrol edildi.
+- Edge-TTS yerelde çalışmıyor (`speech.platform.bing.com` ağ kısıtı) → EN Data voiceover CI'da üretilecek.
+
+## Sıradaki adımlar
+1. **TR upload'larını tut.** A/B ölçümü bitene kadar TR Quiz paketi yayınlama; ölçüm en az 2027-01-02 16:50 UTC'den sonra değerlendirilsin.
+2. A/B sonucu netleşince `python -m shorts_engine.release_packs --winner a|b` çalıştır → bekleyen 3 TR paketi kazanan formatla yayına girer.
+3. TR Story kuyruğu 8 bölüm hazır; cron-job.org 09:00/15:00 akışı bunları sırayla alacak.
+4. Canvas kuyruğu 24 kayıt; yeni 4 animasyon 11:00/17:00'de sıraya girecek.
+5. EN Data kuyruğu 19 kayıt; 7 yeni konu voiceover sonrası yayınlanacak.

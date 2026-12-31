@@ -1,0 +1,63 @@
+{
+  "contact_name": "Kamera 04",
+  "contact_status": "çevrimdışı",
+  "title": "5. katın deposunda benim eski kameram vardı #shorts",
+  "hook": "DEPODA BENİM ESKİ KAMERAM VARDI",
+  "teaser": "Kendi kameram",
+  "ending": "Kamerayı ben yönlendiriyordum. Ama ben değildim.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.5,
+  "hook_s": 1.8,
+  "messages": [
+    {
+      "sender": "me",
+      "text": "Depoda bir kamera var. Benim kameram.",
+      "time": "03:36",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "them",
+      "text": "Senin kameran burada ne arıyor?",
+      "time": "03:36",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "Ben bunu 3 yıl once satmistim.",
+      "time": "03:37",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "them",
+      "text": "Sattığın kişinin adı ne?",
+      "time": "03:37",
+      "typing_s": 1.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "...",
+      "time": "03:38",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Hatırlıyorsun. Satin alan sensin.",
+      "time": "03:38",
+      "typing_s": 1.1,
+      "hold_s": 2.0
+    },
+    {
+      "sender": "system",
+      "text": "Kamera 04 • 4. kat kamerasi • canli",
+      "time": "03:39",
+      "typing_s": 0.0,
+      "hold_s": 2.2
+    }
+  ]
+}

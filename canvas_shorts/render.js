@@ -37,6 +37,10 @@ async function main() {
 
   const browser = await puppeteer.launch({
     headless: "new",
+    // A machine that has no Chrome of its own can point at one it does
+    // have. The standard variable is honoured so the same command
+    // works in CI and on a laptop.
+    executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
     args: ["--no-sandbox", "--disable-setuid-sandbox"],
   });
   const page = await browser.newPage();

@@ -1,0 +1,124 @@
+{
+    "series": "FUTBOL",
+    "language": "tr",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "3'te kaç yaptın? Yoruma yaz!",
+    "hook": "3 EFSANEVİ 9 NUMARAYI KAÇ/3 TANIYORSUN?",
+    "hold": true,
+    "use_winner_hook": true,
+    "winner_hook_subject": "9 NUMARAYI",
+    "voice": {
+        "hook": "Üç efsanevi dokuz numarayı kaçta tanıyorsun?",
+        "questions": [
+            "Portekiz'in all time gol kralı.",
+            "Brezilya'nın efsane 9 numarası.",
+            "Arjantin'in gol kralı."
+        ],
+        "answers": [
+            "Cristiano Ronaldo. Real Madrid'ın rekor golcüsü.",
+            "Ronaldo Nazário. iki kez Dünya Kupası kazandı.",
+            "Gabriel Batistuta. Arjantin için 78 maç attı."
+        ],
+        "cta": "Üçte kaç yaptın? Yoruma yaz."
+    },
+    "quizzes": [
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "Portekiz'in all time gol kralı.",
+            "answer": "CRISTIANO RONALDO",
+            "answer_subtitle": "Portekiz • Forvet",
+            "fact": "Real Madrid'de 450 gol attı, ilk sezonu 9 numarayla oynadı!",
+            "difficulty": "4/10",
+            "nodes": [
+                {
+                    "label": "MAN UTD",
+                    "sublabel": "2003–2009",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "REAL MADRID",
+                    "sublabel": "2009–2018",
+                    "color": "#f8fafc",
+                    "color2": "#eab308",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "JUVENTUS",
+                    "sublabel": "2018–2021",
+                    "color": "#f8fafc",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "Brezilya'nın efsane 9 numarası.",
+            "answer": "RONALDO NAZÁRIO",
+            "answer_subtitle": "Brezilya • Forvet",
+            "fact": "İki kez Dünya Kupası kazandı, ikisi de 9 numarayla!",
+            "difficulty": "3/10",
+            "nodes": [
+                {
+                    "label": "PSV",
+                    "sublabel": "1994–1996",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "BARCELONA",
+                    "sublabel": "1996–1997",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "REAL MADRID",
+                    "sublabel": "1997–2002",
+                    "color": "#f8fafc",
+                    "color2": "#eab308",
+                    "stripe": "horizontal"
+                }
+            ]
+        },
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "Arjantin'in gol kralı.",
+            "answer": "GABRIEL BATISTUTA",
+            "answer_subtitle": "Arjantin • Forvet",
+            "fact": "İki Dünya Kupası'nda hat-trick yaptı, tarihin efsanesi!",
+            "difficulty": "5/10",
+            "nodes": [
+                {
+                    "label": "NEWELL'S",
+                    "sublabel": "1988–1989",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "BOCA",
+                    "sublabel": "1990–1991",
+                    "color": "#1d4ed8",
+                    "color2": "#facc15",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "FLOREN. 9",
+                    "sublabel": "1991–1992",
+                    "color": "#6d28b9",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        }
+    ]
+}

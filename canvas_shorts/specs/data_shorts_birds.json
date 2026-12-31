@@ -1,0 +1,81 @@
+{
+  "title": "How Many Bird Species Are There?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#fb7185"
+  },
+  "sources": [
+    "Global count: Callaghan, Nakagawa and Cornwell, Proceedings of the National Academy of Sciences, 2021. About 50 billion individual wild birds across roughly 9,700 species.",
+    "The billion club: house sparrow 1.6 billion, European starling 1.3 billion, ring-billed gull 1.2 billion, barn swallow 1.1 billion.",
+    "Rare species: 1,180 species have fewer than 5,000 birds each.",
+    "Collisions: Loss, Will, Loss and Marra, The Condor, 2014. Between 365 million and 988 million birds die every year hitting US buildings."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "SPECIES COUNT",
+      "bigFrom": 0,
+      "bigTo": 9700,
+      "bigSuffix": " SPECIES",
+      "bigFormat": "comma",
+      "result": "HOW MANY SPECIES?",
+      "tone": "shock",
+      "caption": "About ten thousand bird species exist"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "ALL OF THEM",
+      "bigFrom": 0,
+      "bigTo": 50,
+      "bigSuffix": " BILLION",
+      "bigFormat": "int",
+      "result": "Wild birds",
+      "tone": "normal",
+      "caption": "Fifty billion wild birds are flying"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "THE BILLION CLUB",
+      "bigFrom": 0,
+      "bigTo": 4,
+      "bigSuffix": " SPECIES",
+      "bigFormat": "int",
+      "result": "Only four",
+      "tone": "shock",
+      "caption": "Only four species have more than a billion birds"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "THE RARE ONES",
+      "bigFrom": 0,
+      "bigTo": 1180,
+      "bigSuffix": " SPECIES",
+      "bigFormat": "comma",
+      "result": "Under 5,000 birds",
+      "tone": "normal",
+      "caption": "Eleven hundred eighty species have fewer than five thousand"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "WINDOWS",
+      "bigFrom": 365,
+      "bigTo": 988,
+      "bigSuffix": " MILLION",
+      "bigFormat": "int",
+      "result": "DIE EVERY YEAR",
+      "tone": "shock",
+      "caption": "Nine hundred eighty eight million birds die hitting buildings a year"
+    }
+  ]
+}

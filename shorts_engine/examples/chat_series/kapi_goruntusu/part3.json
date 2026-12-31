@@ -1,0 +1,56 @@
+{
+    "contact_name": "Kamera 04",
+    "contact_status": "çevrimiçi",
+    "title": "4. katın kamerası 5. kattan bana bakıyordu #shorts",
+    "hook": "KAMERA 5. KATA BAKIYOR",
+    "teaser": "Beni değil",
+    "ending": "Bana bakan bir kamera değildi.",
+    "fps": 30,
+    "intro_s": 0.9,
+    "outro_s": 2.4,
+    "hook_s": 1.8,
+    "messages": [
+        {
+            "sender": "me",
+            "text": "4. katın kamerası yukarı bakıyor. 5. kata.",
+            "time": "03:28",
+            "typing_s": 0.0,
+            "hold_s": 1.8
+        },
+        {
+            "sender": "them",
+            "text": "5. katta kimse yaşamıyor.",
+            "time": "03:28",
+            "typing_s": 0.0,
+            "hold_s": 1.6
+        },
+        {
+            "sender": "me",
+            "text": "Biliyorum. Depo orası.",
+            "time": "03:29",
+            "typing_s": 0.0,
+            "hold_s": 1.7
+        },
+        {
+            "sender": "them",
+            "text": "O zaman kamera neden oraya bakıyor?",
+            "time": "03:29",
+            "typing_s": 1.1,
+            "hold_s": 1.9
+        },
+        {
+            "sender": "me",
+            "text": "Depoya gireyim.",
+            "time": "03:30",
+            "typing_s": 0.0,
+            "hold_s": 1.6
+        },
+        {
+            "sender": "them",
+            "text": "Bekle. Kapıda biri var.",
+            "time": "03:30",
+            "typing_s": 1.2,
+            "hold_s": 2.1
+        }
+    ]
+}

@@ -1,0 +1,84 @@
+{
+  "contact_name": "Eski Arkadaş (Cem)",
+  "contact_status": "çevrimiçi",
+  "title": "Eski arkadaşım benim olmadığım bir geceden bahsetti #shorts",
+  "hook": "ESKİ ARKADAŞIM ARADI",
+  "teaser": "O gecede ben yoktum",
+  "ending": "O gecede orada hiç kimse yoktu.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.4,
+  "hook_s": 1.8,
+  "messages": [
+    {
+      "sender": "them",
+      "text": "Selam, nasılsın? Yıllar olmuş.",
+      "time": "21:33",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "İyiyim. Sen nasılsın?",
+      "time": "21:33",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Hatırlıyor musun, eski mahalledeki o geceyi?",
+      "time": "21:34",
+      "typing_s": 1.1,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "me",
+      "text": "Hangi gece?",
+      "time": "21:34",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "them",
+      "text": "Yağmurlu gece. Çatıda oturmuştuk. Sen bana şemsiye tutuyordun.",
+      "time": "21:35",
+      "typing_s": 1.2,
+      "hold_s": 2.0
+    },
+    {
+      "sender": "me",
+      "text": "Biz hiç çatıya çıkmadık.",
+      "time": "21:35",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Çıkmadık mı? Fotoğraf hâlâ telefonumda var.",
+      "time": "21:36",
+      "typing_s": 1.0,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "me",
+      "text": "Gönder bana.",
+      "time": "21:36",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "system",
+      "text": "Fotoğraf gönderildi",
+      "time": "21:37",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "them",
+      "text": "Bak. Yüzünü tanıyorsun değil mi?",
+      "time": "21:37",
+      "typing_s": 0.9,
+      "hold_s": 2.2
+    }
+  ]
+}

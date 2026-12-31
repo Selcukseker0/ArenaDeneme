@@ -1,0 +1,81 @@
+{
+  "title": "How Many Hairs Do You Lose Every Day?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#fb7185"
+  },
+  "sources": [
+    "Scalp hair count: BioNumbers (Flindt and Springer, 2006) puts the average human scalp at about 100,000 hairs.",
+    "Body hair: the Canadian Dermatology Association counts roughly 5 million hair follicles over the whole body.",
+    "Colour: blondes average around 150,000 scalp hairs, redheads around 90,000.",
+    "Shedding: 50 to 100 hairs are lost every day; the follicle is not gone, only the hair."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "ON YOUR SCALP",
+      "bigFrom": 0,
+      "bigTo": 100000,
+      "bigSuffix": " HAIRS",
+      "bigFormat": "comma",
+      "result": "HOW MANY HAIRS?",
+      "tone": "shock",
+      "caption": "Your scalp holds about a hundred thousand hairs"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "EVERY DAY",
+      "bigFrom": 50,
+      "bigTo": 100,
+      "bigSuffix": " HAIRS",
+      "bigFormat": "int",
+      "result": "Fall out",
+      "tone": "normal",
+      "caption": "Fifty to a hundred hairs fall out every single day"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "BLONDES",
+      "bigFrom": 0,
+      "bigTo": 150000,
+      "bigSuffix": " HAIRS",
+      "bigFormat": "comma",
+      "result": "The most",
+      "tone": "normal",
+      "caption": "Blondes have the most, a hundred and fifty thousand"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "REDHEADS",
+      "bigFrom": 0,
+      "bigTo": 90000,
+      "bigSuffix": " HAIRS",
+      "bigFormat": "comma",
+      "result": "The fewest",
+      "tone": "shock",
+      "caption": "Redheads have the fewest, ninety thousand"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "WHOLE BODY",
+      "bigFrom": 0,
+      "bigTo": 5000000,
+      "bigSuffix": " HAIRS",
+      "bigFormat": "comma",
+      "result": "Over your body",
+      "tone": "normal",
+      "caption": "Five million hair follicles over your whole body"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+    "series": "FOOTY #18",
+    "language": "en",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "Drop your score in the comments!",
+    "hook": "3 PLAYMAKERS - CAN YOU GET 3/3?",
+    "voice": {
+        "hook": "Three playmakers. How many did you get?",
+        "questions": [
+            "The pass master of Manchester City's treble.",
+            "Liverpool's captain and 2019 UEFA Player of the Year.",
+            "The Catalan midfielder of Barcelona's treble."
+        ],
+        "answers": [
+            "Kevin De Bruyne. Manchester City's playmaker.",
+            "Virgil van Dijk. Liverpool's captain.",
+            "Sergio Busquets. Barcelona's defensive midfielder."
+        ],
+        "cta": "Drop your score in the comments!"
+    },
+    "quizzes": [
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "The pass master of Manchester City's treble.",
+            "answer": "KEVIN DE BRUYNE",
+            "answer_subtitle": "Belgium - Midfielder",
+            "fact": "Won the Champions League with City in 2023!",
+            "difficulty": "5/10",
+            "nodes": [
+                {
+                    "label": "CHELSEA",
+                    "sublabel": "2013–2014",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "WOLFSBURG",
+                    "sublabel": "2014–2015",
+                    "color": "#16a34a",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "MAN CITY",
+                    "sublabel": "2015–2025",
+                    "color": "#38bdf8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "Liverpool's captain and 2019 UEFA Player of the Year.",
+            "answer": "VIRGIL VAN DIJK",
+            "answer_subtitle": "Netherlands - Defender",
+            "fact": "Won the Champions League in 2019 with Liverpool!",
+            "difficulty": "5/10",
+            "nodes": [
+                {
+                    "label": "CELTIC",
+                    "sublabel": "2013–2015",
+                    "color": "#16a34a",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "SOUTHAMPTON",
+                    "sublabel": "2015–2017",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "LIVERPOOL",
+                    "sublabel": "2018–present",
+                    "color": "#dc2626",
+                    "color2": "#eab308",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "The Catalan midfielder of Barcelona's treble.",
+            "answer": "SERGIO BUSQUETS",
+            "answer_subtitle": "Spain - Midfielder",
+            "fact": "Won the World Cup, Euros and Champions League!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "BARCELONA",
+                    "sublabel": "2008–2014",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "BARCELONA B",
+                    "sublabel": "2014–2018",
+                    "color": "#1d4ed8",
+                    "color2": "#eab308",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "SPAIN",
+                    "sublabel": "2008–2022",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        }
+    ]
+}

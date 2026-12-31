@@ -1,0 +1,121 @@
+{
+    "series": "SPORTS #22",
+    "language": "en",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "Drop your score in the comments!",
+    "hook": "3 F1 LEGENDS - HOW MANY DID YOU GET?",
+    "voice": {
+        "hook": "Three Formula 1 legends. How many did you get?",
+        "questions": [
+            "The seven-time champion of Ferrari.",
+            "The Brazilian who won three world championships.",
+            "The Flying Finn, champion of 1987."
+        ],
+        "answers": [
+            "Michael Schumacher. The seven-time world champion.",
+            "Ayrton Senna. The Brazilian legend.",
+            "Mika Hakkinen. The Flying Finn."
+        ],
+        "cta": "Drop your score in the comments!"
+    },
+    "quizzes": [
+        {
+            "title": "WHO IS THIS DRIVER?",
+            "question": "The seven-time champion of Ferrari.",
+            "answer": "MICHAEL SCHUMACHER",
+            "answer_subtitle": "Germany - Driver",
+            "fact": "Won a record 91 Grands Prix and 7 world titles!",
+            "difficulty": "4/10",
+            "nodes": [
+                {
+                    "label": "BENETTON",
+                    "sublabel": "1991–1995",
+                    "color": "#38bdf8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "FERRARI",
+                    "sublabel": "1996–2006",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "MERCEDES",
+                    "sublabel": "2010–2012",
+                    "color": "#38bdf8",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS DRIVER?",
+            "question": "The Brazilian who won three world championships.",
+            "answer": "AYRTON SENNA",
+            "answer_subtitle": "Brazil - Driver",
+            "fact": "Won 3 world titles and 41 Grands Prix!",
+            "difficulty": "4/10",
+            "nodes": [
+                {
+                    "label": "TATELA",
+                    "sublabel": "1984–1988",
+                    "color": "#f8fafc",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "MCLAREN",
+                    "sublabel": "1988–1993",
+                    "color": "#f97316",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "WILLIAMS",
+                    "sublabel": "1994–1994",
+                    "color": "#38bdf8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS DRIVER?",
+            "question": "The Flying Finn, champion of 1987.",
+            "answer": "MIKA HÄKKINEN",
+            "answer_subtitle": "Finland - Driver",
+            "fact": "Won 2 world titles with McLaren!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "MCLAREN",
+                    "sublabel": "1993–2001",
+                    "color": "#f97316",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "FINLAND",
+                    "sublabel": "1989–2001",
+                    "color": "#f8fafc",
+                    "color2": "#1d4ed8",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "SUOMI",
+                    "sublabel": "1991–1993",
+                    "color": "#f8fafc",
+                    "color2": "#1d4ed8",
+                    "stripe": "vertical"
+                }
+            ]
+        }
+    ]
+}
