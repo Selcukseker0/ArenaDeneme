@@ -369,6 +369,18 @@ _HTML_TEMPLATE = r"""<!doctype html>
     return lines;
   }}
 
+  // Yazi tasmasin: sigacak kadar buyut, sigmazsa kucult (taban var).
+  // Kesilmis baslik, hicbir sekilde okunmaz.
+  function fitFont(text, maxWidth, baseSize, minSize, weight){{
+    let size=baseSize;
+    ctx.font=`${{weight}} ${{size}}px system-ui,sans-serif`;
+    while(size>minSize && ctx.measureText(text).width>maxWidth){{
+      size-=1;
+      ctx.font=`${{weight}} ${{size}}px system-ui,sans-serif`;
+    }}
+    return size;
+  }}
+
   function step(){{
     t+=DT;
     ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
@@ -377,9 +389,11 @@ _HTML_TEMPLATE = r"""<!doctype html>
     ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
 
     ctx.textAlign='center';
-    ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
+    ctx.fillStyle='#f8fafc';
+    ctx.font=`bold ${{fitFont(TITLE,W-40,44,26,'bold')}}px system-ui,sans-serif`;
     ctx.fillText(TITLE,W/2,90);
-    ctx.fillStyle='#38bdf8'; ctx.font='bold 24px system-ui,sans-serif';
+    ctx.fillStyle='#38bdf8';
+    ctx.font=`bold ${{fitFont(SUB,W-40,24,16,'bold')}}px system-ui,sans-serif`;
     ctx.fillText(SUB,W/2,132);
 
     const round=Math.min(rounds-1,Math.floor(t/PER));
@@ -406,7 +420,8 @@ _HTML_TEMPLATE = r"""<!doctype html>
       drawBoard(p.rows, marks);
     }}
 
-    ctx.fillStyle='#f8fafc'; ctx.font='bold 34px system-ui,sans-serif';
+    ctx.fillStyle='#f8fafc'; ctx.textAlign='center';
+    ctx.font=`bold ${{fitFont(p.prompt,W-40,34,22,'bold')}}px system-ui,sans-serif`;
     ctx.fillText(p.prompt,W/2,900);
 
     if(p.options){{
@@ -414,35 +429,39 @@ _HTML_TEMPLATE = r"""<!doctype html>
       p.options.forEach((o,i)=>{{
         const y=980+i*54;
         const col=showAnswer?(i===p.correctIndex?GOOD:BAD):'#cbd5e1';
-        ctx.fillStyle=col; ctx.font='bold 30px system-ui,sans-serif';
-        ctx.textAlign='left';
+        ctx.fillStyle=col; ctx.textAlign='left';
+        ctx.font=`bold ${{fitFont(letters[i]+')  '+o.label,W-140,30,20,'bold')}}px system-ui,sans-serif`;
         ctx.fillText(letters[i]+')  '+o.label,120,y);
       }});
     }} else if(p.answers){{
       const letters=['A','B','C','D'];
       p.answers.forEach((a,i)=>{{
-        const y=960+i*50;
+        // Dort secenek var: aciklamaya yer birakmali.
+        const y=940+i*44;
         const col=showAnswer?(i===p.answerIndex?GOOD:BAD):'#cbd5e1';
-        ctx.fillStyle=col; ctx.font='bold 30px system-ui,sans-serif';
-        ctx.textAlign='left';
+        ctx.fillStyle=col; ctx.textAlign='left';
+        ctx.font=`bold ${{fitFont(letters[i]+')  '+LABEL[a]+'  '+a,W-170,30,20,'bold')}}px system-ui,sans-serif`;
         ctx.fillText(letters[i]+')  '+LABEL[a]+'  '+a,150,y);
       }});
     }} else if(p.attacks){{
-      ctx.fillStyle=showAnswer?GOOD:'#cbd5e1'; ctx.font='bold 26px system-ui,sans-serif';
-      ctx.fillText(showAnswer?'SALDIRAN KARELER İŞARETLİ':'TÜM SALDIRI KARELERİNİ BUL',W/2,980);
+      ctx.fillStyle=showAnswer?GOOD:'#cbd5e1'; ctx.textAlign='center';
+      const atkText=showAnswer?'SALDIRAN KARELER İŞARETLİ':'TÜM SALDIRI KARELERİNİ BUL';
+      ctx.font=`bold ${{fitFont(atkText,W-40,26,16,'bold')}}px system-ui,sans-serif`;
+      ctx.fillText(atkText,W/2,980);
     }}
 
     if(showAnswer){{
-      ctx.fillStyle='#cbd5e1'; ctx.font='21px system-ui,sans-serif';
-      ctx.textAlign='center';
+      ctx.fillStyle='#cbd5e1'; ctx.textAlign='center';
+      ctx.font='21px system-ui,sans-serif';
       wrap(p.explanation,44).slice(0,2).forEach((l,i)=>ctx.fillText(l,W/2,1130+i*26));
     }}
 
     ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1230,W-140,10);
     ctx.fillStyle='#38bdf8'; ctx.fillRect(70,1230,(W-140)*Math.min(1,t/TOTAL_S),10);
-    ctx.fillStyle='#64748b'; ctx.font='bold 20px system-ui,sans-serif';
-    ctx.textAlign='center';
-    ctx.fillText('BULMACA '+(round+1)+'/'+rounds+'  ·  KAÇ/3 YAPARSIN?',W/2,1206);
+    ctx.fillStyle='#64748b'; ctx.textAlign='center';
+    const foot='BULMACA '+(round+1)+'/'+rounds+'  ·  KAÇ/3 YAPARSIN?';
+    ctx.font=`bold ${{fitFont(foot,W-40,20,13,'bold')}}px system-ui,sans-serif`;
+    ctx.fillText(foot,W/2,1206);
   }}
   window.__FPS=Math.round(1/DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 }})();

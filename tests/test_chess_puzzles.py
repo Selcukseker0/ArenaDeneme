@@ -199,6 +199,38 @@ class ChessPageTests(unittest.TestCase):
                     self.assertEqual(len(item["rows"][0]), 8)
                     self.assertEqual(item["rows"], expected)
 
+    @unittest.skipIf(shutil.which("node") is None, "node yok")
+    def test_the_layout_is_not_broken(self) -> None:
+        """Basliklar ortalanmis ve cerceveye tasmamis olmali.
+
+        Bu, tarayici olmadan pikselden olculur: bir baslik sola
+        dayanip saga dogru kacarsa ya da cerceveyi tasarsa yakalanir.
+        """
+        frames = "0,204,636,1068"
+        for folder in CHESS_FOLDERS:
+            with self.subTest(folder=folder):
+                result = subprocess.run(
+                    [
+                        "node",
+                        str(ROOT / "canvas_shorts" / "render_frames.js"),
+                        folder,
+                        "--seed",
+                        "42",
+                        "--out",
+                        "/tmp/chess_layout_check",
+                        "--at",
+                        frames,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    cwd=ROOT,
+                )
+                self.assertEqual(
+                    result.returncode,
+                    0,
+                    f"{folder} yerlesimi bozuk:\n{result.stderr}",
+                )
+
     def test_the_correct_option_points_at_the_right_squares(self) -> None:
         """Dogru secenegin hamlesi sayfadaki tahtada gecerli mi?
 
