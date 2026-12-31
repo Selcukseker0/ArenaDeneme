@@ -1,23 +1,28 @@
 {
   "_comment": "Kanal -> YouTube kanal kimligi. Onay ekraninda hesap bir kanal secer ve token o secime baglanir; yanlis kanal secilirse video yanlis kanala gider. 'tr' ve 'tr-story' ayni adi (Selcuk Seker) tasiyor, ayirt edici handle'dir.",
+  "_scopes": "Kanalin gercekten ihtiyac duydugu OAuth kapsamlari. 'manage' = youtube.force-ssl; sadece yukleyen bir kanal icin 'upload' yeterlidir ve daha genis kapsam istemeye gerek yoktur.",
   "en-data": {
     "handle": "QuizENGFoot",
     "title": "QuizENGFoot",
-    "kind": "EN quiz"
+    "kind": "EN quiz",
+    "scopes": ["upload", "manage"]
   },
   "tr": {
     "handle": "SelcukSeker1471",
     "title": "Selçuk Şeker",
-    "kind": "TR quiz"
+    "kind": "TR quiz",
+    "scopes": ["upload", "manage"]
   },
   "tr-story": {
     "handle": "selcukseker4503",
     "title": "Selçuk Şeker",
-    "kind": "TR hikâye"
+    "kind": "TR hikâye",
+    "scopes": ["upload", "manage"]
   },
   "canvas": {
     "handle": "CanvasVideoss",
     "title": "CanvasVideos",
-    "kind": "Canvas"
+    "kind": "Canvas",
+    "scopes": ["upload"]
   }
 }

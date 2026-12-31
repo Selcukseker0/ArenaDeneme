@@ -8,12 +8,21 @@ stack trace, hours later.
 This check answers three questions per channel, without touching a video:
 
 ``ok``
-    The token refreshes and carries the scopes it needs.
+    The token refreshes and carries the scopes **this channel needs**. A
+    channel that only uploads is healthy with an upload-only token; it
+    never lists, hides or retitles a video, so the manage scope would be
+    a burden it does not need.
 ``scope-limited``
-    The token still works, but it was granted fewer scopes than the manage
-    scope, so it can upload but cannot list, hide or retitle existing videos.
+    The token still works, but it was granted fewer scopes than the
+    channel needs, so it can upload but cannot list, hide or retitle
+    existing videos.
 ``revoked``
     The refresh token is dead. The channel needs a new authorisation.
+``wrong-channel``
+    The token belongs to a different channel than the one it is filed
+    under. Uploads would land on the wrong channel.
+
+Only the states that need a human decision end the run with an error.
 """
 
 from __future__ import annotations
@@ -27,13 +36,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from shorts_engine.services.youtube_client import (  # noqa: E402
     MANAGE_SCOPES,
+    YOUTUBE_MANAGE_SCOPE,
     TokenRevokedError,
     TokenScopeError,
     build_youtube_service,
     channel_identity,
     list_own_videos,
+    load_credentials,
 )
-from shorts_engine.channel_registry import expected_channel, load_registry  # noqa: E402
+from shorts_engine.channel_registry import (  # noqa: E402
+    expected_channel,
+    load_registry,
+    required_scopes,
+)
 from shorts_engine.config import load_settings  # noqa: E402
 from shorts_engine.token_utils import parse_token_text  # noqa: E402
 from shorts_engine.token_utils import token_fingerprint as token_fingerprint_of  # noqa: E402
@@ -70,8 +85,24 @@ def check_channel(name: str, token_path: Path) -> dict[str, Any]:
 
     record["scopes"] = list(raw.get("scopes") or [])
     record["fingerprint"] = token_fingerprint_of(raw)
+    needed = required_scopes(name)
+    record["required_scopes"] = list(needed)
 
     try:
+        if YOUTUBE_MANAGE_SCOPE not in needed:
+            # This channel only uploads. An upload-only token cannot list
+            # videos or read its own channel identity, because both need a
+            # read scope, so the live refresh is the proof that the token
+            # still works.
+            load_credentials(token_path, scopes=needed, force_refresh=True)
+            record["status"] = "ok"
+            record["detail"] = (
+                "The token refreshes and carries the scopes this channel "
+                "needs (upload only). It cannot list, hide or retitle "
+                "videos, and its channel identity cannot be verified."
+            )
+            return record
+
         cfg = load_settings()
         from dataclasses import replace
 
@@ -99,6 +130,10 @@ def check_channel(name: str, token_path: Path) -> dict[str, Any]:
         return record
     except TokenScopeError as exc:
         record["status"] = "scope-limited"
+        record["detail"] = str(exc)[:400]
+        return record
+    except FileNotFoundError as exc:
+        record["status"] = "missing"
         record["detail"] = str(exc)[:400]
         return record
     except Exception as exc:  # noqa: BLE001 - report, never crash the check

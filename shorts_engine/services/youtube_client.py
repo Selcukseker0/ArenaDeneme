@@ -47,13 +47,21 @@ class TokenScopeError(RuntimeError):
     """
 
 
-def load_credentials(token_path: Path, scopes: Sequence[str] | None = None) -> Credentials:
+def load_credentials(
+    token_path: Path,
+    scopes: Sequence[str] | None = None,
+    force_refresh: bool = False,
+) -> Credentials:
     """Load OAuth2 credentials from ``token.json`` and refresh headlessly.
 
     ``scopes`` lets a caller request a wider authorisation than the token
     file was created with. A refresh token can only ever be *upgraded* to
     scopes the user already consented to, so requesting extra scopes that
     were never granted fails at refresh time.
+
+    ``force_refresh`` performs a refresh even when the cached access token
+    is still within its lifetime. A health check needs that: a cached
+    token proves nothing about the refresh token behind it.
     """
     if not token_path.is_file():
         raise FileNotFoundError(
@@ -79,7 +87,7 @@ def load_credentials(token_path: Path, scopes: Sequence[str] | None = None) -> C
     # though the refresh token carries the wider grant. Force a refresh in
     # that case so the new access token actually has the requested scopes.
     missing = [scope for scope in requested if scope not in token_scopes]
-    needs_refresh = not creds.valid or bool(missing)
+    needs_refresh = force_refresh or not creds.valid or bool(missing)
 
     if needs_refresh:
         logger.info(
