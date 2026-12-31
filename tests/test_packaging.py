@@ -1295,6 +1295,50 @@ class UploadGuardTests(unittest.TestCase):
             self.assertEqual(limited["status"], "scope-limited")
             self.assertIn("cannot list", limited["detail"])
 
+    def test_a_channel_declares_the_scopes_it_really_needs(self) -> None:
+        """A channel that only uploads must not be asked for the manage scope."""
+        from shorts_engine.channel_registry import required_scopes
+        from shorts_engine.services.youtube_client import (
+            MANAGE_SCOPES,
+            YOUTUBE_UPLOAD_SCOPE,
+        )
+
+        self.assertEqual(required_scopes("canvas"), (YOUTUBE_UPLOAD_SCOPE,))
+        self.assertEqual(required_scopes("tr-story"), MANAGE_SCOPES)
+        self.assertEqual(required_scopes("en-data"), MANAGE_SCOPES)
+        # An unknown channel keeps the safe default.
+        self.assertEqual(required_scopes("x"), MANAGE_SCOPES)
+
+    def test_an_upload_only_token_is_healthy_for_an_upload_only_channel(self) -> None:
+        """The Canvas token never gets the manage scope, and that is fine."""
+        import json
+        import tempfile
+        from unittest import mock
+
+        sys_path = str(Path(__file__).resolve().parent.parent / "scripts")
+        if sys_path not in sys.path:
+            sys.path.insert(0, sys_path)
+        import check_tokens
+
+        with tempfile.TemporaryDirectory() as tmp:
+            token = Path(tmp) / "token_canvas.json"
+            token.write_text(
+                json.dumps(
+                    {
+                        "refresh_token": "1//03ok",
+                        "scopes": ["https://www.googleapis.com/auth/youtube.upload"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(check_tokens, "load_credentials") as refresh:
+                record = check_tokens.check_channel("canvas", token)
+
+        self.assertEqual(record["status"], "ok")
+        self.assertIn("upload only", record["detail"])
+        # The refresh is forced: a cached access token proves nothing.
+        self.assertTrue(refresh.call_args.kwargs.get("force_refresh"))
+
     def test_publishing_picks_the_file_the_channel_expects(self) -> None:
         """A folder with two tokens must not fill the wrong secret."""
         import os
