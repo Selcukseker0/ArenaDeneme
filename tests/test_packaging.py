@@ -308,6 +308,7 @@ class UploadGuardTests(unittest.TestCase):
                 "tr": ("shorts_engine/token.json", "YOUTUBE_TOKEN_TR"),
                 "tr-story": ("shorts_engine/token_story.json", "YOUTUBE_TOKEN_STORY"),
                 "canvas": ("shorts_engine/token_canvas.json", "YOUTUBE_TOKEN_CANVAS"),
+                "chess": ("shorts_engine/token_chess.json", "YOUTUBE_TOKEN_CHESS"),
             },
         )
 
@@ -2157,7 +2158,7 @@ class ChannelBindingTests(unittest.TestCase):
         registry = load_registry()
         self.assertEqual(
             set(registry),
-            {"en-data", "tr", "tr-story", "canvas"},
+            {"en-data", "tr", "tr-story", "canvas", "chess"},
         )
         for name, entry in registry.items():
             self.assertTrue(entry["handle"], f"{name} has no handle")

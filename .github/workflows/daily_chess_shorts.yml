@@ -1,0 +1,84 @@
+name: Daily Chess Shorts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  upload_chess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install ffmpeg, Python & Puppeteer dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --upgrade pip
+          pip install -r shorts_engine/requirements.txt
+          npm install --no-save puppeteer
+
+      - name: Write chess channel token
+        run: printf '%s' "$YOUTUBE_TOKEN_CHESS" > shorts_engine/token_chess.json
+        env:
+          YOUTUBE_TOKEN_CHESS: ${{ secrets.YOUTUBE_TOKEN_CHESS }}
+
+      - name: Render & upload next chess puzzle
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          bash scripts/run_upload.sh \
+            python -m shorts_engine.auto_canvas_upload \
+            --queue chess \
+            --token-path shorts_engine/token_chess.json \
+            --privacy public
+
+      - name: Commit updated chess upload history
+        # Always run: even if the upload step failed halfway, the history
+        # file may already hold a reservation for the published video. Losing
+        # it would publish the same video again on the next run.
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts_engine/chess_upload_history.json
+          # A failed run leaves its output behind; committing it makes
+          # the error readable without access to the Actions log.
+          if [ -f shorts_engine/last_run_error.txt ]; then
+            git add shorts_engine/last_run_error.txt
+          else
+            git rm --cached --ignore-unmatch shorts_engine/last_run_error.txt >/dev/null 2>&1 || true
+          fi
+          if git diff --cached --quiet; then
+            echo "No history change to commit."
+            exit 0
+          fi
+          git commit -m "Update chess upload history [skip ci]"
+          # Retry the push. A concurrent workflow run can push first, which makes
+          # the branch non-fast-forward; without a retry the history commit is
+          # lost and the SAME video is uploaded again on the next run.
+          for attempt in 1 2 3 4 5; do
+            if git fetch origin main \
+              && git rebase origin/main \
+              && git push origin HEAD:main; then
+              echo "History pushed (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying..."
+            git rebase --abort || true
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push upload history after 5 attempts."
+          exit 1

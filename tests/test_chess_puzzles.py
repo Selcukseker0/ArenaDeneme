@@ -22,6 +22,7 @@ from pathlib import Path
 
 from shorts_engine.auto_canvas_upload import (
     CANVAS_QUEUE,
+    CHESS_QUEUE,
     is_animation,
     narrative_tokens_found,
 )
@@ -259,27 +260,30 @@ class ChessChannelTests(unittest.TestCase):
     """Satranc bulmacalari kanalin kurallarina uyuyor mu?"""
 
     def test_chess_entries_are_in_the_queue(self) -> None:
-        queued = {
-            item["folder"] for item in CANVAS_QUEUE if str(item["folder"]).startswith("video1")
-        }
+        queued = {item["folder"] for item in CHESS_QUEUE}
         for folder in CHESS_FOLDERS:
             with self.subTest(folder=folder):
                 self.assertIn(folder, queued)
 
+    def test_chess_videos_are_not_in_the_canvas_queue(self) -> None:
+        """Satranc, animasyon kanalina degil kendi kanalina ait."""
+        canvas_folders = {str(item["folder"]) for item in CANVAS_QUEUE}
+        for folder in CHESS_FOLDERS:
+            with self.subTest(folder=folder):
+                self.assertNotIn(folder, canvas_folders)
+
     def test_chess_entries_are_puzzles(self) -> None:
-        for item in CANVAS_QUEUE:
-            if str(item["folder"]) in CHESS_FOLDERS:
-                with self.subTest(folder=item["folder"], seed=item["seed"]):
-                    self.assertEqual(item["kind"], "puzzle")
+        for item in CHESS_QUEUE:
+            with self.subTest(folder=item["folder"], seed=item["seed"]):
+                self.assertEqual(item["kind"], "puzzle")
 
     def test_chess_entries_pass_the_channel_gates(self) -> None:
-        for item in CANVAS_QUEUE:
-            if str(item["folder"]) in CHESS_FOLDERS:
-                with self.subTest(folder=item["folder"], seed=item["seed"]):
-                    self.assertTrue(
-                        is_animation(item),
-                        "satranc bulmaci animasyon kanalina ait, iki kapidan da geçmeli",
-                    )
+        for item in CHESS_QUEUE:
+            with self.subTest(folder=item["folder"], seed=item["seed"]):
+                self.assertTrue(
+                    is_animation(item),
+                    "satranc bulmaci animasyon kanalina ait, iki kapidan da geçmeli",
+                )
 
     def test_chess_pages_are_not_narrated(self) -> None:
         for folder in CHESS_FOLDERS:

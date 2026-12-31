@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Channel to authorise (en-data / tr / tr-story / canvas)"
+        description: "Channel to authorise (en-data / tr / tr-story / canvas / chess)"
         required: true
         default: "en-data"
       code:
@@ -70,6 +70,7 @@ jobs:
             tr) TOKEN=shorts_engine/token.json ;;
             tr-story) TOKEN=shorts_engine/token_story.json ;;
             canvas) TOKEN=shorts_engine/token_canvas.json ;;
+            chess) TOKEN=shorts_engine/token_chess.json ;;
           esac
           if [ "$ACTION" = "dry-run" ]; then
             python -m shorts_engine.manage_duplicates --token-path "$TOKEN" --dry-run

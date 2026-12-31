@@ -33,6 +33,7 @@ jobs:
           printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
           printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
           printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
+          printf '%s' "$YOUTUBE_TOKEN_CHESS" > shorts_engine/token_chess.json
 
       - name: Check every channel token
         run: bash scripts/run_upload.sh python scripts/check_tokens.py
