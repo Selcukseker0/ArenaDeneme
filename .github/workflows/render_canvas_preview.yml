@@ -1,0 +1,51 @@
+name: Render canvas preview (no upload)
+
+# Renders canvas videos and attaches them as artifacts. It never touches
+# YouTube: the point is to look at the frames before a video reaches
+# the channel.
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "canvas_shorts klasoru (orn. video15_satranc_mate)"
+        required: true
+        default: video15_satranc_mate
+      seed:
+        description: "seed"
+        required: false
+        default: "42"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install ffmpeg, Python & Puppeteer dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --upgrade pip
+          pip install -r shorts_engine/requirements.txt
+          npm install --no-save puppeteer
+
+      - name: Render
+        run: |
+          node canvas_shorts/render.js "${{ inputs.folder }}" --seed "${{ inputs.seed }}"
+
+      - name: Upload preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: canvas-preview-${{ inputs.folder }}-${{ inputs.seed }}
+          path: canvas_shorts/${{ inputs.folder }}/*.mp4
+          retention-days: 7

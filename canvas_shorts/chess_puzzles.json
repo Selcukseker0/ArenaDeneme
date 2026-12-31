@@ -1,0 +1,95 @@
+{
+  "_comment": [
+    "Satranc bulmacalari. Her pozisyon 'python-chess' ile dogrulanir:",
+    "dogru cevap gercekten mat mi, diger secenekler mat mi?",
+    "make_chess_short.py bu dosyayi okur ve index.html uretir.",
+    "FEN: 'w' = beyaz oynuyor. 'mate' = siyahin mat edildigi hamle."
+  ],
+
+  "mate_in_1": [
+    {
+      "id": "back_rank_rook",
+      "fen": "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1",
+      "mate": "a1a8",
+      "wrong": ["a1a7", "g1g2"],
+      "prompt": "ARKA SIRAYA MAT!",
+      "hint": "Kale arka sıraya çıkarsa kaçış kalmaz.",
+      "explanation": "Ra8# mat: kral g8, f7-g7-h7 kendi piyonları, geriye sadece boş kareler."
+    },
+    {
+      "id": "queen_king_support",
+      "fen": "7k/1Q6/5K2/8/8/8/8/8 w - - 0 1",
+      "mate": "b7g7",
+      "wrong": ["b7b8", "f6f7"],
+      "prompt": "VEZİR DESTEĞİYLE!",
+      "hint": "Kral tahtın köşesinde, vezir yanında.",
+      "explanation": "Qg7# mat: vezir g8'i kontrol ediyor, kral f6 g7'yi koruyor."
+    },
+    {
+      "id": "smothered_knight",
+      "fen": "6rk/6pp/3N4/8/8/8/8/K7 w - - 0 1",
+      "mate": "d6f7",
+      "wrong": ["d6c8", "d6e8"],
+      "prompt": "BOĞMA MATI!",
+      "hint": "Kralın çevresi taşlarla kapalı, sadece bir at sığar.",
+      "explanation": "Nf7# mat: kale g8, piyonlar g7-h7, kral h8'in kaçacak yeri yok."
+    }
+  ],
+
+  "find_the_square": [
+    {
+      "id": "knight_forks",
+      "fen": "4k3/8/8/3N4/8/8/8/4K3 w - - 0 1",
+      "attacks": ["b4", "b6", "c3", "c7", "e3", "e7", "f4", "f6"],
+      "prompt": "AT NEREYE VURUYOR?",
+      "hint": "At 8 kareye saldırır, L şeklinde.",
+      "explanation": "d5'teki at c7, e7, f6, f4, e3, c3, b4 ve b6 karelerine vuruyor."
+    },
+    {
+      "id": "rook_file",
+      "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+      "attacks": ["a2", "a3", "a4", "a5", "a6", "a7", "a8", "b1", "c1", "d1", "e1"],
+      "prompt": "KALE HANGİ KARELERE VURUYOR?",
+      "hint": "Kale satır ve sütun boyunca gider, köşe değil.",
+      "explanation": "a1'deki kale a sütununu ve 1. sırayı kontrol ediyor."
+    },
+    {
+      "id": "queen_diagonals",
+      "fen": "4k3/8/8/8/8/8/8/Q3K3 w - - 0 1",
+      "attacks": ["a2", "a3", "a4", "a5", "a6", "a7", "a8", "b1", "b2", "c1", "c3", "d1", "d4", "e1", "e5", "f6", "g7", "h8"],
+      "prompt": "VEZİR NEREDE?",
+      "hint": "Vezir satır, sütun ve çaprazda gider.",
+      "explanation": "a1'deki vezir a sütununu, 1. sırayı ve a1-h8 çaprazını kontrol ediyor."
+    }
+  ],
+
+  "guess_the_piece": [
+    {
+      "id": "rook_pattern",
+      "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+      "piece": "R",
+      "prompt": "BU HANGİ TAŞ?",
+      "explanation": "Düz bir çubuk, üstünde iki oyuluk: bu bir KALE.",
+      "answers": ["N", "B", "R", "Q"],
+      "answer_index": 2
+    },
+    {
+      "id": "bishop_pattern",
+      "fen": "4k3/8/8/8/8/8/8/B3K3 w - - 0 1",
+      "piece": "B",
+      "prompt": "BU HANGİ TAŞ?",
+      "explanation": "Üstte bir yarım daire ve alttaki çatal: bu bir FİL.",
+      "answers": ["N", "R", "B", "Q"],
+      "answer_index": 2
+    },
+    {
+      "id": "knight_pattern",
+      "fen": "4k3/8/8/8/8/8/8/N3K3 w - - 0 1",
+      "piece": "N",
+      "prompt": "BU HANGİ TAŞ?",
+      "explanation": "Atın kafası ve yelesi: bu bir AT.",
+      "answers": ["B", "R", "Q", "N"],
+      "answer_index": 3
+    }
+  ]
+}
