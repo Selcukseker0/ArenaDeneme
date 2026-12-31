@@ -1,0 +1,56 @@
+{
+  "contact_name": "Yönetici (Daire 7)",
+  "contact_status": "çevrimiçi",
+  "hook": "ÇANTA 2019'DAN KALMA",
+  "ending": "Bu sohbet 2019 yılından kalma.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "system",
+      "text": "Yönetici yazıyor... 09:14",
+      "time": "09:14",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "me",
+      "text": "Taşınıyorum. Asansöre binmiyorum, merdiveni kullanırım.",
+      "time": "09:14",
+      "typing_s": 0.0,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "them",
+      "text": "Çantayı aldın mı? Dün gece koridorda bulduğunu.",
+      "time": "09:15",
+      "typing_s": 0.9,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "Aldım. İçinde bir kimlik var. Senin adın yazıyor.",
+      "time": "09:15",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "them",
+      "text": "Benim değil. 2019'dan beri senin.",
+      "time": "09:16",
+      "typing_s": 1.0,
+      "hold_s": 2.2
+    },
+    {
+      "sender": "system",
+      "text": "Bu sohbet 2019 yılından kalma.",
+      "time": "09:16",
+      "typing_s": 0.0,
+      "hold_s": 2.0
+    }
+  ],
+  "title": "Taşınma günü yönetici yazdı: 'Çanta 2019'dan beri senin' #shorts",
+  "teaser": "Koridordaki çanta 2019'dan kalma",
+  "hook_s": 1.8
+}

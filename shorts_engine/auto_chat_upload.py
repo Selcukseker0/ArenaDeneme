@@ -16,6 +16,7 @@ from typing import Any
 
 from shorts_engine.chat_story import load_chat_story, render_chat_story
 from shorts_engine.config import load_settings
+from shorts_engine.qc import MIN_MEAN_VOLUME_DB_QUIET, check_video
 from shorts_engine.services.youtube_client import (
     build_youtube_service,
     upload_thumbnail,
@@ -98,6 +99,24 @@ def main(argv: list[str] | None = None) -> int:
     render_chat_story(spec, out)
 
     cfg = load_settings()
+
+    # A chat story is a conversation: fifteen seconds of text is a
+    # whole episode, and it carries sound effects rather than a voice.
+    report = check_video(
+        out,
+        ffmpeg_binary=cfg.ffmpeg_binary,
+        ffprobe_binary=cfg.ffprobe_binary,
+        min_duration_s=12.0,
+        max_duration_s=40.0,
+        min_mean_volume_db=MIN_MEAN_VOLUME_DB_QUIET,
+    )
+    print(report.summary())
+    for problem in report.problems:
+        print(f"  {problem}")
+    if report.errors:
+        logger.error("%s did not pass the quality gate and is not published.", out.name)
+        return 1
+
     cfg = replace(
         cfg,
         token_path=args.token_path,

@@ -1,0 +1,56 @@
+{
+  "contact_name": "Bilinmeyen (13. Kat)",
+  "contact_status": "çevrimiçi",
+  "hook": "ASANSÖR 7. KATTA DURDU",
+  "ending": "Kapıda duran kişi sen.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.2,
+  "messages": [
+    {
+      "sender": "system",
+      "text": "Asansör 0'dan yukarı çıkıyor... 09:31",
+      "time": "09:31",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "me",
+      "text": "Ben 7. kattayım. Asansör bana geliyor.",
+      "time": "09:31",
+      "typing_s": 0.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "them",
+      "text": "Acele et. 13'e varınca ne olacağını bilmiyorsun.",
+      "time": "09:32",
+      "typing_s": 0.8,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "me",
+      "text": "Sen de 13'te mi kalacaksın? Yıllardır.",
+      "time": "09:32",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "them",
+      "text": "Herkes kalır. Sıra sende.",
+      "time": "09:33",
+      "typing_s": 1.0,
+      "hold_s": 2.2
+    },
+    {
+      "sender": "system",
+      "text": "Asansör 7. katta durdu.",
+      "time": "09:33",
+      "typing_s": 0.0,
+      "hold_s": 2.0
+    }
+  ],
+  "title": "Asansör 7. katta durdu… sıra sende #shorts",
+  "teaser": "Sıra sende",
+  "hook_s": 1.8
+}

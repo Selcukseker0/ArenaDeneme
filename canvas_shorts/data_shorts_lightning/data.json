@@ -28,11 +28,11 @@
       "tag": "SUN SURFACE",
       "bigFrom": 0,
       "bigTo": 5500,
-      "bigSuffix": " \u00b0C",
+      "bigSuffix": " °C",
       "bigFormat": "comma",
       "result": "Already blinding hot",
       "tone": "normal",
-      "caption": "The Sun surface is fifty five hundred degrees"
+      "caption": "The surface of the Sun is fifty five hundred degrees"
     },
     {
       "start": 10.0,
@@ -40,11 +40,11 @@
       "tag": "LIGHTNING",
       "bigFrom": 5500,
       "bigTo": 30000,
-      "bigSuffix": " \u00b0C",
+      "bigSuffix": " °C",
       "bigFormat": "comma",
-      "result": "5\u00d7 hotter than Sun!",
+      "result": "5× hotter than Sun!",
       "tone": "shock",
-      "caption": "Lightning hits thirty thousand degrees celsius"
+      "caption": "Lightning hits thirty thousand degrees Celsius"
     },
     {
       "start": 15.0,
@@ -62,13 +62,13 @@
       "start": 20.0,
       "end": 25.0,
       "tag": "BLINK",
-      "bigFrom": 30000,
-      "bigTo": 30000,
-      "bigSuffix": " \u00b0C",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " MILLISECOND",
       "bigFormat": "comma",
-      "result": "In one millisecond",
+      "result": "In a single blink",
       "tone": "shock",
-      "caption": "All of that energy in a single blink"
+      "caption": "All of that energy in one thousandth of a second"
     }
   ]
 }

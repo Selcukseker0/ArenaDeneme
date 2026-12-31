@@ -1,0 +1,81 @@
+{
+  "title": "How Far Is a Light Year?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#a78bfa"
+  },
+  "sources": [
+    "Light year length: International Astronomical Union definition, a Julian year (365.25 days) of light travel. Exactly 9,460,730,472,580.8 km, which is about 9.46 trillion kilometres.",
+    "Speed of light: exactly 299,792,458 m/s, so about 300,000 km a second.",
+    "Sunlight to Earth: about 8 minutes 20 seconds, which is 8.3 light-minutes.",
+    "Milky Way width: NASA estimates the galaxy at about 100,000 light-years across."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "SPACE CHECK",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " LIGHT YEAR",
+      "bigFormat": "int",
+      "result": "HOW FAR IS IT?",
+      "tone": "shock",
+      "caption": "How far is one light year?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "IN KILOMETRES",
+      "bigFrom": 0,
+      "bigTo": 9461000000000,
+      "bigSuffix": " KM",
+      "bigFormat": "comma",
+      "result": "Trillion kilometres",
+      "tone": "normal",
+      "caption": "Nine point four six trillion kilometres"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "PER SECOND",
+      "bigFrom": 0,
+      "bigTo": 300000,
+      "bigSuffix": " KM/S",
+      "bigFormat": "comma",
+      "result": "The speed it travels",
+      "tone": "normal",
+      "caption": "Light covers three hundred thousand kilometres a second"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "TO THE SUN",
+      "bigFrom": 0,
+      "bigTo": 8,
+      "bigSuffix": " MIN 20 SEC",
+      "bigFormat": "int",
+      "result": "Sunlight to reach us",
+      "tone": "shock",
+      "caption": "Eight minutes and twenty seconds to reach Earth"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "OUR GALAXY",
+      "bigFrom": 0,
+      "bigTo": 100000,
+      "bigSuffix": " LIGHT YEARS",
+      "bigFormat": "comma",
+      "result": "Across the Milky Way",
+      "tone": "shock",
+      "caption": "One hundred thousand light years across the Milky Way"
+    }
+  ]
+}

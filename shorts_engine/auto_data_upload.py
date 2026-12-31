@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from shorts_engine.config import load_settings
+from shorts_engine.qc import check_video
 from shorts_engine.services.notifier import send_telegram_upload_alert
 from shorts_engine.services.upload_guard import confirm as guard_confirm
 from shorts_engine.services.upload_guard import is_done as guard_is_done
@@ -39,6 +40,8 @@ QUEUE = [
     {"folder": "data_shorts_sun", "title": "How Many Earths Fit Inside the Sun? #shorts", "description": "About 1.3 million Earths fit inside the Sun! #space #science #facts #shorts"},
     {"folder": "data_shorts_lightning", "title": "How Hot Is a Single Bolt of Lightning? #shorts", "description": "30,000°C — 5× hotter than the surface of the Sun! #weather #science #facts #shorts"},
     {"folder": "data_shorts_ants", "title": "How Many Ants Live on Earth? #shorts", "description": "20 quadrillion ants — 2.5 million for every human! #nature #facts #shorts"},
+    {"folder": "data_shorts_lightyear", "title": "How Far Is a Light Year? #shorts", "description": "One light year is 9.46 trillion km — 8 minutes 20 seconds from the Sun, and 100,000 light years across the Milky Way!\n\nSource: International Astronomical Union definition (Julian year) and NASA.\n\n#space #science #facts #shorts"},
+    {"folder": "data_shorts_emails", "title": "How Many Emails Are Sent Every Day? #shorts", "description": "376 billion emails a day — 4.4 million every second, and 45% of it is spam!\n\nSources: The Radicati Group, Email Statistics Report 2024-2028; Kaspersky, Spam and Phishing in 2025.\n\n#data #tech #facts #shorts"},
 ]
 
 
@@ -67,7 +70,13 @@ def main() -> int:
     subprocess.run(["node", "canvas_shorts/render.js", folder], cwd=ROOT, check=True)
     print(f"Adding neural voiceover to {folder} ...")
     try:
-        subprocess.run(["python", "canvas_shorts/add_voiceover_batch.py"], cwd=ROOT, check=True)
+        # Only the video being published is given a voice. Every caption
+        # is spoken while its own number is on the screen.
+        subprocess.run(
+            ["python", "canvas_shorts/add_voiceover_batch.py", folder],
+            cwd=ROOT,
+            check=True,
+        )
     except Exception as exc:
         print(f"Voiceover skipped ({exc}), using SFX audio.")
 
@@ -83,6 +92,21 @@ def main() -> int:
         youtube_default_language="en",
         youtube_contains_synthetic_media=False,
     )
+
+    # The finished file is read once more. Nothing goes up that has not
+    # passed this gate: a silent video, a cut-off video, or a picture in
+    # the wrong shape would be on the channel for good.
+    video_report = check_video(
+        video_path,
+        ffmpeg_binary=cfg.ffmpeg_binary,
+        ffprobe_binary=cfg.ffprobe_binary,
+    )
+    print(video_report.summary())
+    for problem in video_report.problems:
+        print(f"  {problem}")
+    if video_report.errors:
+        print(f"{video_path.name} did not pass the quality gate and is not published.")
+        return 1
 
     # Custom thumbnail: YouTube's auto-picked frame of a canvas render is
     # usually an empty or mid-animation frame.

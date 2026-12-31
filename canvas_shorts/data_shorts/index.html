@@ -17,27 +17,7 @@
   const ctx = canvas.getContext('2d');
 
   // Embedded JSON so file:// works without CORS; swap this block (or set window.__DATA) for new videos.
-  const DATA = window.__DATA || {
-    "fps": 30,
-    "duration": 33,
-    "palette": {
-      "bg": "#0b0f19",
-      "surface": "#151c2e",
-      "text": "#f8fafc",
-      "muted": "#94a3b8",
-      "normal": "#38bdf8",
-      "shock": "#f43f5e"
-    },
-    "scenes": [
-      { "id": "hook", "start": 0.0, "end": 3.5, "tag": "SCALE CHECK", "bigPrefix": "$", "bigFrom": 0, "bigTo": 1000000000000, "bigFormat": "compact", "result": "HOW HEAVY?", "tone": "shock", "visual": "question_bill", "caption": "How heavy is ONE TRILLION dollars?" },
-      { "id": "one_dollar", "start": 3.5, "end": 7.0, "tag": "1 BILL", "bigPrefix": "", "bigFrom": 0, "bigTo": 1, "bigSuffix": " GRAM", "bigFormat": "int", "result": "≈ 1 single $1 bill", "tone": "normal", "visual": "single_bill", "caption": "One dollar weighs about 1 gram" },
-      { "id": "million", "start": 7.0, "end": 11.0, "tag": "$1,000,000", "bigPrefix": "", "bigFrom": 0, "bigTo": 1, "bigSuffix": " TON", "bigFormat": "int", "result": "≈ 1 small car", "tone": "normal", "visual": "car_bag", "caption": "One million weighs 1 metric ton" },
-      { "id": "billion", "start": 11.0, "end": 16.0, "tag": "$1,000,000,000", "bigPrefix": "", "bigFrom": 1, "bigTo": 1000, "bigSuffix": " TONS", "bigFormat": "comma", "result": "A warehouse of pallets", "tone": "normal", "visual": "pallets", "caption": "One billion needs a warehouse" },
-      { "id": "trillion", "start": 16.0, "end": 23.0, "tag": "$1,000,000,000,000", "bigPrefix": "", "bigFrom": 1000, "bigTo": 1000000, "bigSuffix": " TONS", "bigFormat": "comma", "result": "≈ 99 Eiffel Towers", "tone": "shock", "visual": "scale_eiffel", "caption": "As heavy as 99 Eiffel Towers" },
-      { "id": "twist", "start": 23.0, "end": 30.0, "tag": "SECOND TWIST", "bigPrefix": "", "bigFrom": 0, "bigTo": 109000, "bigSuffix": " KM", "bigFormat": "comma", "result": "267× Space Station height", "tone": "shock", "visual": "space_stack", "caption": "Stacked flat: past the Space Station" },
-      { "id": "loop", "start": 30.0, "end": 33.0, "tag": "SCALE CHECK", "bigPrefix": "$", "bigFrom": 1000000000000, "bigTo": 1000000000000, "bigFormat": "compact", "result": "HOW HEAVY?", "tone": "shock", "visual": "question_bill", "caption": "Now think about that again" }
-    ]
-  };
+  const DATA = window.__DATA || {"fps": 30, "duration": 33, "palette": {"bg": "#0b0f19", "surface": "#151c2e", "text": "#f8fafc", "muted": "#94a3b8", "normal": "#38bdf8", "shock": "#f43f5e"}, "scenes": [{"id": "hook", "start": 0.0, "end": 3.5, "tag": "SCALE CHECK", "bigPrefix": "$", "bigFrom": 0, "bigTo": 1000000000000, "bigFormat": "compact", "result": "HOW HEAVY?", "tone": "shock", "visual": "question_bill", "caption": "How heavy is ONE TRILLION dollars?"}, {"id": "one_dollar", "start": 3.5, "end": 7.0, "tag": "1 BILL", "bigPrefix": "", "bigFrom": 0, "bigTo": 1, "bigSuffix": " GRAM", "bigFormat": "int", "result": "≈ 1 single $1 bill", "tone": "normal", "visual": "single_bill", "caption": "One dollar weighs about 1 gram"}, {"id": "million", "start": 7.0, "end": 11.0, "tag": "$1,000,000", "bigPrefix": "", "bigFrom": 0, "bigTo": 1, "bigSuffix": " TON", "bigFormat": "int", "result": "≈ 1 small car", "tone": "normal", "visual": "car_bag", "caption": "One million weighs 1 metric ton"}, {"id": "billion", "start": 11.0, "end": 16.0, "tag": "$1,000,000,000", "bigPrefix": "", "bigFrom": 1, "bigTo": 1000, "bigSuffix": " tons (est.)", "bigFormat": "comma", "result": "A warehouse of pallets", "tone": "normal", "visual": "pallets", "caption": "One billion needs a warehouse"}, {"id": "trillion", "start": 16.0, "end": 23.0, "tag": "$1,000,000,000,000", "bigPrefix": "", "bigFrom": 1000, "bigTo": 1000000, "bigSuffix": " tons (est.)", "bigFormat": "comma", "result": "≈ 99 Eiffel Towers", "tone": "shock", "visual": "scale_eiffel", "caption": "As heavy as 99 Eiffel Towers"}, {"id": "twist", "start": 23.0, "end": 30.0, "tag": "SECOND TWIST", "bigPrefix": "", "bigFrom": 0, "bigTo": 109000, "bigSuffix": " KM", "bigFormat": "comma", "result": "267× Space Station height", "tone": "shock", "visual": "space_stack", "caption": "Stacked flat: past the Space Station"}, {"id": "loop", "start": 30.0, "end": 33.0, "tag": "SCALE CHECK", "bigPrefix": "$", "bigFrom": 1000000000000, "bigTo": 1000000000000, "bigFormat": "compact", "result": "HOW HEAVY?", "tone": "shock", "visual": "question_bill", "caption": "Now think about that again"}]};
   let currentT = 0;
 
   function easeOutCubic(x) {
@@ -180,6 +160,18 @@
     ctx.restore();
   }
 
+  // The biggest word in a video is the number. It has to fit on the
+  // canvas: a number that runs off the edge is a mistake the viewer
+  // sees in the first second.
+  function fitFont(text, maxWidth, weight, basePx, minPx) {
+    let px = basePx;
+    ctx.font = `${weight} ${px}px system-ui, sans-serif`;
+    while (px > minPx && ctx.measureText(text).width > maxWidth) {
+      px -= 2;
+      ctx.font = `${weight} ${px}px system-ui, sans-serif`;
+    }
+    return `${weight} ${px}px system-ui, sans-serif`;
+  }
   function drawCaption(text, localT, dur, accent, pal) {
     const words = text.split(' ');
     const activeIdx = Math.min(words.length - 1, Math.floor((localT / Math.max(0.5, dur)) * words.length));
@@ -188,13 +180,14 @@
     for (let i = 0; i < words.length; i += maxPerLine) {
       lines.push(words.slice(i, i + maxPerLine));
     }
-    ctx.font = '800 60px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const startY = 1400 - (lines.length - 1) * 42;
     let globalWordIdx = 0;
     for (let li = 0; li < lines.length; li++) {
       const line = lines[li];
+      // A line that is too wide is made smaller rather than cut off.
+      ctx.font = fitFont(line.join(' '), W - 90, 800, 60, 24);
       const widths = line.map(w => ctx.measureText(w + ' ').width);
       const totalW = widths.reduce((a, b) => a + b, 0);
       let x = W / 2 - totalW / 2;
@@ -233,7 +226,7 @@
     // 1. Top tag (chapter label)
     ctx.textAlign = 'center';
     ctx.fillStyle = accent;
-    ctx.font = '800 34px system-ui, sans-serif';
+    ctx.font = fitFont(sc.tag, W - 80, 800, 34, 18);
     ctx.fillText(sc.tag, W / 2, 210);
 
     // 2. Big animated number + result
@@ -241,11 +234,11 @@
     const curVal = sc.bigFrom + (sc.bigTo - sc.bigFrom) * countP;
     const bigStr = (sc.bigPrefix || '') + formatNumber(curVal, sc.bigFormat) + (sc.bigSuffix || '');
     ctx.fillStyle = pal.text;
-    ctx.font = '900 112px system-ui, sans-serif';
+    ctx.font = fitFont(bigStr, W - 70, 900, 112, 30);
     ctx.fillText(bigStr, W / 2, 360);
 
     ctx.fillStyle = pal.muted;
-    ctx.font = '700 52px system-ui, sans-serif';
+    ctx.font = fitFont(sc.result, W - 80, 700, 52, 20);
     ctx.fillText(sc.result, W / 2, 455);
 
     // 3. Single middle visual

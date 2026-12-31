@@ -1,0 +1,80 @@
+{
+  "title": "How Many Emails Are Sent Every Day?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#fb7185"
+  },
+  "sources": [
+    "Daily volume: The Radicati Group, Email Statistics Report 2024-2028 (December 2024). 376.4 billion emails sent and received per day in 2025; 361.6 billion in 2024.",
+    "Per second and per year: worked out from the Radicati daily figure.",
+    "Spam share: Kaspersky, Spam and Phishing in 2025 (February 2026). 44.99% of global email traffic was spam in 2025; 47.27% in 2024. The often-quoted 51.8% is the December 2025 monthly peak, not the yearly average."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "INBOX CHECK",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " DAY",
+      "bigFormat": "int",
+      "result": "HOW MANY EMAILS?",
+      "tone": "shock",
+      "caption": "How many emails are sent every single day?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "EVERY DAY",
+      "bigFrom": 0,
+      "bigTo": 376000000000,
+      "bigSuffix": " EMAILS",
+      "bigFormat": "comma",
+      "result": "Around the world",
+      "tone": "normal",
+      "caption": "Three hundred seventy six billion emails a day"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "EVERY SECOND",
+      "bigFrom": 0,
+      "bigTo": 4400000,
+      "bigSuffix": " EMAILS",
+      "bigFormat": "comma",
+      "result": "Without a break",
+      "tone": "normal",
+      "caption": "Four point four million emails every second"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "EVERY YEAR",
+      "bigFrom": 0,
+      "bigTo": 137,
+      "bigSuffix": " TRILLION EMAILS",
+      "bigFormat": "int",
+      "result": "Every single year",
+      "tone": "shock",
+      "caption": "One hundred thirty seven trillion emails a year"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "HOW MUCH SPAM",
+      "bigFrom": 0,
+      "bigTo": 45,
+      "bigSuffix": " % SPAM",
+      "bigFormat": "int",
+      "result": "Almost half of it",
+      "tone": "shock",
+      "caption": "Forty five percent of all email is spam"
+    }
+  ]
+}
