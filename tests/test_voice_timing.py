@@ -224,6 +224,59 @@ class MeasuredVoiceTests(unittest.TestCase):
             self.assertTrue(fits)
 
 
+class SpokenLineTests(unittest.TestCase):
+    """A spoken line is measured without the silence around it."""
+
+    def test_the_line_is_measured_after_the_silence_is_cut(self) -> None:
+        import asyncio
+        import tempfile
+        from unittest import mock
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.services.tts_service import synthesize_speech
+
+        ffmpeg = _ffmpeg()
+        settings = load_settings()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "line.mp3"
+
+            async def fake_save(self, path: str) -> None:  # noqa: ANN001
+                subprocess.run(
+                    [
+                        ffmpeg,
+                        "-y",
+                        "-f",
+                        "lavfi",
+                        "-i",
+                        "anullsrc=r=24000:cl=mono:d=3",
+                        "-f",
+                        "lavfi",
+                        "-i",
+                        "sine=frequency=440:duration=2:sample_rate=24000",
+                        "-filter_complex",
+                        "[0:a][1:a]concat=n=2:v=0:a=1,volume=0.6",
+                        "-c:a",
+                        "libmp3lame",
+                        "-b:a",
+                        "48k",
+                        path,
+                    ],
+                    capture_output=True,
+                    check=True,
+                )
+
+            import edge_tts
+
+            with mock.patch.object(edge_tts.Communicate, "save", fake_save):
+                duration = asyncio.run(
+                    synthesize_speech("Merhaba dünya", target, settings)
+                )
+
+        self.assertLess(duration, 3.0)
+        self.assertGreater(duration, 1.0)
+
+
 class TrimSilenceTests(unittest.TestCase):
     """The pause before and after a line is not part of the line."""
 
