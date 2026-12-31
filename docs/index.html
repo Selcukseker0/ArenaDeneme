@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArenaDeneme — YouTube Shorts üretim hattı</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6;
+         max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; color: #1f2328; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+  code { background: #f2f3f5; padding: .1rem .35rem; border-radius: 4px; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid #d0d7de; padding: .5rem .7rem; text-align: left; }
+  th { background: #f6f8fa; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #d0d7de;
+           color: #59636e; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<h1>ArenaDeneme — YouTube Shorts üretim hattı</h1>
+
+<p>Bu site, <a href="https://github.com/Selcukseker0/ArenaDeneme">ArenaDeneme</a>
+deposundaki içerik üretim hattını tanıtır. Uygulama, sahibine ait dört YouTube
+kanalı için kısa videolar (Shorts) üretir ve yükler.</p>
+
+<h2>Ne üretir</h2>
+
+<table>
+  <tr><th>Kanal türü</th><th>İçerik</th><th>Örnek</th></tr>
+  <tr><td>Quiz</td><td>Soru-cevap formatında kısa bilgi yarışması</td><td>Futbol, coğrafya, tarih</td></tr>
+  <tr><td>Hikâye</td><td>Korku ve gerilim kısa hikâyeleri</td><td>Metroda son vagon, asansör</td></tr>
+  <tr><td>Veri</td><td>Bilgi ve gizem ağırlıklı Shorts</td><td>Paradoks, bilim, tarih gizemleri</td></tr>
+  <tr><td>Canvas</td><td>ASMR ve sakinleştirici görseller</td><td>Sarkaç, dalga desenleri</td></tr>
+</table>
+
+<p>Her video; senaryo metni, kurgu ve seslendirme, görseller, <code>ffmpeg</code>
+ile render, özel kapak görseli ve YouTube'a yükleme adımlarından geçer. Yükleme
+sonrası başlık, açıklama, etiketler ve kategori kanal adına göre üretilir.</p>
+
+<h2>Nasıl çalışır</h2>
+
+<ul>
+  <li>Python, <code>edge-tts</code>, <code>faster-whisper</code> ve <code>ffmpeg</code> ile video üretimi.</li>
+  <li>YouTube Data API v3 ile yükleme (<code>videos.insert</code>), başlık hizalama (<code>videos.update</code>)
+      ve aynı videonun kopyalarını gizleme.</li>
+  <li>GitHub Actions iş akışları dört kanalı da çalıştırır; her iş akışı geçmişini
+      ve raporunu depoya yazar.</li>
+  <li>Yükleme öncesi rezervasyon yazılır, böylece aynı video iki kez yayınlanmaz.
+      Gizlenen videolar kalıcı olarak silinmez, yalnızca <code>private</code> yapılır.</li>
+</ul>
+
+<h2>OAuth kapsamları</h2>
+
+<p>Uygulama YouTube Data API için iki kapsam ister:</p>
+
+<ul>
+  <li><code>youtube.upload</code> — video yüklemek</li>
+  <li><code>youtube.force-ssl</code> — kanalın videolarını listelemek, başlığını
+      düzeltmek ve kopyaları gizlemek</li>
+</ul>
+
+<p>Jetonlar yalnızca sahibinin bilgisayarında ve şifreli depolama alanlarında tutulur;
+hiçbir zaman bu sitede yayımlanmaz.</p>
+
+<h2>Verilerin işlenmesi</h2>
+
+<p>Uygulama yalnızca sahibinin kendi YouTube kanallarının verisiyle çalışır.
+Ayrıntılar için <a href="privacy.html">Gizlilik Politikası</a> sayfasına bakın.</p>
+
+<footer>
+  <p>ArenaDeneme &middot; <a href="https://github.com/Selcukseker0/ArenaDeneme">Kaynak kod</a>
+     &middot; <a href="privacy.html">Gizlilik Politikası</a></p>
+</footer>
+
+</body>
+</html>
