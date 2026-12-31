@@ -1,0 +1,149 @@
+{
+  "series": "FUTBOL",
+  "language": "tr",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.0,
+  "reveal_s": 2.2,
+  "cta": "3'te kaç yaptın? Yoruma yaz!",
+  "hook": "3 EFSANEVİ 9 NUMARAYI - 3/3 Yapabilir misin?",
+  "voice": {
+    "hook": "Üç efsanevi dokuz numarayı üçte üç yapabilir misin?",
+    "questions": [
+      "Arjantin'in eski gol kralı.",
+      "Uruguay'nın gol kralı.",
+      "Afrika'nın ilk Ballon d'Or'u."
+    ],
+    "answers": [
+      "Gabriel Batistuta. Arjantin'in en golcü oyuncusuydu.",
+      "Luis Suárez. 2014'te Premier Lig gol kralı oldu.",
+      "George Weah. Ballon d'Or'u kazanan ilk Afrika oyuncusu."
+    ],
+    "cta": "Üçte kaç yaptın? Yoruma yaz."
+  },
+  "quizzes": [
+    {
+      "title": "BU 9 NUMARA KİM?",
+      "question": "Arjantin'in gol kralı!",
+      "answer": "GABRIEL BATISTUTA",
+      "answer_subtitle": "Arjantin • Forvet",
+      "fact": "Arjantin'in tüm zamanlar gol kralı: 56 gol!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "NEWELL'S",
+          "sublabel": "1988–1990",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "RIVER PLATE",
+          "sublabel": "1990–1991",
+          "color": "#f8fafc",
+          "color2": "#dc2626",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BOCA",
+          "sublabel": "1991–1992",
+          "color": "#1d4ed8",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        },
+        {
+          "label": "FIORENTINA",
+          "sublabel": "1992–2000",
+          "color": "#6d28b9",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "ROMA",
+          "sublabel": "2000–2002",
+          "color": "#eab308",
+          "color2": "#111827",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU 9 NUMARA KİM?",
+      "question": "Uruguay'nın gol kralı!",
+      "answer": "LUIS SUÁREZ",
+      "answer_subtitle": "Uruguay • Forvet",
+      "fact": "2014'te Premier Lig gol kralı, sezonun oyuncusu seçildi!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "NACIONAL",
+          "sublabel": "2002–2006",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "AJAX",
+          "sublabel": "2006–2010",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "LIVERPOOL",
+          "sublabel": "2010–2014",
+          "color": "#dc2626",
+          "color2": "#facc15",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BARCELONA",
+          "sublabel": "2014–2019",
+          "color": "#1d4ed8",
+          "color2": "#eab308",
+          "stripe": "horizontal"
+        }
+      ]
+    },
+    {
+      "title": "BU 9 NUMARA KİM?",
+      "question": "Afrika'nın ilk Ballon d'Or'u!",
+      "answer": "GEORGE WEAH",
+      "answer_subtitle": "Liberya • Forvet",
+      "fact": "Ballon d'Or'u kazanan ilk ve tek Afrika oyuncusu!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "MONACO",
+          "sublabel": "1988–1992",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "PSG",
+          "sublabel": "1992–1995",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "MILAN",
+          "sublabel": "1995–1997",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CHELSEA",
+          "sublabel": "2000",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "series": "FUTBOL",
+  "language": "tr",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.0,
+  "reveal_s": 2.2,
+  "cta": "3'te kaç yaptın? Yoruma yaz!",
+  "hook": "3 EFSANEVİ 9 NUMARAYI KAÇ/3 TANIYORSUN?",
+  "voice": {
+    "hook": "Üç efsanevi dokuz numarayı kaçta tanıyorsun?",
+    "questions": [
+      "Bomber. Almanya'nın efsanesi.",
+      "Fenomeno. Üç dünya kupası.",
+      "İngiltere'nin gol kralı."
+    ],
+    "answers": [
+      "Gerd Müller. Bayern'in en golcü oyuncusu.",
+      "Ronaldo Nazário. Üç kez dünya kupası kazandı.",
+      "Alan Shearer. Premier Lig'in tüm zamanlar gol kralı."
+    ],
+    "cta": "Üçte kaç yaptın? Yoruma yaz."
+  },
+  "quizzes": [
+    {
+      "title": "BU 9 NUMARA KİM?",
+      "question": "Bomber!",
+      "answer": "GERD MÜLLER",
+      "answer_subtitle": "Almanya • Forvet",
+      "fact": "Bayern'de 566 gol attı, 4 kez Ballon d'Or kazandı!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "BAYERN",
+          "sublabel": "1964–1979",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ALMANYA",
+          "sublabel": "1970–1974",
+          "color": "#111827",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "FLORIDA",
+          "sublabel": "1979–1981",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU 9 NUMARA KİM?",
+      "question": "İlahi Fenomeno!",
+      "answer": "RONALDO NAZÁRIO",
+      "answer_subtitle": "Brezilya • Forvet",
+      "fact": "2 kez Ballon d'Or kazandı, 2002'de dünya kupası gol kralı!",
+      "difficulty": "4/10",
+      "nodes": [
+        {
+          "label": "PSV",
+          "sublabel": "1994–1996",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BARCELONA",
+          "sublabel": "1996–1997",
+          "color": "#1d4ed8",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "INTER",
+          "sublabel": "1997–2002",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "REAL MADRID",
+          "sublabel": "2002–2007",
+          "color": "#f8fafc",
+          "color2": "#eab308",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "MILAN",
+          "sublabel": "2007–2008",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "vertical"
+        }
+      ]
+    },
+    {
+      "title": "BU 9 NUMARA KİM?",
+      "question": "İngiltere'nın gol kralı!",
+      "answer": "ALAN SHEARER",
+      "answer_subtitle": "İngiltere • Forvet",
+      "fact": "Premier Lig'de 260 gol attı, bu hâlâ rekor!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "SOUTHAMPTON",
+          "sublabel": "1988–1992",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BLACKBURN",
+          "sublabel": "1992–1996",
+          "color": "#1d4ed8",
+          "color2": "#facc15",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "NEWCASTLE",
+          "sublabel": "1996–2006",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    }
+  ]
+}
