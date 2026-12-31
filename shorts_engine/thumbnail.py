@@ -267,12 +267,23 @@ def render_story_thumbnail(
     return _save_jpeg(img.convert("RGB"), output_path)
 
 
+# The words on the thumbnail belong to the channel they are published
+# on. An English channel with a Turkish line under the headline sends
+# the viewer away before they read anything.
+DATA_THUMBNAIL_WORDS = {
+    "tr": ("VERİ", "SAYILARLA GERÇEKLER"),
+    "en": ("DATA", "FACTS WITH NUMBERS"),
+}
+
+
 def render_data_thumbnail(
     output_path: Path,
     title: str,
     accent: tuple[int, int, int] = (56, 189, 248),
+    language: str = "tr",
 ) -> Path:
     """Build a poster thumbnail for a "Veri Short" (data/science) Short."""
+    brand, strip = DATA_THUMBNAIL_WORDS.get(language, DATA_THUMBNAIL_WORDS["tr"])
     img = _base_canvas((12, 26, 48), (6, 10, 20))
 
     # Accent glow behind the headline.
@@ -285,7 +296,7 @@ def render_data_thumbnail(
 
     # Brand pill.
     brand_font = load_font(28, bold=True)
-    _pill(draw, (150, 56), "VERİ", brand_font, (32, 46, 86, 240), accent, (*accent, 235))
+    _pill(draw, (150, 56), brand, brand_font, (32, 46, 86, 240), accent, (*accent, 235))
 
     # "SHORTS" pill on the right.
     shorts_font = load_font(28, bold=True)
@@ -328,7 +339,7 @@ def render_data_thumbnail(
     draw_text_shadow(
         draw,
         (THUMB_WIDTH // 2, 606),
-        "SAYILARLA GERÇEKLER",
+        strip,
         strip_font,
         (186, 230, 253),
         shadow_offset=3,
