@@ -248,8 +248,10 @@ def build_plan(
 
         answer_text = ""
         answers = voice.get("answers")
+        spoken_by_hand = False
         if isinstance(answers, list) and index < len(answers):
             answer_text = str(answers[index])
+            spoken_by_hand = True
         if not answer_text:
             answer_text = str(getattr(spec, "answer", "") or "")
             subtitle = str(getattr(spec, "answer_subtitle", "") or "")
@@ -257,13 +259,15 @@ def build_plan(
                 answer_text = f"{answer_text}. {subtitle}"
 
         # The fact belongs to the answer, so it is spoken with it: one
-        # sentence, said while the answer card is on the screen.
-        fact = str(getattr(spec, "fact", "") or "")
-        facts = voice.get("facts")
-        if isinstance(facts, list) and index < len(facts):
-            fact = str(facts[index]) or fact
-        if fact and not is_last:
-            answer_text = f"{answer_text.rstrip(' .,!?:;-')}. {fact}"
+        # sentence, said while the answer card is on the screen. A pack
+        # that writes the line itself says exactly what it wants.
+        if not spoken_by_hand:
+            fact = str(getattr(spec, "fact", "") or "")
+            facts = voice.get("facts")
+            if isinstance(facts, list) and index < len(facts):
+                fact = str(facts[index]) or fact
+            if fact and not is_last:
+                answer_text = f"{answer_text.rstrip(' .,!?:;-')}. {fact}"
 
         spoken = to_speech(answer_text)
         if spoken:

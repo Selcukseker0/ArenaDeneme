@@ -725,9 +725,12 @@ def _wrap_for_draw(
 
 
 # The extra time every answer stays on the screen. It is what the
-# voice needs to say the answer, and in the last question the call to
-# action as well.
-REVEAL_SLACK_S = 2.4
+# voice needs to say the answer.
+REVEAL_SLACK_S = 2.0
+
+# The extra time the last answer stays on the screen, so that the call
+# to action is said before the video ends.
+CTA_SLOT_S = 2.6
 
 
 def _question_label(specs: Sequence[OrbitQuizSpec], index: int) -> str:
@@ -1094,6 +1097,16 @@ def render_orbit_quiz(
                             fill=(*piece.color, int(235 * fade)),
                         )
 
+                # The answer takes the stage. The ring behind it is
+                # dimmed, so that a badge that the card crosses does not
+                # look as if it had been cut in half.
+                dim_top = max(0, int(cy - radius - node_radius - 40))
+                dim_bottom = min(h, int(cy + radius + node_radius + 40))
+                draw.rectangle(
+                    (0, dim_top, w, dim_bottom),
+                    fill=(7, 12, 26, 150),
+                )
+
                 box_w = 450 * scale
                 box_h = (176 if spec.fact else 142) * scale
                 draw.rounded_rectangle(
@@ -1189,6 +1202,8 @@ def render_orbit_quiz_pack(
     specs = [
         replace(spec, reveal_s=spec.reveal_s + REVEAL_SLACK_S) for spec in specs
     ]
+    # The last answer also has to carry the call to action.
+    specs[-1] = replace(specs[-1], reveal_s=specs[-1].reveal_s + CTA_SLOT_S)
 
     if len(specs) == 1:
         rendered = render_orbit_quiz(
