@@ -1,0 +1,71 @@
+name: Refresh Shorts thumbnails
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to refresh (en-data / tr / tr-story)"
+        required: true
+        default: "en-data"
+      apply:
+        description: "Write the new thumbnails. Without it, only a preview is produced"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  thumbnails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install -q -r shorts_engine/requirements.txt
+
+      - name: Write channel token
+        env:
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
+          YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+        run: |
+          case "${{ inputs.channel }}" in
+            en-data)
+              printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+              TOKEN=shorts_engine/token_uk.json
+              ;;
+            tr-story)
+              printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
+              TOKEN=shorts_engine/token_story.json
+              ;;
+            tr)
+              printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
+              TOKEN=shorts_engine/token.json
+              ;;
+            *)
+              echo "::error::Unknown channel '${{ inputs.channel }}'. Use en-data, tr or tr-story."
+              exit 1
+              ;;
+          esac
+          if [ ! -s "$TOKEN" ]; then
+            echo "::error::The token secret for channel '${{ inputs.channel }}' is empty."
+            exit 1
+          fi
+          echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Draw and write the new thumbnails
+        run: |
+          ARGS="--channel ${{ inputs.channel }} --token-path $TOKEN"
+          if [ "${{ inputs.apply }}" = "true" ]; then
+            ARGS="$ARGS --apply"
+          fi
+          python -m shorts_engine.refresh_thumbnails $ARGS

@@ -132,6 +132,7 @@ def main() -> int:
         output_path=thumb_path,
         title=nxt["title"].replace(" #shorts", ""),
         accent=(56, 189, 248),
+        language="en",
     )
 
     # Reserve the folder BEFORE uploading so a crash between the upload and
