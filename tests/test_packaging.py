@@ -1306,3 +1306,54 @@ class ReauthorisationWorkflowTests(unittest.TestCase):
 
         self.assertEqual(authorise_channel.decode_code("4%2F0AeanS0b"), "4/0AeanS0b")
         self.assertEqual(authorise_channel.decode_code("4/0AeanS0b"), "4/0AeanS0b")
+
+
+class AuthSetupPublishTests(unittest.TestCase):
+    """`--channel X --publish` has to do the whole job in one command."""
+
+    def test_publish_after_the_flow_is_the_default_for_a_channel(self) -> None:
+        """The browser approval and the secret update belong together."""
+        import shorts_engine.auth_setup as auth_setup
+
+        calls: list[str] = []
+
+        def fake_flow(client_secrets_path=None, token_path=None):
+            calls.append("flow")
+            return Path("shorts_engine/token_story.json")
+
+        def fake_publish(secret_name, token_path):
+            calls.append(f"publish:{secret_name}")
+            return 0
+
+        argv = ["auth_setup", "--channel", "tr-story", "--publish"]
+        with unittest.mock.patch.object(sys, "argv", argv):
+            with unittest.mock.patch.object(auth_setup, "setup_oauth_token", fake_flow):
+                with unittest.mock.patch.object(auth_setup, "publish_secret", fake_publish):
+                    self.assertEqual(auth_setup.main(), 0)
+        self.assertEqual(calls, ["flow", "publish:YOUTUBE_TOKEN_STORY"])
+
+    def test_an_explicit_token_path_only_publishes(self) -> None:
+        """A named file means "publish this", not "renew it first"."""
+        import shorts_engine.auth_setup as auth_setup
+
+        calls: list[str] = []
+
+        def fake_publish(secret_name, token_path):
+            calls.append(f"publish:{secret_name}")
+            return 0
+
+        argv = [
+            "auth_setup",
+            "--channel",
+            "tr-story",
+            "--token-path",
+            "shorts_engine/token_story.json",
+            "--publish",
+        ]
+        with unittest.mock.patch.object(sys, "argv", argv):
+            with unittest.mock.patch.object(
+                auth_setup, "setup_oauth_token", lambda **kwargs: calls.append("flow")
+            ):
+                with unittest.mock.patch.object(auth_setup, "publish_secret", fake_publish):
+                    self.assertEqual(auth_setup.main(), 0)
+        self.assertEqual(calls, ["publish:YOUTUBE_TOKEN_STORY"])

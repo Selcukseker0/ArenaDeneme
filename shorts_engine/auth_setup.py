@@ -336,6 +336,10 @@ def main() -> int:
 
     secret_name = ""
     token_path = args.token_path
+    # Remember whether a path was named explicitly: an explicit path means
+    # "publish this file", while `--channel` alone means "renew the channel
+    # and publish the result".
+    explicit_token_path = args.token_path is not None
     if args.channel:
         default_path, secret_name = CHANNELS[args.channel]
         if token_path is None:
@@ -363,7 +367,15 @@ def main() -> int:
                     secret_name = secret
                     break
 
-    if args.publish:
+    if args.print_secret:
+        return print_secret(token_path or Path("shorts_engine/token_uk.json"))
+
+    if args.check:
+        return check_token(token_path or Path("shorts_engine/token_uk.json"))
+
+    # Publishing an existing file only writes the secret; there is nothing to
+    # authorise in that case.
+    if args.publish and (args.publish_dir or explicit_token_path):
         if not secret_name:
             print(
                 "No secret to publish to. Use --channel "
@@ -371,13 +383,9 @@ def main() -> int:
                 + " or --token-path together with --channel."
             )
             return 1
-        return publish_secret(secret_name, token_path or Path("shorts_engine/token_uk.json"))
-
-    if args.print_secret:
-        return print_secret(token_path or Path("shorts_engine/token_uk.json"))
-
-    if args.check:
-        return check_token(token_path or Path("shorts_engine/token_uk.json"))
+        return publish_secret(
+            secret_name, token_path or Path("shorts_engine/token_uk.json")
+        )
 
     written = setup_oauth_token(
         client_secrets_path=args.client_secrets,
@@ -385,6 +393,18 @@ def main() -> int:
     )
     if secret_name:
         print(secret_update_hint(secret_name, written))
+
+    if args.publish:
+        # One command does the whole job: approve in the browser, then push
+        # the fresh token straight into the channel's secret.
+        if not secret_name:
+            print(
+                "No secret to publish to. Use --channel "
+                + ", ".join(sorted(CHANNELS))
+                + " or --token-path together with --channel."
+            )
+            return 1
+        return publish_secret(secret_name, written)
     return 0
 
 
