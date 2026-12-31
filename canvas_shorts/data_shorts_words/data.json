@@ -1,0 +1,82 @@
+{
+  "title": "How Many Words Do You Speak Every Day?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#fb7185"
+  },
+  "sources": [
+    "Mehl, Boesch and Jaques, Science, 2007: an average person speaks about 16,000 words a day.",
+    "The same study puts a lifetime at roughly 460 million spoken words.",
+    "Vocabulary: an adult's vocabulary is around 25,000 to 35,000 word forms, so most of the 16,000 daily words are repeats.",
+    "About 42,000 different words (lemmas) are used on an average day.",
+    "Pfeifer and Mehl: people speak about 20 percent fewer words than in 2005."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "WORDS SPOKEN",
+      "bigFrom": 0,
+      "bigTo": 16000,
+      "bigSuffix": " WORDS",
+      "bigFormat": "comma",
+      "result": "EVERY DAY",
+      "tone": "shock",
+      "caption": "You speak sixteen thousand words a day"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "IN A LIFETIME",
+      "bigFrom": 0,
+      "bigTo": 460000000,
+      "bigSuffix": " WORDS",
+      "bigFormat": "comma",
+      "result": "Over a lifetime",
+      "tone": "normal",
+      "caption": "That is four hundred sixty million words in a lifetime"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "YOUR VOCABULARY",
+      "bigFrom": 0,
+      "bigTo": 25000,
+      "bigSuffix": " WORDS",
+      "bigFormat": "comma",
+      "result": "You only know",
+      "tone": "normal",
+      "caption": "Your whole vocabulary is about twenty five thousand words"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "THE TREND",
+      "bigFrom": 0,
+      "bigTo": 20,
+      "bigSuffix": " % LESS",
+      "bigFormat": "int",
+      "result": "Than in 2005",
+      "tone": "shock",
+      "caption": "We talk twenty percent less than we did in 2005"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "DIFFERENT WORDS",
+      "bigFrom": 0,
+      "bigTo": 42000,
+      "bigSuffix": " WORDS",
+      "bigFormat": "comma",
+      "result": "In one day",
+      "tone": "normal",
+      "caption": "About forty two thousand different words in a day"
+    }
+  ]
+}

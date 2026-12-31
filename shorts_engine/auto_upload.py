@@ -53,11 +53,30 @@ def list_packs(channel: str) -> list[Path]:
     return sorted(p for p in folder.glob("*.json") if p.is_file())
 
 
+def is_on_hold(pack: Path) -> bool:
+    """Is this pack waiting for its turn to be published?
+
+    A pack can carry ``"hold": true`` while it waits for a decision that
+    has not been made yet. The Turkish channel uses this while the
+    title format is being measured: a pack published before the
+    measurement is over would put a third title format on the channel
+    and the result would no longer mean anything.
+
+    A pack that cannot be read is not on hold. It is broken, and the
+    quality gate will say so instead of this.
+    """
+    try:
+        data = json.loads(pack.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    return bool(isinstance(data, dict) and data.get("hold"))
+
+
 def pick_next_pack(channel: str, history: dict[str, list[dict[str, Any]]]) -> Path | None:
     done = {entry["pack"] for entry in history.get(channel, []) if isinstance(entry, dict) and "pack" in entry}
     for pack in list_packs(channel):
         rel = pack.as_posix()
-        if rel not in done:
+        if rel not in done and not is_on_hold(pack):
             return pack
     return None
 

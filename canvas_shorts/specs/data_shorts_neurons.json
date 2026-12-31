@@ -1,0 +1,81 @@
+{
+  "title": "How Many Neurons Are in Your Brain?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#fb7185"
+  },
+  "sources": [
+    "Neuron count: Azevedo et al., Journal of Comparative Neurology, 2009. The isotropic fractionator method gave an average of 86.1 billion NeuN-positive neurons in the adult male human brain (plus or minus 8.1 billion).",
+    "The widely repeated figure of 100 billion neurons was never measured; it comes from a 1988 literature compilation by Herrup and Williams.",
+    "Glial cells: the same 2009 study counted 84.6 billion non-neuronal cells, so neurons and glia are roughly equal in number.",
+    "Share in the cortex: only about 19% of all neurons sit in the cerebral cortex, even though the cortex is 82% of the brain's mass."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "BRAIN COUNT",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " BRAIN",
+      "bigFormat": "int",
+      "result": "HOW MANY CELLS?",
+      "tone": "shock",
+      "caption": "How many neurons are inside your brain?"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "NEURONS",
+      "bigFrom": 0,
+      "bigTo": 86,
+      "bigSuffix": " BILLION",
+      "bigFormat": "int",
+      "result": "Not 100 billion",
+      "tone": "normal",
+      "caption": "Eighty six billion neurons on average"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "GLIA",
+      "bigFrom": 0,
+      "bigTo": 85,
+      "bigSuffix": " BILLION",
+      "bigFormat": "int",
+      "result": "Support cells",
+      "tone": "normal",
+      "caption": "Eighty five billion support cells beside them"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "IN THE CORTEX",
+      "bigFrom": 0,
+      "bigTo": 19,
+      "bigSuffix": " % ONLY",
+      "bigFormat": "int",
+      "result": "Most is elsewhere",
+      "tone": "shock",
+      "caption": "Only nineteen percent sit in the cortex"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "HOW THEY COUNT",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " BRAIN",
+      "bigFormat": "int",
+      "result": "Turned into soup",
+      "tone": "normal",
+      "caption": "They counted them by turning brains into soup"
+    }
+  ]
+}

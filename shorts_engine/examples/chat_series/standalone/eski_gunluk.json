@@ -1,0 +1,70 @@
+{
+  "contact_name": "İkinci El Masa (Satıcı)",
+  "contact_status": "çevrimiçi",
+  "title": "İkinci el masanın çekmecesinde günlüğüm vardı #shorts",
+  "hook": "ÇEKMECEDE GÜNLÜĞÜM VARDI",
+  "teaser": "Adımı ben yazmamıştım",
+  "ending": "O günlüğü ben yazmamıştım.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.3,
+  "hook_s": 1.8,
+  "messages": [
+    {
+      "sender": "them",
+      "text": "Merhaba, masa hâlâ duruyor. Alır mısınız?",
+      "time": "18:22",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "Kaç?",
+      "time": "18:22",
+      "typing_s": 0.0,
+      "hold_s": 1.4
+    },
+    {
+      "sender": "them",
+      "text": "Çekmecede eski kâğıtlar var, onları da alıyorsunuz.",
+      "time": "18:23",
+      "typing_s": 1.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "me",
+      "text": "Kâğıtlar önemli değil. Üstü yeter.",
+      "time": "18:23",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Sizi bekliyorum. Adınız yazılı, üstte.",
+      "time": "18:24",
+      "typing_s": 1.1,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "me",
+      "text": "Adımı nasıl bileceksiniz?",
+      "time": "18:24",
+      "typing_s": 0.0,
+      "hold_s": 1.5
+    },
+    {
+      "sender": "them",
+      "text": "Yazıyormuş. Masanın sahibi değildim, alıcıydım.",
+      "time": "18:25",
+      "typing_s": 1.2,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "system",
+      "text": "Çekmece açıldı • ilk sayfa: 1998",
+      "time": "18:25",
+      "typing_s": 0.0,
+      "hold_s": 2.1
+    }
+  ]
+}

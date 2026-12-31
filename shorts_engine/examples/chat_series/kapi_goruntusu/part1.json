@@ -1,0 +1,56 @@
+{
+  "contact_name": "Kamera 04",
+  "contact_status": "çevrimiçi",
+  "title": "Apartman kamarasında biri beni izliyordu #shorts",
+  "hook": "KAMERADA BENİ GÖZLEYEN BİRİ VARDI",
+  "teaser": "4. kat kamerası",
+  "ending": "Ben dışarıda değildim o gece.",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.4,
+  "hook_s": 1.8,
+  "messages": [
+    {
+      "sender": "system",
+      "text": "Güvenlik kamerası 04 • gece 03:12",
+      "time": "03:12",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "me",
+      "text": "Ben 3. kattayım. Bu 4. kat kamerası.",
+      "time": "03:12",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "them",
+      "text": "3. kattaki sensin. 4. kattaki de sensin.",
+      "time": "03:13",
+      "typing_s": 1.0,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "me",
+      "text": "Ne demek bu?",
+      "time": "03:13",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Kameraya bak. Ekranda kim var?",
+      "time": "03:14",
+      "typing_s": 1.1,
+      "hold_s": 2.0
+    },
+    {
+      "sender": "system",
+      "text": "Kayıt 03:12 • 4. kat kamerası",
+      "time": "03:14",
+      "typing_s": 0.0,
+      "hold_s": 2.1
+    }
+  ]
+}

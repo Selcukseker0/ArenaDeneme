@@ -28,7 +28,10 @@ from shorts_engine.thumbnail import render_story_thumbnail
 logger = logging.getLogger(__name__)
 
 SERIES_ROOT = Path("shorts_engine/examples/chat_series")
-SERIES_ORDER = ("standalone", "daire4", "son_durak", "asansor")
+# The order the channel is fed in. A folder that is not named here is
+# never picked up, so a new series has to be added to this tuple or it
+# silently stays on the shelf.
+SERIES_ORDER = ("standalone", "kapi_goruntusu", "daire4", "son_durak", "asansor")
 DEFAULT_HISTORY_PATH = Path("shorts_engine/chat_upload_history.json")
 
 

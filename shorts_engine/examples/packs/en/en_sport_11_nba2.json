@@ -1,0 +1,121 @@
+{
+    "series": "SPORTS #21",
+    "language": "en",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "Drop your score in the comments!",
+    "hook": "3 NBA LEGENDS - CAN YOU GET 3/3?",
+    "voice": {
+        "hook": "Three NBA legends. How many did you get?",
+        "questions": [
+            "The Black Mamba of the Lakers.",
+            "The Big Fundamental of the Spurs.",
+            "The Answer of Philadelphia and New Orleans."
+        ],
+        "answers": [
+            "Kobe Bryant. The Black Mamba.",
+            "Tim Duncan. The Big Fundamental.",
+            "Allen Iverson. The Answer."
+        ],
+        "cta": "Drop your score in the comments!"
+    },
+    "quizzes": [
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "The Black Mamba of the Lakers.",
+            "answer": "KOBE BRYANT",
+            "answer_subtitle": "USA - Guard",
+            "fact": "Scored 81 points in a single NBA game!",
+            "difficulty": "3/10",
+            "nodes": [
+                {
+                    "label": "CHARLOTTE",
+                    "sublabel": "1996–1997",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "LAKERS",
+                    "sublabel": "1997–2016",
+                    "color": "#facc15",
+                    "color2": "#6d28b9",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "USA",
+                    "sublabel": "2008–2012",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "The Big Fundamental of the Spurs.",
+            "answer": "TIM DUNCAN",
+            "answer_subtitle": "USA - Forward",
+            "fact": "Won five NBA championships with San Antonio!",
+            "difficulty": "5/10",
+            "nodes": [
+                {
+                    "label": "SPURS",
+                    "sublabel": "1997–2016",
+                    "color": "#94a3b8",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "LAKERS",
+                    "sublabel": "2016–2017",
+                    "color": "#facc15",
+                    "color2": "#6d28b9",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "USA",
+                    "sublabel": "1992–2004",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "The Answer of Philadelphia and New Orleans.",
+            "answer": "ALLEN IVERSON",
+            "answer_subtitle": "USA - Guard",
+            "fact": "Won the 2001 MVP season with the 76ers!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "76ERS",
+                    "sublabel": "1996–2006",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "DENVER",
+                    "sublabel": "2006–2008",
+                    "color": "#facc15",
+                    "color2": "#1d4ed8",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "USA",
+                    "sublabel": "2003–2008",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,56 @@
+{
+    "contact_name": "Kamera 04",
+    "contact_status": "çevrimiçi",
+    "title": "Kameranın kaydı 4. katta beni gösteriyordu #shorts",
+    "hook": "KAYITTA 4. KATTA BEN VARDIM",
+    "teaser": "3. katta değil",
+    "ending": "Kayıt beni 4. katta gösteriyordu.",
+    "fps": 30,
+    "intro_s": 0.9,
+    "outro_s": 2.4,
+    "hook_s": 1.8,
+    "messages": [
+        {
+            "sender": "me",
+            "text": "Kaydı indirdim. 4. kat kamerası.",
+            "time": "03:20",
+            "typing_s": 0.0,
+            "hold_s": 1.7
+        },
+        {
+            "sender": "them",
+            "text": "Ne görünüyor?",
+            "time": "03:20",
+            "typing_s": 0.0,
+            "hold_s": 1.6
+        },
+        {
+            "sender": "me",
+            "text": "Koridorda duran biri. Benim yüzüm.",
+            "time": "03:21",
+            "typing_s": 0.0,
+            "hold_s": 1.8
+        },
+        {
+            "sender": "them",
+            "text": "Aynı gecede 3. katta da vardın.",
+            "time": "03:21",
+            "typing_s": 1.0,
+            "hold_s": 1.9
+        },
+        {
+            "sender": "me",
+            "text": "İmkansiz. Bir kişi iki yerde olamaz.",
+            "time": "03:22",
+            "typing_s": 0.0,
+            "hold_s": 1.7
+        },
+        {
+            "sender": "them",
+            "text": "Belki biri senden bahsediyordu.",
+            "time": "03:22",
+            "typing_s": 1.2,
+            "hold_s": 2.0
+        }
+    ]
+}

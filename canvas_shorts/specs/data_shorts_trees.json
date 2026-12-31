@@ -1,0 +1,81 @@
+{
+  "title": "How Many Trees Have We Cut Down?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#fb7185"
+  },
+  "sources": [
+    "Tree count: Crowther et al., Nature, 2015. About 3.04 trillion trees on Earth, roughly 422 for every person.",
+    "Loss: since agriculture began the number of trees has fallen by about 46 percent.",
+    "About 40 percent of all trees grow in the tropics.",
+    "FAO: roughly 10 million hectares of forest are lost every year."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "TREE COUNT",
+      "bigFrom": 0,
+      "bigTo": 3,
+      "bigSuffix": " TRILLION",
+      "bigFormat": "int",
+      "result": "STILL STANDING",
+      "tone": "shock",
+      "caption": "Three trillion trees are still standing"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "WHAT WE LOST",
+      "bigFrom": 0,
+      "bigTo": 46,
+      "bigSuffix": " % LOST",
+      "bigFormat": "int",
+      "result": "Since farming began",
+      "tone": "shock",
+      "caption": "We have cut down forty six percent of them"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "IN THE TROPICS",
+      "bigFrom": 0,
+      "bigTo": 40,
+      "bigSuffix": " % LIVE",
+      "bigFormat": "int",
+      "result": "In the tropics",
+      "tone": "normal",
+      "caption": "Over forty percent of them grow in the tropics"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "PER PERSON",
+      "bigFrom": 0,
+      "bigTo": 422,
+      "bigSuffix": " TREES",
+      "bigFormat": "int",
+      "result": "For every person",
+      "tone": "normal",
+      "caption": "Four hundred twenty two trees for every person alive"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "EVERY YEAR",
+      "bigFrom": 0,
+      "bigTo": 10000000,
+      "bigSuffix": " HECTARES",
+      "bigFormat": "comma",
+      "result": "Lost every year",
+      "tone": "shock",
+      "caption": "Ten million hectares of forest are lost every year"
+    }
+  ]
+}

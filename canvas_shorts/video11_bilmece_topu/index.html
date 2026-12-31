@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Bilmece Topu</title>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'42',10)>>>0)||42;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  const COLORS=['#f43f5e','#38bdf8','#fbbf24','#a3e635','#c084fc','#fb7185','#2dd4bf','#f472b6'];
+  const RIDDLES=[
+    {q:'Sıcak',a:'Güneş'},
+    {q:'Beyaz',a:'Kar'},
+    {q:'Uçan',a:'Kuş'},
+    {q:'Sessiz',a:'Gece'},
+    {q:'Yuvarlak',a:'Ay'},
+    {q:'Hızlı',a:'Rüzgâr'},
+  ];
+  let order=[0,1,2,3,4,5];
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  let t=0,revealed=-1;
+  window.__AUDIO_EVENTS=[];
+  function step(){
+    t+=DT;
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(W/2,420,40,W/2,420,620);
+    bg.addColorStop(0,'rgba(56,189,248,0.20)'); bg.addColorStop(1,'transparent');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
+    ctx.fillText('BİLMECE TOPU',W/2,120);
+    ctx.fillStyle='#38bdf8'; ctx.font='bold 24px system-ui,sans-serif';
+    ctx.fillText('HANGİ RENK HANGİ CEVAP?',W/2,168);
+    const round=Math.min(order.length-1,Math.floor(t/3.6));
+    const active=order[round];
+    const cx=W/2, cy=560, r=210;
+    for(let i=0;i<order.length;i++){
+      const a=(i/order.length)*Math.PI*2 - Math.PI/2 + Math.sin(t*0.5)*0.05;
+      const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      const done=i<round, isActive=i===round;
+      ctx.save();
+      ctx.shadowColor=COLORS[i]; ctx.shadowBlur=isActive?34:10;
+      ctx.fillStyle=done?COLORS[i]+'44':COLORS[i];
+      ctx.beginPath(); ctx.arc(x,y,isActive?54:42,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle='rgba(248,250,252,0.85)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(x,y,isActive?54:42,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='#f8fafc'; ctx.font='bold 26px system-ui,sans-serif';
+      ctx.fillText(String(i+1),x,y+9);
+    }
+    const cur=RIDDLES[active];
+    ctx.fillStyle='#94a3b8'; ctx.font='bold 30px system-ui,sans-serif';
+    ctx.fillText('İPUCU',W/2,880);
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 58px system-ui,sans-serif';
+    ctx.fillText(cur.q,W/2,960);
+    const showAnswer = t > round*3.6 + 2.2;
+    if(showAnswer){
+      ctx.fillStyle=COLORS[active]; ctx.font='bold 52px system-ui,sans-serif';
+      ctx.fillText(cur.a,W/2,1060);
+      if(!revealed||revealed!==round){
+        revealed=round; window.__AUDIO_EVENTS.push({t,type:'ding'});
+      }
+    }
+    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1140,W-140,12);
+    ctx.fillStyle='#38bdf8'; ctx.fillRect(70,1140,(W-140)*Math.min(1,t/TOTAL_S),12);
+    ctx.fillStyle='#64748b'; ctx.font='bold 22px system-ui,sans-serif';
+    ctx.fillText('YORUMA CEVABINI YAZ',W/2,1215);
+  }
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "contact_name": "Otel Rezervasyon (Oda 412)",
+  "contact_status": "çevrimiçi",
+  "title": "Otele oda benim adıma ayrılmış #shorts",
+  "hook": "OTELDE ODA SENİN ADINA",
+  "teaser": "Ben hiç rezervasyon yapmadım",
+  "ending": "O gün otelde kim vardı?",
+  "fps": 30,
+  "intro_s": 0.9,
+  "outro_s": 2.3,
+  "hook_s": 1.8,
+  "messages": [
+    {
+      "sender": "them",
+      "text": "Merhaba, 412 numaralı oda sizin için hazır.",
+      "time": "14:02",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "me",
+      "text": "Benim rezervasyonum yok.",
+      "time": "14:02",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Dün akşam 21.40'ta bu numaradan alındı.",
+      "time": "14:03",
+      "typing_s": 1.0,
+      "hold_s": 1.8
+    },
+    {
+      "sender": "me",
+      "text": "Dün akşam evdeydim. Telefonu kimse kullanmadı.",
+      "time": "14:03",
+      "typing_s": 0.0,
+      "hold_s": 1.7
+    },
+    {
+      "sender": "them",
+      "text": "3 gün kalış. Kredi kartınızın son 4 hanesi de kayıtlı.",
+      "time": "14:04",
+      "typing_s": 1.2,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "me",
+      "text": "O numarayı sorma. Adres nerede?",
+      "time": "14:04",
+      "typing_s": 0.0,
+      "hold_s": 1.6
+    },
+    {
+      "sender": "them",
+      "text": "Giriş 15.00. Sizi bekliyoruz.",
+      "time": "14:05",
+      "typing_s": 0.9,
+      "hold_s": 1.9
+    },
+    {
+      "sender": "system",
+      "text": "Oda 412 • giriş kaydı: 14.58",
+      "time": "14:05",
+      "typing_s": 0.0,
+      "hold_s": 2.1
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+    "series": "FOOTY #19",
+    "language": "en",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "Drop your score in the comments!",
+    "hook": "3 MOST EXPENSIVE TRANSFERS - SCORE OUT OF 3!",
+    "voice": {
+        "hook": "Three record-breaking transfers. How many did you get?",
+        "questions": [
+            "Barcelona's Brazilian star, signed for 222 million euros.",
+            "Chelsea's French striker, signed for 50 million pounds.",
+            "Chelsea's Brazilian wonderkid, signed for 11 million pounds."
+        ],
+        "answers": [
+            "Neymar. The Brazilian winger.",
+            "Didier Drogba. The Ivory Coast striker.",
+            "Kaka. The Brazilian wonderkid of Chelsea."
+        ],
+        "cta": "Drop your score in the comments!"
+    },
+    "quizzes": [
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "Barcelona's Brazilian star, signed for 222 million euros.",
+            "answer": "NEYMAR",
+            "answer_subtitle": "Brazil - Forward",
+            "fact": "The most expensive transfer in football at the time!",
+            "difficulty": "4/10",
+            "nodes": [
+                {
+                    "label": "SANTOS",
+                    "sublabel": "2009–2013",
+                    "color": "#f8fafc",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "BARCELONA",
+                    "sublabel": "2013–2017",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "PARIS SG",
+                    "sublabel": "2017–2023",
+                    "color": "#1d4ed8",
+                    "color2": "#dc2626",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "Chelsea's French striker, signed for 50 million pounds.",
+            "answer": "DIDIER DROGBA",
+            "answer_subtitle": "Ivory Coast - Forward",
+            "fact": "Scored twice in the 2012 Champions League final!",
+            "difficulty": "5/10",
+            "nodes": [
+                {
+                    "label": "MarseILLE",
+                    "sublabel": "2003–2004",
+                    "color": "#38bdf8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "CHELSEA",
+                    "sublabel": "2004–2012",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "GALATASARAY",
+                    "sublabel": "2012–2013",
+                    "color": "#dc2626",
+                    "color2": "#eab308",
+                    "stripe": "horizontal"
+                }
+            ]
+        },
+        {
+            "title": "WHO IS THIS PLAYER?",
+            "question": "Chelsea's Brazilian wonderkid, signed for 11 million pounds.",
+            "answer": "KAKÁ",
+            "answer_subtitle": "Brazil - Forward",
+            "fact": "Became Chelsea's youngest ever Premier League scorer!",
+            "difficulty": "7/10",
+            "nodes": [
+                {
+                    "label": "SAO PAULO",
+                    "sublabel": "2001–2007",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "AC MILAN",
+                    "sublabel": "2007–2013",
+                    "color": "#dc2626",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "CHELSEA",
+                    "sublabel": "2013–2016",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                }
+            ]
+        }
+    ]
+}

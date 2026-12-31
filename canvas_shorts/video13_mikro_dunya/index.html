@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Mikro Dünya</title>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'42',10)>>>0)||42;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  // A drop of water under the microscope: cells drift, one of them
+  // divides, and the field slowly changes size.
+  const CELLS=90;
+  const cells=[];
+  for(let i=0;i<CELLS;i++){
+    cells.push({
+      x:rand()*W, y:rand()*H,
+      r:14+rand()*34,
+      vx:(rand()-0.5)*26, vy:(rand()-0.5)*26,
+      hue:rand()<0.5?190:320,
+      ph:rand()*Math.PI*2,
+    });
+  }
+  const DIVIDER={x:W*0.72,y:H*0.36,r:96,born:6};
+  let t=0,done=false;
+  // The label sits over the drifting cells, so it has to stay inside
+  // the frame and stay readable. The font shrinks until the text fits,
+  // and the line is kept on screen even when its anchor is near the
+  // edge.
+  function drawFit(text,x,y,size,color){
+    ctx.textAlign='center';
+    let px=size;
+    ctx.font=`bold ${px}px system-ui,sans-serif`;
+    let w=ctx.measureText(text).width;
+    const max=W-40;
+    if(w>max){ px=Math.max(16,Math.floor(px*max/w)); ctx.font=`bold ${px}px system-ui,sans-serif`; w=ctx.measureText(text).width; }
+    const cx=Math.min(Math.max(x,w/2+20),W-w/2-20);
+    ctx.save();
+    ctx.globalAlpha=0.72; ctx.fillStyle='#070b14';
+    ctx.fillRect(cx-w/2-16,y-px*0.82,w+32,px*1.18);
+    ctx.restore();
+    ctx.fillStyle=color; ctx.font=`bold ${px}px system-ui,sans-serif`;
+    ctx.fillText(text,cx,y);
+  }
+  window.__AUDIO_EVENTS=[];
+  function step(){
+    t+=DT;
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(W/2,600,30,W/2,600,640);
+    bg.addColorStop(0,'rgba(45,212,191,0.16)'); bg.addColorStop(1,'transparent');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
+    ctx.fillText('MİKRO DÜNYA',W/2,120);
+    ctx.fillStyle='#2dd4bf'; ctx.font='bold 24px system-ui,sans-serif';
+    ctx.fillText('BİR HÜCRE BÖLÜNÜYOR',W/2,168);
+    for(const c of cells){
+      c.x+=c.vx*DT; c.y+=c.vy*DT;
+      if(c.x<c.r||c.x>W-c.r) c.vx*=-1;
+      if(c.y<c.r||c.y>H-c.r) c.vy*=-1;
+      const d=Math.hypot(c.x-DIVIDER.x,c.y-DIVIDER.y);
+      if(d<DIVIDER.r+c.r){const a=Math.atan2(c.y-DIVIDER.y,c.x-DIVIDER.x);c.vx+=Math.cos(a)*40*DT;c.vy+=Math.sin(a)*40*DT;}
+      const pulse=1+Math.sin(t*2.4+c.ph)*0.07;
+      ctx.save(); ctx.shadowColor=`hsla(${c.hue},90%,60%,0.85)`; ctx.shadowBlur=12;
+      ctx.fillStyle=`hsla(${c.hue},88%,62%,0.30)`;
+      ctx.beginPath(); ctx.arc(c.x,c.y,c.r*pulse,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle=`hsla(${c.hue},90%,70%,0.85)`; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.arc(c.x,c.y,c.r*pulse,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+    if(t>DIVIDER.born&&!done){
+      done=true; window.__AUDIO_EVENTS.push({t,type:'ding'});
+    }
+    const g=t>DIVIDER.born?1:0;
+    ctx.strokeStyle=g?'rgba(253,224,71,0.95)':'rgba(148,163,184,0.55)';
+    ctx.lineWidth=4; ctx.setLineDash(g?[]:[9,9]);
+    ctx.beginPath(); ctx.arc(DIVIDER.x,DIVIDER.y,DIVIDER.r,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    if(g){
+      drawFit('İKİYE AYRILDI!',DIVIDER.x,DIVIDER.y+DIVIDER.r+52,30,'#fde047');
+    }else{
+      drawFit('HANGİ HÜCRE BÖLÜNECEK?',DIVIDER.x,DIVIDER.y+DIVIDER.r+52,28,'#94a3b8');
+    }
+    drawFit('90 HÜCRE GÖRÜNÜYOR',W/2,1050,30,'#f8fafc');
+    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1110,W-140,12);
+    ctx.fillStyle='#2dd4bf'; ctx.fillRect(70,1110,(W-140)*Math.min(1,t/TOTAL_S),12);
+    drawFit('CEVABINI YORUMA YAZ',W/2,1185,22,'#94a3b8');
+  }
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>

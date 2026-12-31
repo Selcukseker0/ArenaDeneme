@@ -1,0 +1,83 @@
+{
+  "title": "How Long to Count Every Grain of Sand?",
+  "fps": 30,
+  "duration": 25.0,
+  "palette": {
+    "bg": "#0b0f19",
+    "surface": "#151c2e",
+    "text": "#f8fafc",
+    "muted": "#94a3b8",
+    "normal": "#38bdf8",
+    "shock": "#fb7185"
+  },
+  "sources": [
+    "Sand count: Zalasiewicz et al., Geology, 2009. About 7.5 times 10 to the 18 grains of sand on Earth, roughly seven and a half quintillion.",
+    "A cubic metre of sand holds about 1.5 trillion grains at an average grain size of half a millimetre.",
+    "Spread evenly, that many grains would cover the whole planet about one and a half metres deep.",
+    "At one grain per second, counting them all takes about 237 billion years.",
+    "The universe itself is about 13.8 billion years old, so one grain per second would never be enough.",
+    "Note: the popular comparison with the number of stars depends on assumptions that differ between models, so it is left out here."
+  ],
+  "scenes": [
+    {
+      "start": 0.0,
+      "end": 5.0,
+      "tag": "SAND COUNT",
+      "bigFrom": 0,
+      "bigTo": 7,
+      "bigSuffix": " QUINTILLION",
+      "bigFormat": "int",
+      "result": "ON EARTH",
+      "tone": "shock",
+      "caption": "Seven and a half quintillion grains of sand"
+    },
+    {
+      "start": 5.0,
+      "end": 10.0,
+      "tag": "ONE CUBIC METRE",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " TRILLION",
+      "bigFormat": "int",
+      "result": "In a cubic metre",
+      "tone": "normal",
+      "caption": "One cubic metre of sand holds one and a half trillion grains"
+    },
+    {
+      "start": 10.0,
+      "end": 15.0,
+      "tag": "ONE GRAIN",
+      "bigFrom": 0,
+      "bigTo": 1,
+      "bigSuffix": " MILLIMETRE",
+      "bigFormat": "int",
+      "result": "Roughly",
+      "tone": "normal",
+      "caption": "Each grain is about half a millimetre wide"
+    },
+    {
+      "start": 15.0,
+      "end": 20.0,
+      "tag": "ONE PER SECOND",
+      "bigFrom": 0,
+      "bigTo": 237,
+      "bigSuffix": " BILLION YEARS",
+      "bigFormat": "int",
+      "result": "To count them",
+      "tone": "shock",
+      "caption": "One grain per second takes two hundred thirty seven billion years"
+    },
+    {
+      "start": 20.0,
+      "end": 25.0,
+      "tag": "THE UNIVERSE",
+      "bigFrom": 0,
+      "bigTo": 13,
+      "bigSuffix": " BILLION YEARS",
+      "bigFormat": "int",
+      "result": "Is only this old",
+      "tone": "shock",
+      "caption": "The universe itself is only thirteen point eight billion years old"
+    }
+  ]
+}

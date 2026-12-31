@@ -1,0 +1,124 @@
+{
+    "series": "FUTBOL",
+    "language": "tr",
+    "fps": 30,
+    "intro_s": 0.7,
+    "step_s": 1.0,
+    "hold_s": 0.25,
+    "countdown_s": 2.0,
+    "reveal_s": 2.2,
+    "cta": "3'te kaç yaptın? Yoruma yaz!",
+    "hook": "3 EFSANEVİ 9 NUMARAYI KAÇ/3 TANIYORSUN?",
+    "hold": true,
+    "use_winner_hook": true,
+    "winner_hook_subject": "9 NUMARAYI",
+    "voice": {
+        "hook": "Üç efsanevi dokuz numarayı kaçta tanıyorsun?",
+        "questions": [
+            "Hollanda'nın efsane golcüsü.",
+            "Meksika'nın en golcü oyuncusu.",
+            "1982 Dünya Kupası'nın yıldızı."
+        ],
+        "answers": [
+            "Marco van Basten. Ajax ve Milan'ın forveti.",
+            "Hugo Sánchez. Real Madrid'ın gol kralı.",
+            "Paolo Rossi. Dünya Kupası'nın altın ayakkabısı."
+        ],
+        "cta": "Üçte kaç yaptın? Yoruma yaz."
+    },
+    "quizzes": [
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "Hollanda'nın efsane golcüsü.",
+            "answer": "MARCO VAN BASTEN",
+            "answer_subtitle": "Hollanda • Forvet",
+            "fact": "3 kez Ballon d'Or kazandı, 28 yaşında emekli oldu!",
+            "difficulty": "5/10",
+            "nodes": [
+                {
+                    "label": "AJAX",
+                    "sublabel": "1981–1987",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "MILAN",
+                    "sublabel": "1987–1995",
+                    "color": "#dc2626",
+                    "color2": "#111827",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "HOLLANDA",
+                    "sublabel": "1983–1992",
+                    "color": "#eab308",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                }
+            ]
+        },
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "Meksika'nın en golcü oyuncusu.",
+            "answer": "HUGO SÁNCHEZ",
+            "answer_subtitle": "Meksika • Forvet",
+            "fact": "Real Madrid'de 208 gol attı, 5 üst üste La Liga kazandı!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "UNAM",
+                    "sublabel": "1976–1981",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "ATLETICO",
+                    "sublabel": "1981–1985",
+                    "color": "#dc2626",
+                    "color2": "#f8fafc",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "REAL MADRID",
+                    "sublabel": "1985–1992",
+                    "color": "#f8fafc",
+                    "color2": "#eab308",
+                    "stripe": "horizontal"
+                }
+            ]
+        },
+        {
+            "title": "BU 9 NUMARA KİM?",
+            "question": "1982 Dünya Kupası'nın yıldızı.",
+            "answer": "PAOLO ROSSI",
+            "answer_subtitle": "İtalya • Forvet",
+            "fact": "Turnuvada 6 gol attı, hem Altın Ayakkabı hem Altın Top kazandı!",
+            "difficulty": "6/10",
+            "nodes": [
+                {
+                    "label": "JUVENTUS",
+                    "sublabel": "1981–1987",
+                    "color": "#f8fafc",
+                    "color2": "#111827",
+                    "stripe": "vertical"
+                },
+                {
+                    "label": "İTALYA",
+                    "sublabel": "1977–1987",
+                    "color": "#1d4ed8",
+                    "color2": "#f8fafc",
+                    "stripe": "horizontal"
+                },
+                {
+                    "label": "PERUGIA",
+                    "sublabel": "1976–1981",
+                    "color": "#facc15",
+                    "color2": "#6d28b9",
+                    "stripe": "vertical"
+                }
+            ]
+        }
+    ]
+}
