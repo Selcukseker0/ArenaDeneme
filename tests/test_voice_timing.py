@@ -277,6 +277,85 @@ class SpokenLineTests(unittest.TestCase):
         self.assertGreater(duration, 1.0)
 
 
+class RetryTests(unittest.TestCase):
+    """The voice service fails now and then; the line is asked again."""
+
+    def test_a_line_is_asked_for_again_when_the_voice_service_fails(self) -> None:
+        import asyncio
+        import tempfile
+        from unittest import mock
+
+        import edge_tts
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.services.tts_service import synthesize_speech
+
+        ffmpeg = _ffmpeg()
+        settings = load_settings()
+        calls = {"n": 0}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "line.mp3"
+
+            async def flaky_save(self, path: str) -> None:  # noqa: ANN001
+                calls["n"] += 1
+                if calls["n"] < 3:
+                    raise ConnectionError("ConnectionClosedBeforeAudio")
+                subprocess.run(
+                    [
+                        ffmpeg,
+                        "-y",
+                        "-f",
+                        "lavfi",
+                        "-i",
+                        "sine=frequency=440:duration=1:sample_rate=24000",
+                        "-c:a",
+                        "libmp3lame",
+                        "-b:a",
+                        "48k",
+                        path,
+                    ],
+                    capture_output=True,
+                    check=True,
+                )
+
+            with mock.patch.object(edge_tts.Communicate, "save", flaky_save):
+                with mock.patch("shorts_engine.services.tts_service.asyncio.sleep"):
+                    duration = asyncio.run(
+                        synthesize_speech("Merhaba dünya", target, settings)
+                    )
+
+        self.assertEqual(calls["n"], 3)
+        self.assertGreater(duration, 0.5)
+
+    def test_a_line_that_never_works_gives_up_with_a_clear_message(self) -> None:
+        import asyncio
+        import tempfile
+        from unittest import mock
+
+        import edge_tts
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.services.tts_service import synthesize_speech
+
+        settings = load_settings()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "line.mp3"
+
+            async def broken_save(self, path: str) -> None:  # noqa: ANN001
+                raise ConnectionError("ConnectionClosedBeforeAudio")
+
+            with mock.patch.object(edge_tts.Communicate, "save", broken_save):
+                with mock.patch("shorts_engine.services.tts_service.asyncio.sleep"):
+                    with self.assertRaises(RuntimeError) as caught:
+                        asyncio.run(
+                            synthesize_speech("Merhaba dünya", target, settings, attempts=2)
+                        )
+
+        self.assertIn("after 2 attempts", str(caught.exception))
+
+
 class TrimSilenceTests(unittest.TestCase):
     """The pause before and after a line is not part of the line."""
 
