@@ -118,7 +118,14 @@ def build_token_payload(
 
 
 def exchange_code(code: str, client_id: str, client_secret: str) -> dict[str, Any]:
-    """Swap an authorization code for an access and refresh token."""
+    """Swap an authorization code for an access and refresh token.
+
+    ``urlopen`` raises an ``HTTPError`` whose text is only "HTTP Error 400:
+    Bad Request". Google puts the actual reason in the response body
+    (``invalid_grant``, ``invalid_scope``, ``Access blocked`` ...), so the
+    body is read and folded into the error message. Without it the failure
+    says nothing about what went wrong.
+    """
     body = urllib.parse.urlencode(
         {
             "code": code,
@@ -130,8 +137,16 @@ def exchange_code(code: str, client_id: str, client_secret: str) -> dict[str, An
     ).encode("ascii")
     request = urllib.request.Request(TOKEN_URI, data=body, method="POST")
     request.add_header("Content-Type", "application/x-www-form-urlencoded")
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.loads(response.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        payload = exc.read().decode("utf-8", "replace").strip()
+        raise RuntimeError(
+            f"the token endpoint answered {exc.code} {exc.reason}: {payload}"
+        ) from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"the token endpoint could not be reached: {exc.reason}") from exc
 
 
 def _api(path: str, method: str = "GET", payload: dict[str, Any] | None = None) -> Any:
@@ -178,7 +193,7 @@ def _write_status(channel: str, lines: list[str]) -> None:
     )
 
 
-def _fail(channel: str, secret_name: str, message: str) -> int:
+def _fail(channel: str, secret_name: str, message: str, extra: list[str] | None = None) -> int:
     """Print the reason, record it in the repository and fail the step."""
     print(f"::error::{message}")
     _write_status(
@@ -188,6 +203,7 @@ def _fail(channel: str, secret_name: str, message: str) -> int:
             f"secret={secret_name}",
             "state=error",
             f"error={message}",
+            *(extra or []),
         ],
     )
     return 1
@@ -267,8 +283,18 @@ def main() -> int:
                 "No 'code' parameter found in the value you passed. Copy the "
                 "code from the address bar of the localhost redirect, or the "
                 "whole redirect URL.",
+                ["code_kind=not-a-url", f"code_len={len(code)}"],
             )
         code = match.group(1)
+
+    # The code is single use and dies within minutes. Its shape is recorded
+    # without the value itself, so a truncated or stale code is visible in
+    # the report instead of being guessed at.
+    code_shape = [
+        "code_kind=code",
+        f"code_len={len(code)}",
+        f"code_starts_with_4slash={'yes' if code.startswith('4/') else 'no'}",
+    ]
 
     try:
         response = exchange_code(code, client_id, client_secret)
@@ -283,6 +309,7 @@ def main() -> int:
             channel,
             secret_name,
             f"The token exchange failed: {exc}",
+            code_shape,
         )
 
     payload = build_token_payload(

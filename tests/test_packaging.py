@@ -1276,3 +1276,26 @@ class ReauthorisationWorkflowTests(unittest.TestCase):
                 self.assertIn("state=consent-url-issued", status)
             finally:
                 os.chdir(original)
+
+    def test_the_exchange_error_carries_the_google_body(self) -> None:
+        """Google explains the refusal in the body, not in the status line."""
+        import io
+        import urllib.error
+
+        from shorts_engine import authorise_channel
+
+        def refuse(request, timeout=None):
+            raise urllib.error.HTTPError(
+                "https://oauth2.googleapis.com/token",
+                400,
+                "Bad Request",
+                {},
+                io.BytesIO(
+                    b'{"error":"invalid_grant","error_description":"Bad Request"}'
+                ),
+            )
+
+        with unittest.mock.patch("urllib.request.urlopen", refuse):
+            with self.assertRaises(RuntimeError) as caught:
+                authorise_channel.exchange_code("4/0Atest", "client", "secret")
+        self.assertIn("invalid_grant", str(caught.exception))
