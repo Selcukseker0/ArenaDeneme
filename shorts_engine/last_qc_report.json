@@ -1,0 +1,12 @@
+{
+  "pack": "shorts_engine/examples/packs/futbol_15_on_numara.json",
+  "video": "shorts_engine/output/auto_tr_futbol_15_on_numara.mp4",
+  "summary": "auto_tr_futbol_15_on_numara.mp4: 40.6s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 40.56,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "narrated": true,
+  "mean_volume_db": -18.5,
+  "problems": []
+}
