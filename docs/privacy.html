@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gizlilik Politikası — ArenaDeneme</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6;
+         max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; color: #1f2328; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+  code { background: #f2f3f5; padding: .1rem .35rem; border-radius: 4px; font-size: .9em; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #d0d7de;
+           color: #59636e; font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<h1>Gizlilik Politikası</h1>
+
+<p><strong>Son güncelleme:</strong> 31 Aralık 2026</p>
+
+<h2>Kapsam</h2>
+
+<p>Bu politika, <a href="https://github.com/Selcukseker0/ArenaDeneme">ArenaDeneme</a>
+deposundaki YouTube Shorts üretim hattını ("Uygulama") ifade eder. Uygulama tek bir
+kullanıcı tarafından, yalnızca kendi YouTube kanalları için çalıştırılır.</p>
+
+<h2>Toplanan veri</h2>
+
+<p>Uygulama yalnızca sahibinin kendi YouTube kanallarının videolarını listeler,
+başlıklarını günceller ve kopyalarını gizli (<code>private</code>) yapar. Bunun dışında
+hiçbir YouTube verisi toplanmaz veya işlenmez.</p>
+
+<p>Uygulama, sahibinin YouTube kanalına erişmek için bir OAuth 2.0 jetonu kullanır.
+Bu jeton şu bilgileri içerir:</p>
+
+<ul>
+  <li>YouTube API erişim jetonu ve yenileme jetonu</li>
+  <li>OAuth istemci kimliği ve istemci sırrı</li>
+  <li>Onaylanmış kapsam listesi (<code>youtube.upload</code>, <code>youtube.force-ssl</code>)</li>
+</ul>
+
+<h2>Verinin saklanması</h2>
+
+<ul>
+  <li>Jetonlar yalnızca sahibinin bilgisayarında ve depoya bağlı şifreli secret
+      alanlarında tutulur.</li>
+  <li>Jetonlar hiçbir zaman log'a yazılmaz, ekrana basılmaz veya bu depoya
+      commit edilmez.</li>
+  <li>Üretilen video dosyaları ve yükleme geçmişi yalnızca sahibinin bilgisayarında
+      ve depoda tutulur.</li>
+</ul>
+
+<h2>Üçüncü taraflar</h2>
+
+<p>Uygulama, sahibinin onayı dışında hiçbir üçüncü tarafa veri göndermez. Video
+üretimi için Google'ın Gemini ve YouTube API'leri ile <code>edge-tts</code> servisi
+kullanılır; bu servisler kendi gizlilik politikalarına tabidir.</p>
+
+<h2>Sahibinin hakları</h2>
+
+<p>Sahibi, istediği anda
+<a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>
+adresinden uygulamaya verdiği erişimi iptal edebilir. Bu, yenileme jetonunu anında
+geçersiz kılar.</p>
+
+<h2>Değişiklikler</h2>
+
+<p>Bu politika değiştirildiğinde deponun <code>main</code> dalındaki en güncel sürümü
+geçerlidir.</p>
+
+<footer>
+  <p><a href="index.html">Ana sayfa</a> &middot; <a href="https://github.com/Selcukseker0/ArenaDeneme">Kaynak kod</a></p>
+</footer>
+
+</body>
+</html>
