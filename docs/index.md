@@ -44,7 +44,7 @@ yeniden açılır.
 ## Gizlilik
 
 Bu uygulama yalnızca sahibinin kendi YouTube kanalları için çalışır.
-Verilerin nasıl işlendiği: [Gizlilik Politikası](privacy.md).
+Verilerin nasıl işlendiği: [Gizlilik Politikası](privacy.html).
 
 ## Belge
 
