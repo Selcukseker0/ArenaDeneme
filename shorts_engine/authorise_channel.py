@@ -209,10 +209,13 @@ def main() -> int:
         print(url)
         # The log is not always reachable, so the URL is also written to a
         # file the workflow commits to the repository.
-        url_file = Path("authorise_url.txt")
+        # The file name carries the channel: two channels are often
+        # authorised one after the other, and a fixed name would let the
+        # second run overwrite the first run's URL.
+        url_file = Path(f"authorise_url_{channel}.txt")
         url_file.parent.mkdir(parents=True, exist_ok=True)
         url_file.write_text(url + "\n", encoding="utf-8")
-        Path("authorise_status.txt").write_text(
+        Path(f"authorise_status_{channel}.txt").write_text(
             f"channel={channel}\n"
             f"secret={secret_name}\n"
             "state=consent-url-issued\n"
@@ -270,7 +273,9 @@ def main() -> int:
     from shorts_engine.token_utils import token_fingerprint
 
     fingerprint = token_fingerprint(payload)
-    Path("authorise_fingerprint.txt").write_text(fingerprint + "\n", encoding="utf-8")
+    Path(f"authorise_fingerprint_{channel}.txt").write_text(
+        fingerprint + "\n", encoding="utf-8"
+    )
     print(f"Token fingerprint: {fingerprint}")
 
     repo = os.environ.get("REPO", "")
@@ -301,7 +306,7 @@ def main() -> int:
         f"secret_updated={'yes' if updated_secret else 'no'}",
         "next=download the artifact and publish it, if secret_updated=no",
     ]
-    Path("authorise_status.txt").write_text(
+    Path(f"authorise_status_{channel}.txt").write_text(
         "\n".join(status_lines) + "\n", encoding="utf-8"
     )
 

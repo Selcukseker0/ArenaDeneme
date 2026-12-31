@@ -1247,7 +1247,7 @@ class ReauthorisationWorkflowTests(unittest.TestCase):
 
     def test_the_outcome_is_committed_to_the_repository(self) -> None:
         text = self.WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("authorise_status.txt", text)
+        self.assertIn("authorise_status_*.txt", text)
 
     def test_the_consent_url_asks_for_the_manage_scope(self) -> None:
         from shorts_engine import authorise_channel
@@ -1268,10 +1268,10 @@ class ReauthorisationWorkflowTests(unittest.TestCase):
                 with unittest.mock.patch.dict(os.environ, env, clear=False):
                     with unittest.mock.patch("sys.stdout", new=io.StringIO()):
                         self.assertEqual(authorise_channel.main(), 0)
-                url = (Path(tmp) / "authorise_url.txt").read_text(encoding="utf-8")
+                url = (Path(tmp) / "authorise_url_tr-story.txt").read_text(encoding="utf-8")
                 self.assertIn("youtube.force-ssl", url)
                 self.assertIn("youtube.upload", url)
-                status = (Path(tmp) / "authorise_status.txt").read_text(encoding="utf-8")
+                status = (Path(tmp) / "authorise_status_tr-story.txt").read_text(encoding="utf-8")
                 self.assertIn("channel=tr-story", status)
                 self.assertIn("state=consent-url-issued", status)
             finally:

@@ -122,9 +122,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           FILES=""
-          [ -f authorise_url.txt ] && FILES="$FILES authorise_url.txt"
-          [ -f authorise_fingerprint.txt ] && FILES="$FILES authorise_fingerprint.txt"
-          [ -f authorise_status.txt ] && FILES="$FILES authorise_status.txt"
+          for pattern in authorise_url_*.txt authorise_fingerprint_*.txt authorise_status_*.txt; do
+            [ -f "$pattern" ] && FILES="$FILES $pattern"
+          done
           if [ -z "$FILES" ]; then
             echo "Nothing to publish."
             exit 0
