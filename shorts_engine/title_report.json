@@ -1,100 +1,100 @@
 {
   "status": "ok",
   "channel": "tr-story",
-  "mode": "dry-run",
+  "mode": "apply",
   "checked": 19,
-  "changed": 0,
+  "changed": 13,
   "pending": 13,
   "errors": [],
   "videos": [
     {
       "video_id": "6FTWiC9JhQE",
       "pack": "shorts_engine/examples/chat_series/daire4/part1.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "DAİRE 4 — BÖLÜM 1/4 #shorts",
       "new_title": "Daire 4'e taşındım, eski kiracı mesaj attı #shorts"
     },
     {
       "video_id": "JlRuM4UH5t0",
       "pack": "shorts_engine/examples/chat_series/daire4/part2.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "DAİRE 4 — BÖLÜM 2/4 #shorts",
       "new_title": "Daire 4'teki telefonda bugünün tarihli mesaj vardı #shorts"
     },
     {
       "video_id": "goprhwUYSZQ",
       "pack": "shorts_engine/examples/chat_series/daire4/part3.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "DAİRE 4 — BÖLÜM 3/4 #shorts",
       "new_title": "Bana anahtarı olan biri yukarıdaydı #shorts"
     },
     {
       "video_id": "nypVMK9B0jI",
       "pack": "shorts_engine/examples/chat_series/daire4/part4.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "DAİRE 4 — FİNAL (4/4) #shorts",
       "new_title": "Kapıda anahtar bırakan biri… artık benim sorum #shorts"
     },
     {
       "video_id": "_RL0eMtWHc8",
       "pack": "shorts_engine/examples/chat_series/son_durak/part1.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "SON DURAK — BÖLÜM 1/5 #shorts",
       "new_title": "Metroda tren bir sonraki durakta durmayacak #shorts"
     },
     {
       "video_id": "xJbiSGYNJos",
       "pack": "shorts_engine/examples/chat_series/son_durak/part2.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "SON DURAK — BÖLÜM 2/5 #shorts",
       "new_title": "Metroda boş görünen vagon boş değilmiş #shorts"
     },
     {
       "video_id": "Z6GWpQjtkLo",
       "pack": "shorts_engine/examples/chat_series/son_durak/part3.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "SON DURAK — BÖLÜM 3/5 #shorts",
       "new_title": "Metroda kameradaki ben başka biri miydim? #shorts"
     },
     {
       "video_id": "OPDJv2RtwwY",
       "pack": "shorts_engine/examples/chat_series/son_durak/part4.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "SON DURAK — BÖLÜM 4/5 #shorts",
       "new_title": "Metroda trenden inen kişi ben miydim? #shorts"
     },
     {
       "video_id": "_E3ssdlwIqA",
       "pack": "shorts_engine/examples/chat_series/son_durak/part5.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "SON DURAK — FİNAL (5/5) #shorts",
       "new_title": "Metro son durağında bir kişi beni bekliyormuş #shorts"
     },
     {
       "video_id": "JiPjzXo6KGI",
       "pack": "shorts_engine/examples/chat_series/asansor/part1.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "13. KAT — BÖLÜM 1/5 #shorts",
       "new_title": "Asansör 13. katta durdu, kimse yaşamıyor #shorts"
     },
     {
       "video_id": "xTMbmx47q1Y",
       "pack": "shorts_engine/examples/chat_series/asansor/part2.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "13. KAT — BÖLÜM 2/5 #shorts",
       "new_title": "13. kattan sonra bir kat daha varmış #shorts"
     },
     {
       "video_id": "1ZPYra2rOh0",
       "pack": "shorts_engine/examples/chat_series/asansor/part3.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "13. KAT — BÖLÜM 3/5 #shorts",
       "new_title": "Asansördeki kişi 'yarın sen de taşınıyorsun' dedi #shorts"
     },
     {
       "video_id": "8EIek2tNIHc",
       "pack": "shorts_engine/examples/chat_series/asansor/part4.json",
-      "status": "would-update",
+      "status": "updated",
       "old_title": "13. KAT — BÖLÜM 4/5 #shorts",
       "new_title": "13. katta asansör bekliyordu… #shorts"
     },
