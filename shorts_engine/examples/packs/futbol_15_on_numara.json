@@ -1,0 +1,163 @@
+{
+  "series": "FUTBOL",
+  "language": "tr",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.0,
+  "reveal_s": 2.2,
+  "cta": "3'te kaç yaptın? Yoruma yaz!",
+  "hook": "3 EFSANEVİ ON NUMARAYI KAÇ/3 TANIYORSUN?",
+  "voice": {
+    "hook": "Üç efsanevi on numarayı kaçta tanıyorsun?",
+    "questions": [
+      "Tango'nun efendisi. Arjantin'in kralı.",
+      "Sola ayak. Brezilya'nın sihirbazı.",
+      "Küçük dev. Futbolun filozofu."
+    ],
+    "answers": [
+      "Diego Maradona. Napoli'de kulübün ilk lig şampiyonluğu.",
+      "Rivaldo. 1999 Ballon d'Or sahibi oldu.",
+      "Andrés Iniesta. Şampiyonlar Ligi'ni kaldıran adam."
+    ],
+    "cta": "Üçte kaç yaptın? Yoruma yaz."
+  },
+  "quizzes": [
+    {
+      "title": "BU 10 NUMARA KİM?",
+      "question": "Tango'nun efendisi!",
+      "answer": "DIEGO MARADONA",
+      "answer_subtitle": "Arjantin • Ofansif Orta",
+      "fact": "Napoli'de 1987'de kulübün ilk lig şampiyonluğu!",
+      "difficulty": "3/10",
+      "nodes": [
+        {
+          "label": "BOCA JR.",
+          "sublabel": "1981–1982",
+          "color": "#1d4ed8",
+          "color2": "#eab308",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "NAPOLI",
+          "sublabel": "1984–1991",
+          "color": "#0ea5e9",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "1992–1994",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "NAPOLI",
+          "sublabel": "1995–1997",
+          "color": "#0ea5e9",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        }
+      ]
+    },
+    {
+      "title": "BU 10 NUMARA KİM?",
+      "question": "Sola ayak sihirbazı!",
+      "answer": "RIVALDO",
+      "answer_subtitle": "Brezilya • Kanat / Forvet",
+      "fact": "1999 Ballon d'Or'u, 2002'de Milan forması!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "PALMEIRAS",
+          "sublabel": "1996",
+          "color": "#15803d",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "CRUZEIRO",
+          "sublabel": "1997–1998",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "S. PAULO",
+          "sublabel": "1999–2000",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "MILAN",
+          "sublabel": "2002–2007",
+          "color": "#b91c1c",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "OLYMPIACOS",
+          "sublabel": "2007–2008",
+          "color": "#dc2626",
+          "color2": "#f8fafc",
+          "stripe": "solid"
+        },
+        {
+          "label": "AEK",
+          "sublabel": "2008–2009",
+          "color": "#eab308",
+          "color2": "#111827",
+          "stripe": "diagonal"
+        }
+      ]
+    },
+    {
+      "title": "BU 10 NUMARA KİM?",
+      "question": "Küçük dev!",
+      "answer": "ANDRÉS INIESTA",
+      "answer_subtitle": "İspanya • Orta Saha",
+      "fact": "Şampiyonlar Ligi'ni 4 kez kaldırdı!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "ESPANYOL",
+          "sublabel": "2002–2003",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2003–2014",
+          "color": "#7f1d1d",
+          "color2": "#1d4ed8",
+          "stripe": "vertical"
+        },
+        {
+          "label": "VALENCIA",
+          "sublabel": "2014–2015",
+          "color": "#f8fafc",
+          "color2": "#f59e0b",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BARÇA",
+          "sublabel": "2015–2019",
+          "color": "#7f1d1d",
+          "color2": "#f59e0b",
+          "stripe": "diagonal"
+        },
+        {
+          "label": "KOBE",
+          "sublabel": "2018–2024",
+          "color": "#dc2626",
+          "color2": "#111827",
+          "stripe": "horizontal"
+        }
+      ]
+    }
+  ]
+}
