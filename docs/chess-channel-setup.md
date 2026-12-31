@@ -79,18 +79,29 @@ kez yayınlanabilir; bu yüzden ayrı tutuldu.
 
 | Video | İçerik |
 |---|---|
-| `video15_satranc_mate` | 3 mat sorusu — arka sıra, vezir desteği, boğma matı |
-| `video16_satranc_findthesquare` | 3 saldırı karesi sorusu |
-| `video17_satranc_guessthepiece` | 3 taş tanıma sorusu |
+| `video18_acilis_fikirleri` | 3 açılış fikri, 3 hamle — merkezi kontrol, atları geliştir, kale kur, vezir bekle, köşeyi aç, rookları bağla |
 
-Her biri iki seed ile kuyrukta (6 kayıt). Pozisyonlar `python-chess` ile
-doğrulanır — `canvas_shorts/make_chess_short.py --check`.
+Dört kayıt (seed 42, 777, 314, 55). Sayfa hangi üç fikri göstereceğini
+seed'den hesaplar, bu yüzden her seed farklı bir video verir.
 
-Yeni bulmaca eklemek için:
+Pozisyonlar ve oklar `python-chess` ile doğrulanır —
+`python canvas_shorts/make_chess_openings.py --check`.
 
-1. `canvas_shorts/chess_puzzles.json` içine ekle.
-2. `python -m canvas_shorts/make_chess_short.py` → `index.html` yeniden üretilir.
-3. `shorts_engine/auto_canvas_upload.py` içindeki `CHESS_QUEUE`'ya kaydı ekle.
+### Reddedilen format
 
-`tests/test_chess_puzzles.py` sayfa ile verinin aynı kaldığını denetler;
-bulmaca ekleyip sayfayı unutursan test kırmızıya döner.
+`video15/16/17` ("şah mat bul", "taş nereye vuruyor", "bu taşı tan") puzzle
+formatındaydı ve reddedildi. Sayfalar geçmiş olarak duruyor ama kuyrukta
+değiller: kanal yalnızca `lesson` türündeki açılış fikirlerini yayınlar
+(`QUEUE_DEFAULTS["chess"]["kinds"]`). Böylece aynı format ikinci kez
+kuyruğa giremez; `tests/test_chess_openings.py` bunu denetler.
+
+### Yeni açılış fikri eklemek için
+
+1. `canvas_shorts/chess_openings.json` içine ekle.
+2. `python canvas_shorts/make_chess_openings.py` → `index.html` yeniden üretilir.
+3. `shorts_engine/auto_canvas_upload.py` içindeki `CHESS_QUEUE`'ya yeni bir
+   seed ile kaydı ekle (aynı seed'i iki kez kullanma).
+
+`tests/test_chess_openings.py` sayfa ile verinin aynı kaldığını ve her
+seed'in farklı içerik ürettiğini denetler; fikri ekleyip sayfayı unutursan
+test kırmızıya döner.
