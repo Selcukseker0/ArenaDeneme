@@ -81,8 +81,15 @@ kez yayınlanabilir; bu yüzden ayrı tutuldu.
 |---|---|
 | `video18_acilis_fikirleri` | 3 açılış fikri, 3 hamle — merkezi kontrol, atları geliştir, kale kur, vezir bekle, köşeyi aç, rookları bağla |
 
-Dört kayıt (seed 42, 777, 314, 55). Sayfa hangi üç fikri göstereceğini
-seed'den hesaplar, bu yüzden her seed farklı bir video verir.
+On kayıt (seed 42, 777, 314, 55, 108, 2026, 7, 999, 31, 2718). Sayfa
+hangi üç fikri göstereceğini seed'den hesaplar: seed ile bir karışım
+(Fisher-Yates) yapılır ve ilk üç ilke seçilir. Bu yüzden her seed farklı
+bir üçlü verir ve aynı içerik iki kez yayınlanmaz.
+
+Kuyruğun başlık ve açıklamaları içerikten üretilir —
+`python canvas_shorts/make_chess_openings.py --titles` satırları doğrudan
+kuyruğa konabilir. `tests/test_chess_openings.py` başlığın göstergelenen
+fikirlere ait olduğunu denetler.
 
 Pozisyonlar ve oklar `python-chess` ile doğrulanır —
 `python canvas_shorts/make_chess_openings.py --check`.

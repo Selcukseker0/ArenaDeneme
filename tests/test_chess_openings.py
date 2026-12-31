@@ -130,10 +130,13 @@ class OpeningHtmlTests(unittest.TestCase):
 
     def test_the_seed_picks_the_principles(self) -> None:
         """Sayfa seed ile hangi uc fikri gosterecegini secer."""
-        self.assertIn("SEED%ALL.length", self.html)
+        self.assertIn("Math.imul(st,1664525)", self.html)
         selected = self.module.select_for_seed(self.principles, 777)
         self.assertEqual(len(selected), 3)
-        self.assertEqual(selected[0]["id"], self.principles[3]["id"])
+        titles = [item["title"] for item in selected]
+        self.assertEqual(len(set(titles)), 3, "bir fikir iki kez gosteriliyor")
+        known = {item["title"] for item in self.principles}
+        self.assertTrue(set(titles) <= known)
 
     def test_different_seeds_give_different_principles(self) -> None:
         """Ayni icerik iki kez uretilmemeli."""
@@ -148,6 +151,61 @@ class OpeningHtmlTests(unittest.TestCase):
                 f"seed {seed} ve {seen.get(key)} ayni icerigi uretiyor",
             )
             seen[key] = seed
+
+
+class OpeningSelectionTests(unittest.TestCase):
+    """Secim kurali tek yerde yazilmis olmali."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.module = _load_generator()
+        cls.principles = cls.module.load_principles()
+
+    def test_the_page_and_the_generator_choose_the_same(self) -> None:
+        """Sayfa ve uretic ayni fikirleri gostermeli."""
+        script = """
+        const fs=require('fs'),vm=require('vm');
+        const {createCanvas}=require('@napi-rs/canvas');
+        const html=fs.readFileSync('video18_acilis_fikirleri/index.html','utf8');
+        const m=html.match(/<script>([\\s\\S]*?)<\\/script>/);
+        const out={};
+        for(const seed of JSON.parse(process.argv[1])){
+          const canvasEl=createCanvas(720,1280);
+          const sb={console:{log:()=>{}},document:{getElementById:()=>canvasEl},
+                    location:{search:'?seed='+seed},URLSearchParams,Math,JSON,window:{}};
+          sb.globalThis=sb; vm.createContext(sb); vm.runInContext(m[1],sb);
+          out[seed]=sb.window.__SELECTED_TITLES__;
+        }
+        process.stdout.write(JSON.stringify(out));
+        """
+        seeds = [item["seed"] for item in _load_uploader().CHESS_QUEUE]
+        result = subprocess.run(
+            ["node", "-e", script, json.dumps(seeds)],
+            capture_output=True,
+            text=True,
+            cwd=OPENINGS_DIR,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page_choice = json.loads(result.stdout)
+        for seed in seeds:
+            with self.subTest(seed=seed):
+                expected = [
+                    item["title"]
+                    for item in self.module.select_for_seed(self.principles, seed)
+                ]
+                self.assertEqual(page_choice[str(seed)], expected)
+
+    def test_the_queue_titles_match_the_content(self) -> None:
+        """Kuyruktaki baslik, gosterilen fikirlere ait olmali."""
+        uploader = _load_uploader()
+        for item in uploader.CHESS_QUEUE:
+            with self.subTest(seed=item["seed"]):
+                self.assertEqual(
+                    item["title"], self.module.video_title(item["seed"], self.principles)
+                )
+                self.assertEqual(
+                    item["desc"], self.module.video_desc(item["seed"], self.principles)
+                )
 
 
 @unittest.skipIf(chess is None, "python-chess yok")

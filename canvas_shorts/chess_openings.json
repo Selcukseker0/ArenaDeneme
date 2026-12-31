@@ -22,7 +22,8 @@
           "d2d4"
         ]
       ],
-      "voice": "Merkezi kontrol et. Merkeze piyon sür, boşluğu bırakma."
+      "voice": "Merkezi kontrol et. Merkeze piyon sür, boşluğu bırakma.",
+      "short": "Merkez"
     },
     {
       "id": "develop_knights",
@@ -38,7 +39,8 @@
           "g1f3"
         ]
       ],
-      "voice": "Atları geliştir. Atın hapsi yok, erken çık ve merkeze yönel."
+      "voice": "Atları geliştir. Atın hapsi yok, erken çık ve merkeze yönel.",
+      "short": "At"
     },
     {
       "id": "castle_early",
@@ -58,7 +60,8 @@
           "e1g1"
         ]
       ],
-      "voice": "Kale kur, erken. Kralını güvenceye al, sonra saldır."
+      "voice": "Kale kur, erken. Kralını güvenceye al, sonra saldır.",
+      "short": "Kale"
     },
     {
       "id": "queen_waits",
@@ -74,7 +77,8 @@
           "d1h5"
         ]
       ],
-      "voice": "Veziri bekle. Vezirin çıkışı pahalıdır, erken hareket ettirme."
+      "voice": "Veziri bekle. Vezirin çıkışı pahalıdır, erken hareket ettirme.",
+      "short": "Vezir"
     },
     {
       "id": "open_diagonal",
@@ -92,7 +96,8 @@
           "f1b5"
         ]
       ],
-      "voice": "Köşeyi aç. Fil köşeye koşunca çapraz iki yandan açılır."
+      "voice": "Köşeyi aç. Fil köşeye koşunca çapraz iki yandan açılır.",
+      "short": "Fil"
     },
     {
       "id": "connect_rooks",
@@ -118,7 +123,8 @@
           "f1d1"
         ]
       ],
-      "voice": "Rokları bağla. İki rook birbirini görürse orta hattın boşluğu kapanır."
+      "voice": "Rokları bağla. İki rook birbirini görürse orta hattın boşluğu kapanır.",
+      "short": "Rok"
     }
   ]
 }

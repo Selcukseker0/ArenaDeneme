@@ -380,11 +380,18 @@ const CHESS_ART = (() => {
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
   const ALL=[{"title": "MERKEZİ KONTROL ET", "lead": "Merkeze piyon sür, boşluğu bırakma.", "detail": "İlk iki hamlede merkez dolu olsun. Oradaki iki kareyi kapat.", "voice": "Merkezi kontrol et. Merkeze piyon sür, boşluğu bırakma.", "rows": [["r", "n", "b", "q", "k", "b", "n", "r"], ["p", "p", "p", "p", null, "p", "p", "p"], [null, null, null, null, null, null, null, null], [null, null, null, null, "p", null, null, null], [null, null, null, null, "P", null, null, null], [null, null, null, null, null, null, null, null], ["P", "P", "P", "P", null, "P", "P", "P"], ["R", "N", "B", "Q", "K", "B", "N", "R"]], "marks": [{"type": "arrow", "fromFile": 3, "fromRank": 6, "toFile": 3, "toRank": 4}]}, {"title": "ATLARI GELİŞTİR", "lead": "Atın hapsi yok. Erken çık, merkeze yönel.", "detail": "At on iki kareye gider. Beklemek onu zayıflatır.", "voice": "Atları geliştir. Atın hapsi yok, erken çık ve merkeze yönel.", "rows": [["r", "n", "b", "q", "k", "b", "n", "r"], ["p", "p", "p", "p", null, "p", "p", "p"], [null, null, null, null, null, null, null, null], [null, null, null, null, "p", null, null, null], [null, null, null, null, "P", null, null, null], [null, null, null, null, null, null, null, null], ["P", "P", "P", "P", null, "P", "P", "P"], ["R", "N", "B", "Q", "K", "B", "N", "R"]], "marks": [{"type": "arrow", "fromFile": 6, "fromRank": 7, "toFile": 5, "toRank": 5}]}, {"title": "KALE KUR, ERKEN", "lead": "Kralını güvenceye al, sonra saldır.", "detail": "Kale kurunca kralın açılan iki karesi birden kapanır.", "voice": "Kale kur, erken. Kralını güvenceye al, sonra saldır.", "rows": [["r", null, "b", "q", "k", null, "n", "r"], ["p", "p", "p", "p", null, "p", "p", "p"], [null, null, "n", null, null, null, null, null], [null, null, "b", null, "p", null, null, null], [null, null, "B", null, "P", null, null, null], [null, null, null, null, null, "N", null, null], ["P", "P", "P", "P", null, "P", "P", "P"], ["R", "N", "B", "Q", "K", null, null, "R"]], "marks": [{"type": "arrow", "fromFile": 4, "fromRank": 7, "toFile": 6, "toRank": 7}]}, {"title": "VEZİRİ BEKLET", "lead": "Vezirin çıkışı pahalıdır. Erken hareket ettirme.", "detail": "Vezir tahtaya girince daha çok taş kazanırsın. Erken çıkma.", "voice": "Veziri bekle. Vezirin çıkışı pahalıdır, erken hareket ettirme.", "rows": [["r", "n", "b", "q", "k", "b", "n", "r"], ["p", "p", "p", "p", null, "p", "p", "p"], [null, null, null, null, null, null, null, null], [null, null, null, null, "p", null, null, null], [null, null, null, null, "P", null, null, null], [null, null, null, null, null, null, null, null], ["P", "P", "P", "P", null, "P", "P", "P"], ["R", "N", "B", "Q", "K", "B", "N", "R"]], "marks": [{"type": "arrow", "fromFile": 3, "fromRank": 7, "toFile": 7, "toRank": 3}]}, {"title": "KÖŞEYİ AÇ", "lead": "Fil köşeye koşunca çapraz iki yandan açılır.", "detail": "Köşeye koşan fil, hem kendi hem karşı tarafın taşını tutar.", "voice": "Köşeyi aç. Fil köşeye koşunca çapraz iki yandan açılır.", "rows": [["r", null, "b", "q", "k", "b", "n", "r"], ["p", "p", "p", "p", null, "p", "p", "p"], [null, null, "n", null, null, null, null, null], [null, null, null, null, "p", null, null, null], [null, null, null, null, "P", null, null, null], [null, null, null, null, null, "N", null, null], ["P", "P", "P", "P", null, "P", "P", "P"], ["R", "N", "B", "Q", "K", "B", null, "R"]], "marks": [{"type": "arrow", "fromFile": 5, "fromRank": 7, "toFile": 1, "toRank": 3}]}, {"title": "ROKLARI BAĞLA", "lead": "İki rook birbirini görürse orta hattın boşluğu kapanır.", "detail": "Roklar d1'de buluşursa karşıdan gelen taşı tutarlar.", "voice": "Rokları bağla. İki rook birbirini görürse orta hattın boşluğu kapanır.", "rows": [["r", null, "b", "q", "k", "b", null, "r"], [null, "p", "p", null, null, "p", "p", "p"], ["p", null, "p", null, null, "n", null, null], [null, null, null, null, "p", null, null, null], [null, null, null, null, "P", null, null, null], [null, null, null, null, null, "N", null, null], ["P", "P", "P", "P", "Q", "P", "P", "P"], ["R", "N", "B", null, null, "R", "K", null]], "marks": [{"type": "arrow", "fromFile": 0, "fromRank": 7, "toFile": 3, "toRank": 7}, {"type": "arrow", "fromFile": 5, "fromRank": 7, "toFile": 3, "toRank": 7}]}];
   const TITLE="AÇILIŞ FİKİRİ", SUB="3 FİKİR, 3 HAMLE";
-  // Seed, gosterilecek uc fikri belirler: ayni klasor farkli seed
-  // ile farkli uc fikir gosterir.
+  // Seed, gosterilecek uc fikri belirler: seed ile bir karisim
+  // (Fisher-Yates) yapilir ve ilk uc ilke secilir. Ayni klasor
+  // farkli seed ile farkli uc fikir gosterir.
   const SEED=(parseInt(new URLSearchParams(location.search||'').get('seed')||'42',10)>>>0)||42;
-  const START=SEED%ALL.length;
-  const DATA=[0,1,2].map(i=>ALL[(START+i)%ALL.length]);
+  const ORDER=ALL.map((_,i)=>i);
+  let st=SEED>>>0;
+  for(let i=ORDER.length-1;i>0;i--){
+    st=(Math.imul(st,1664525)+1013904223)>>>0;
+    const j=st%(i+1);
+    const tmp=ORDER[i]; ORDER[i]=ORDER[j]; ORDER[j]=tmp;
+  }
+  const DATA=ORDER.slice(0,3).map(i=>ALL[i]);
   const BOARD=600, SQ=BOARD/8, BX=(W-BOARD)/2, BY=196;
   const GOOD='#f0b429', ACCENT='#38bdf8', MUTED='#94a3b8';
 
@@ -490,6 +497,8 @@ const CHESS_ART = (() => {
     ctx.font=`bold ${fit(foot,W-40,20,12)}px system-ui,sans-serif`;
     ctx.fillText(foot,W/2,1168);
   }
+  // Testlerin hangi fikirlerin secildigini okuyabilmesi icin.
+  window.__SELECTED_TITLES__=DATA.map(d=>d.title);
   window.__FPS=Math.round(1/DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 })();
 </script>
