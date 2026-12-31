@@ -231,3 +231,56 @@ etiketlenmiş bir hikâye sessizce yayınlanabilirdi. İkinci kapı eklendi:
 
 ## Test sonucu
 **156 geçti, 1 skipped** (önceki: 150).
+
+---
+
+# Oturum Durumu — satranç içeriği (2026-12-31)
+
+## Kullanıcı sorusu
+"Bu satranç içeriği dedim ya, ona ne oldu?"
+
+## Bulgu
+`docs/performance-review.md` bölüm 6'da satranç içeriği **önerilmiş, hiç
+uygulanmamıştı**. Öneri "ayrı kanal olsun" diyordu; yeni kanal kullanıcı
+onayı gerektirdiği için içerik kanal bağımsız üretildi.
+
+## Üretilen içerik (TR, "3 soru / kaç/3" biçimi)
+- `video15_satranc_mate` — 3 mat sorusu (arka sıra, vezir desteği, boğma matı)
+- `video16_satranc_findthesquare` — 3 saldırı karesi sorusu
+- `video17_satranc_guessthepiece` — 3 taş tanıma sorusu
+
+Kuyruk: 29 kayıt, 16 yayınlanmış, **14 kalan**, sıradaki `video11_bilmece_topu`.
+Satranç girdileri `kind=puzzle` → iki kapıdan da geçiyor.
+
+## Doğrulama
+`python-chess` (MIT) her pozisyonu denetler: doğru cevap gerçekten mat mı,
+yanlış seçenekler mat değil mi, saldırı kareleri gerçek mi.
+**Doğrulayıcı iki hatamı yakaladı:** `Qg7#` aslında mat değil (kral g8'i
+alabiliyor) ve vezirin a1 çaprazı ters yazılmıştı (b2-c3-d4, yukarı).
+
+## Araçlar
+- `canvas_shorts/chess_puzzles.json` — bulmaca seti
+- `canvas_shorts/make_chess_short.py` — doğrular + `index.html` üretir
+- `canvas_shorts/check_render.js` — tarayıcı olmadan runtime hatası arar
+- `canvas_shorts/render_frames.js` — **gerçek** çizim (Chrome'suz) + yerleşim kontrolü
+- `.github/workflows/render_canvas_preview.yml` — CI'da render (artifact indirilemiyor)
+
+## Gerçek çizimle bulunan iki hata
+`render_frames.js` (@napi-rs/canvas) kareleri PNG olarak verdi:
+1. **Prompt ortalanmıyordu** — `drawBoard` koordinat yazarken `textAlign='left'`
+   yapıyor ve bu prompt'a taşınıyordu; metin 360px'ten başlıyordu.
+   Otomatik küçültme (`fitFont`) eklendi, `textAlign` açıkça ayarlandı.
+2. **Dört seçenekli taş videosunda çakışma** — D seçeneği ile açıklama üst
+   üste biniyordu. Seçenek aralığı 44px'e çekildi.
+
+Yerleşim kontrolü artık pikselden ölçüyor: başlıklar ortalanmalı ve
+çerçeveye taşmamalı. Hata geri getirildiğinde yakalandığı doğrulandı.
+
+## Test sonucu
+**171 geçti, 1 skipped** (önceki 170 → 156 → 150).
+
+## Kanal kararı — açık
+Satranç şu an Canvas kanalında (`@CanvasVideoss`). Performans incelemesi
+"ayrı kanal" öneriyordu; içerik hazır, taşımak tek satır. Ayrı kanal için:
+yeni YouTube kanalı + `YOUTUBE_TOKEN_CHESS` secret'ı +
+`authorise_channel.py`'ye giriş + workflow.
