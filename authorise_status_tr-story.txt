@@ -1,4 +1,10 @@
 channel=tr-story
 secret=YOUTUBE_TOKEN_STORY
-state=consent-url-issued
-next=open the URL, approve, then re-run with the code
+state=error
+error=The token exchange failed: the token endpoint answered 400 Bad Request: {
+  "error": "invalid_grant",
+  "error_description": "Bad Request"
+}
+code_kind=code
+code_len=33
+code_starts_with_4slash=yes
