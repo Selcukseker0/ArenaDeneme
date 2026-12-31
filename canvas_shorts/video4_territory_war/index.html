@@ -64,7 +64,7 @@
       ctx.fillText(`${NAMES[i]} ${Math.round(counts[i]/grid.length*100)}%`,120+i*160,1135);
     }
   }
-  window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 })();
 </script>
 </body>

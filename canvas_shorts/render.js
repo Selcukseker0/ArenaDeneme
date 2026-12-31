@@ -44,15 +44,26 @@ async function main() {
   const url = `file://${path.join(root, "index.html")}?seed=${seed}`;
   await page.goto(url, { waitUntil: "load" });
 
-  const totalFrames = await page.evaluate(() => window.__TOTAL_FRAMES);
-  const framesToRender = maxSec ? Math.min(totalFrames, Math.round(maxSec * 60)) : totalFrames;
-  console.log(`Rendering ${name}: ${framesToRender} frames (${(framesToRender / 60).toFixed(1)}s) seed=${seed}`);
+  // The page says how many frames it has and how fast they are meant to
+  // be shown. Asking the page keeps the video the same length as the
+  // drawing: a page that counts in 30 fps is not played back at 60.
+  const meta = await page.evaluate(() => ({
+    frames: window.__TOTAL_FRAMES,
+    fps: window.__FPS || 60,
+  }));
+  const totalFrames = meta.frames;
+  const fps = meta.fps;
+  const framesToRender = maxSec ? Math.min(totalFrames, Math.round(maxSec * fps)) : totalFrames;
+  console.log(
+    `Rendering ${name}: ${framesToRender} frames at ${fps} fps ` +
+    `(${(framesToRender / fps).toFixed(1)}s) seed=${seed}`
+  );
 
   for (let i = 0; i < framesToRender; i++) {
     const outPng = path.join(framesDir, `f_${String(i).padStart(5, "0")}.png`);
     await page.screenshot({ path: outPng });
     if (i < framesToRender - 1) await page.evaluate(() => window.__stepFrame());
-    if (i % 60 === 0) console.log(`  frame ${i}/${framesToRender}`);
+    if (i % fps === 0) console.log(`  frame ${i}/${framesToRender}`);
   }
 
   const events = await page.evaluate(() => window.__AUDIO_EVENTS || []);
@@ -63,11 +74,11 @@ async function main() {
   const mp4Path = path.join(root, maxSec ? `${name}_preview_${maxSec}s.mp4` : `${name}.mp4`);
   fs.writeFileSync(eventsPath, JSON.stringify(events, null, 2));
 
-  spawnSync("python", [path.join(__dirname, "synth_audio.py"), eventsPath, String(framesToRender / 60), wavPath], { stdio: "inherit" });
+  spawnSync("python", [path.join(__dirname, "synth_audio.py"), eventsPath, String(framesToRender / fps), wavPath], { stdio: "inherit" });
   const ffmpegBin = resolveFfmpeg();
   const res = spawnSync(ffmpegBin, [
     "-y",
-    "-framerate", "60",
+    "-framerate", String(fps),
     "-i", path.join(framesDir, "f_%05d.png"),
     "-i", wavPath,
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast", "-crf", "20",

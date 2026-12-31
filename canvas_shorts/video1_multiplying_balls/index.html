@@ -365,7 +365,7 @@
     }
   }
 
-  window.__TOTAL_FRAMES = Math.round(TOTAL_S / DT);
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES = Math.round(TOTAL_S / DT);
   window.__stepFrame = step;
   step(); // initial frame
 })();

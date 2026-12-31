@@ -39,6 +39,9 @@ EXPECTED_HEIGHT = 1920
 CANVAS_WIDTH = 720
 CANVAS_HEIGHT = 1280
 EXPECTED_FPS = 30
+# A canvas animation is drawn at sixty frames a second; a quiz is at
+# thirty. Both are a Short.
+ALLOWED_FPS = (30, 60)
 
 # The length that holds a viewer.
 MIN_DURATION_S = 24.0
@@ -219,6 +222,7 @@ def inspect_video(
     min_duration_s: float = MIN_DURATION_S,
     max_duration_s: float = MAX_DURATION_S,
     min_mean_volume_db: float = MIN_MEAN_VOLUME_DB,
+    expected_duration_s: float | None = None,
 ) -> VideoReport:
     """Read a finished video and say what is wrong with it."""
     report = VideoReport(path=path.as_posix())
@@ -273,10 +277,26 @@ def inspect_video(
                 f"{EXPECTED_WIDTH}x{EXPECTED_HEIGHT} or {CANVAS_WIDTH}x{CANVAS_HEIGHT}.",
             )
         )
-    if report.fps and abs(report.fps - EXPECTED_FPS) > 1:
+    if report.fps and not any(abs(report.fps - fps) <= 1 for fps in ALLOWED_FPS):
         report.problems.append(
-            VideoProblem("error", f"The picture runs at {report.fps:.0f} fps, not {EXPECTED_FPS}.")
+            VideoProblem(
+                "error",
+                f"The picture runs at {report.fps:.0f} fps; a Short runs at "
+                + " or ".join(str(fps) for fps in ALLOWED_FPS)
+                + ".",
+            )
         )
+    if expected_duration_s is not None and report.duration_s > 0:
+        # The drawing says how long the video is. If the file is shorter
+        # than that, the picture was played back too fast.
+        if abs(report.duration_s - expected_duration_s) > 0.6:
+            report.problems.append(
+                VideoProblem(
+                    "error",
+                    f"The video is {report.duration_s:.1f}s long but the drawing "
+                    f"lasts {expected_duration_s:.1f}s; it would be shown too fast.",
+                )
+            )
     if report.duration_s < min_duration_s:
         report.problems.append(
             VideoProblem(
@@ -355,6 +375,7 @@ def check_video(
     min_duration_s: float = MIN_DURATION_S,
     max_duration_s: float = MAX_DURATION_S,
     min_mean_volume_db: float = MIN_MEAN_VOLUME_DB,
+    expected_duration_s: float | None = None,
 ) -> VideoReport:
     """Read a finished video and check it against the rules of the channel.
 
@@ -369,6 +390,7 @@ def check_video(
         min_duration_s=min_duration_s,
         max_duration_s=max_duration_s,
         min_mean_volume_db=min_mean_volume_db,
+        expected_duration_s=expected_duration_s,
     )
     sidecar = _voice_sidecar(path)
     if expect_narration and not report.narrated:
