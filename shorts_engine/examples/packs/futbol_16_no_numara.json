@@ -1,0 +1,149 @@
+{
+  "series": "FUTBOL",
+  "language": "tr",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.0,
+  "reveal_s": 2.2,
+  "cta": "3'te kaç yaptın? Yoruma yaz!",
+  "hook": "3 EFSANEVİ 10 NUMARAYI KAÇ/3 TANIYORSUN?",
+  "voice": {
+    "hook": "Üç efsanevi on numarayı kaçta tanıyorsun?",
+    "questions": [
+      "Kral futbol. Üç kez dünya kupası.",
+      "Roma'nın kaptanı. Yirmi beş sezon.",
+      "İlahi ayak. Floransa'dan Torino'ya."
+    ],
+    "answers": [
+      "Pelé. Santος'ta yetişti, üç kez dünya kupası kazandı.",
+      "Francesco Totti. Roma'da yirmi beş sezon oynadı.",
+      "Roberto Baggio. Fiorentina ve Juventus'ta efsane oldu."
+    ],
+    "cta": "Üçte kaç yaptın? Yoruma yaz."
+  },
+  "quizzes": [
+    {
+      "title": "BU 10 NUMARA KİM?",
+      "question": "Kral Futbol!",
+      "answer": "PELÉ",
+      "answer_subtitle": "Brezilya • Sant Forvet",
+      "fact": "Üç kez Dünya Kupası kazandı, 1.100'den fazla gol attı!",
+      "difficulty": "2/10",
+      "nodes": [
+        {
+          "label": "SANTOS",
+          "sublabel": "1956–1974",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "BRASIL",
+          "sublabel": "1958–1971",
+          "color": "#facc15",
+          "color2": "#15803d",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "N.Y. COSMOS",
+          "sublabel": "1977",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "SANTOS",
+          "sublabel": "1975–1977",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        }
+      ]
+    },
+    {
+      "title": "BU 10 NUMARA KİM?",
+      "question": "Roma'nın efsanesi!",
+      "answer": "FRANCESCO TOTTI",
+      "answer_subtitle": "İtalya • Orta Saha / Forvet",
+      "fact": "Serie A'da 25 sezon, 250 gol attı!",
+      "difficulty": "5/10",
+      "nodes": [
+        {
+          "label": "INTER",
+          "sublabel": "1991–1993",
+          "color": "#1d4ed8",
+          "color2": "#111827",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ROMA",
+          "sublabel": "1993–2003",
+          "color": "#dc2626",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ITALIA",
+          "sublabel": "1999–2006",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "ROMA",
+          "sublabel": "2003–2011",
+          "color": "#dc2626",
+          "color2": "#eab308",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ROMA",
+          "sublabel": "2011–2017",
+          "color": "#dc2626",
+          "color2": "#eab308",
+          "stripe": "horizontal"
+        }
+      ]
+    },
+    {
+      "title": "BU 10 NUMARA KİM?",
+      "question": "İlahi ayak!",
+      "answer": "ROBERTO BAGGIO",
+      "answer_subtitle": "İtalya • Forvet",
+      "fact": "1990'da FIFA Dünya Yılın Oyuncusu seçildi!",
+      "difficulty": "6/10",
+      "nodes": [
+        {
+          "label": "FIORENTINA",
+          "sublabel": "1985–1990",
+          "color": "#6d28d9",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "JUVENTUS",
+          "sublabel": "1990–1995",
+          "color": "#111827",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        },
+        {
+          "label": "ITALIA",
+          "sublabel": "1992–1995",
+          "color": "#1d4ed8",
+          "color2": "#f8fafc",
+          "stripe": "horizontal"
+        },
+        {
+          "label": "FIORENTINA",
+          "sublabel": "1997–2000",
+          "color": "#6d28d9",
+          "color2": "#f8fafc",
+          "stripe": "vertical"
+        }
+      ]
+    }
+  ]
+}
