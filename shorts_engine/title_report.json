@@ -1,118 +1,143 @@
 {
   "status": "ok",
-  "channel": "tr",
+  "channel": "tr-story",
   "mode": "dry-run",
-  "checked": 17,
+  "checked": 19,
   "changed": 0,
-  "pending": 0,
+  "pending": 13,
   "errors": [],
   "videos": [
     {
-      "video_id": "ZPKSaPC7XVQ",
-      "pack": "shorts_engine/examples/packs/futbol_01_efsaneler.json",
-      "status": "ok",
-      "title": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "6FTWiC9JhQE",
+      "pack": "shorts_engine/examples/chat_series/daire4/part1.json",
+      "status": "would-update",
+      "old_title": "DAİRE 4 — BÖLÜM 1/4 #shorts",
+      "new_title": "Daire 4'e taşındım, eski kiracı mesaj attı #shorts"
     },
     {
-      "video_id": "B6ZuxmMM_Fk",
-      "pack": "shorts_engine/examples/packs/futbol_02_gezginler.json",
-      "status": "ok",
-      "title": "BU 3 GEZGİN FUTBOLCUYU KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "JlRuM4UH5t0",
+      "pack": "shorts_engine/examples/chat_series/daire4/part2.json",
+      "status": "would-update",
+      "old_title": "DAİRE 4 — BÖLÜM 2/4 #shorts",
+      "new_title": "Daire 4'teki telefonda bugünün tarihli mesaj vardı #shorts"
     },
     {
-      "video_id": "TD9bFp4Cwqc",
-      "pack": "shorts_engine/examples/packs/futbol_03_turk_yildizlar.json",
-      "status": "ok",
-      "title": "TÜRK YILDIZLARINI KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "goprhwUYSZQ",
+      "pack": "shorts_engine/examples/chat_series/daire4/part3.json",
+      "status": "would-update",
+      "old_title": "DAİRE 4 — BÖLÜM 3/4 #shorts",
+      "new_title": "Bana anahtarı olan biri yukarıdaydı #shorts"
     },
     {
-      "video_id": "IFstA58MWpU",
-      "pack": "shorts_engine/examples/packs/futbol_04_super_golculer.json",
-      "status": "ok",
-      "title": "3 SÜPER GOLCÜYÜ KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "nypVMK9B0jI",
+      "pack": "shorts_engine/examples/chat_series/daire4/part4.json",
+      "status": "would-update",
+      "old_title": "DAİRE 4 — FİNAL (4/4) #shorts",
+      "new_title": "Kapıda anahtar bırakan biri… artık benim sorum #shorts"
     },
     {
-      "video_id": "SISB56c0XyM",
-      "pack": "shorts_engine/examples/packs/futbol_05_pl_yildizlari.json",
-      "status": "ok",
-      "title": "PL YILDIZLARINI KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "_RL0eMtWHc8",
+      "pack": "shorts_engine/examples/chat_series/son_durak/part1.json",
+      "status": "would-update",
+      "old_title": "SON DURAK — BÖLÜM 1/5 #shorts",
+      "new_title": "Metroda tren bir sonraki durakta durmayacak #shorts"
     },
     {
-      "video_id": "omABZVfnNMc",
-      "pack": "shorts_engine/examples/packs/futbol_06_underrated.json",
-      "status": "ok",
-      "title": "3 UNDERRATED EFSANEYİ KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "xJbiSGYNJos",
+      "pack": "shorts_engine/examples/chat_series/son_durak/part2.json",
+      "status": "would-update",
+      "old_title": "SON DURAK — BÖLÜM 2/5 #shorts",
+      "new_title": "Metroda boş görünen vagon boş değilmiş #shorts"
     },
     {
-      "video_id": "LoX1WwzyAEU",
-      "pack": "shorts_engine/examples/packs/futbol_07_underrated_2.json",
-      "status": "ok",
-      "title": "GERÇEK FUTBOLSEVER 3/3 YAPAR #shorts"
+      "video_id": "Z6GWpQjtkLo",
+      "pack": "shorts_engine/examples/chat_series/son_durak/part3.json",
+      "status": "would-update",
+      "old_title": "SON DURAK — BÖLÜM 3/5 #shorts",
+      "new_title": "Metroda kameradaki ben başka biri miydim? #shorts"
     },
     {
-      "video_id": "acWxja1HbEI",
-      "pack": "shorts_engine/examples/packs/futbol_08_orta_saha.json",
-      "status": "ok",
-      "title": "ORTA SAHA USTALARINI KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "OPDJv2RtwwY",
+      "pack": "shorts_engine/examples/chat_series/son_durak/part4.json",
+      "status": "would-update",
+      "old_title": "SON DURAK — BÖLÜM 4/5 #shorts",
+      "new_title": "Metroda trenden inen kişi ben miydim? #shorts"
     },
     {
-      "video_id": "kyMFZmAbsX0",
-      "pack": "shorts_engine/examples/packs/futbol_09_kaleciler.json",
-      "status": "ok",
-      "title": "EFSANE KALECİLERİ KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "_E3ssdlwIqA",
+      "pack": "shorts_engine/examples/chat_series/son_durak/part5.json",
+      "status": "would-update",
+      "old_title": "SON DURAK — FİNAL (5/5) #shorts",
+      "new_title": "Metro son durağında bir kişi beni bekliyormuş #shorts"
     },
     {
-      "video_id": "R9jhb06JSOI",
-      "pack": "shorts_engine/examples/packs/futbol_10_forvetler.json",
-      "status": "ok",
-      "title": "BU FORVETLERİ BİLDİN Mİ? - 3/3 Yapabilir misin? #shorts"
+      "video_id": "JiPjzXo6KGI",
+      "pack": "shorts_engine/examples/chat_series/asansor/part1.json",
+      "status": "would-update",
+      "old_title": "13. KAT — BÖLÜM 1/5 #shorts",
+      "new_title": "Asansör 13. katta durdu, kimse yaşamıyor #shorts"
     },
     {
-      "video_id": "vQtd5AMcF-4",
-      "pack": "shorts_engine/examples/packs/futbol_11_savunma.json",
-      "status": "ok",
-      "title": "3 SAVUNMA DEVİNİ KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "xTMbmx47q1Y",
+      "pack": "shorts_engine/examples/chat_series/asansor/part2.json",
+      "status": "would-update",
+      "old_title": "13. KAT — BÖLÜM 2/5 #shorts",
+      "new_title": "13. kattan sonra bir kat daha varmış #shorts"
     },
     {
-      "video_id": "TbHckKZYEzM",
-      "pack": "shorts_engine/examples/packs/futbol_12_alman_ekolu.json",
-      "status": "ok",
-      "title": "ALMAN EFSANELERİNİ KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "1ZPYra2rOh0",
+      "pack": "shorts_engine/examples/chat_series/asansor/part3.json",
+      "status": "would-update",
+      "old_title": "13. KAT — BÖLÜM 3/5 #shorts",
+      "new_title": "Asansördeki kişi 'yarın sen de taşınıyorsun' dedi #shorts"
     },
     {
-      "video_id": "PkVTUlpOYws",
-      "pack": "shorts_engine/examples/packs/futbol_13_nba_ozel.json",
-      "status": "ok",
-      "title": "3 NBA EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts"
+      "video_id": "8EIek2tNIHc",
+      "pack": "shorts_engine/examples/chat_series/asansor/part4.json",
+      "status": "would-update",
+      "old_title": "13. KAT — BÖLÜM 4/5 #shorts",
+      "new_title": "13. katta asansör bekliyordu… #shorts"
     },
     {
-      "video_id": "KBUAt78LykA",
-      "pack": "shorts_engine/examples/packs/futbol_14_f1_ozel.json",
+      "video_id": "5O6s4LJCmdM",
+      "pack": "shorts_engine/examples/chat_series/standalone/kat_13.json",
       "status": "ok",
-      "title": "3 F1 PİLOTUNU KAÇ/3 TANIYORSUN? #shorts"
+      "title": "Asansör 13. katta durdu… kimse binmemişti #shorts"
     },
     {
-      "video_id": "-xZM8GDotj0",
-      "pack": "shorts_engine/examples/packs/mix_15_filmler.json",
+      "video_id": "g3o-G19ofag",
+      "pack": "shorts_engine/examples/chat_series/standalone/lastik_kayit.json",
       "status": "ok",
-      "title": "3 FİLM VE DİZİYİ KAÇ/3 TANIYORSUN? #shorts"
+      "title": "Çöp kutusundan gelen mesajı silmedim… #shorts"
     },
     {
-      "video_id": "JkEOrKvfAr4",
-      "pack": "shorts_engine/examples/packs/mix_16_ulkeler.json",
+      "video_id": "7DYbIRRHROE",
+      "pack": "shorts_engine/examples/chat_series/standalone/ortak_mesaj.json",
       "status": "ok",
-      "title": "3 ÜLKEYİ KAÇ/3 TANIYORSUN? #shorts"
+      "title": "Gece 03:00'te annen mesaj attı #shorts"
     },
     {
-      "video_id": "chmrU_RvNM0",
-      "pack": "shorts_engine/examples/packs/mix_17_teknoloji.json",
+      "video_id": "14L9wa-fYZs",
+      "pack": "shorts_engine/examples/chat_series/standalone/ters_durak.json",
       "status": "ok",
-      "title": "3 TEKNOLOJİ MARKASINI KAÇ/3 TANIYORSUN? #shorts"
+      "title": "Metroda son vagon 03:00'te kimse yoktu… #shorts"
+    },
+    {
+      "video_id": "hfJ2r1eeKME",
+      "pack": "shorts_engine/examples/chat_series/standalone/ters_kapi.json",
+      "status": "ok",
+      "title": "Yeni kiracı 8 numaradan mesaj attı #shorts"
+    },
+    {
+      "video_id": "DZD-qaKouPg",
+      "pack": "shorts_engine/examples/chat_series/asansor/part5.json",
+      "status": "ok",
+      "title": "13. katta asansör 0'a ulaştı… biri seni engelledi #shorts"
     }
   ],
   "token_scopes": [
-    "https://www.googleapis.com/auth/youtube.force-ssl",
-    "https://www.googleapis.com/auth/youtube.upload"
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.force-ssl"
   ],
-  "token_fingerprint": "8e552f9f48fc9d3f"
+  "token_fingerprint": "34c9399e1769e60f"
 }
