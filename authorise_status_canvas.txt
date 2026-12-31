@@ -1,0 +1,4 @@
+channel=canvas
+secret=YOUTUBE_TOKEN_CANVAS
+state=consent-url-issued
+next=open the URL, approve, then re-run with the code
