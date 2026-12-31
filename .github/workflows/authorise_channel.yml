@@ -116,8 +116,10 @@ jobs:
 
       # The run log is not always reachable, so the consent URL, the token
       # fingerprint and the outcome are committed to the repository, where
-      # they can be picked up directly.
+      # they can be picked up directly. `always()` matters: a failed
+      # authorisation still has to publish its reason.
       - name: Publish the consent URL and the token fingerprint
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
