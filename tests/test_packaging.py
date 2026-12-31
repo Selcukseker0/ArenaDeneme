@@ -760,7 +760,11 @@ class UploadGuardTests(unittest.TestCase):
             with mock.patch.object(subprocess, "run") as run:
                 run.return_value = subprocess.CompletedProcess([], 0, b"", b"")
                 with mock.patch("shutil.which", return_value="/usr/bin/gh"):
-                    code = publish_secret("YOUTUBE_TOKEN_EN", path)
+                    with mock.patch(
+                        "shorts_engine.auth_setup.verify_token",
+                        return_value=(True, "access token ok"),
+                    ):
+                        code = publish_secret("YOUTUBE_TOKEN_EN", path)
         self.assertEqual(code, 0)
         args, kwargs = run.call_args
         self.assertEqual(args[0], ["gh", "secret", "set", "YOUTUBE_TOKEN_EN"])
@@ -1216,7 +1220,11 @@ class UploadGuardTests(unittest.TestCase):
                         import subprocess
 
                         run.return_value = subprocess.CompletedProcess([], 0, b"", b"")
-                        code = main()
+                        with unittest.mock.patch(
+                            "shorts_engine.auth_setup.verify_token",
+                            return_value=(True, "access token ok"),
+                        ):
+                            code = main()
         self.assertEqual(code, 0)
         args, _ = run.call_args
         self.assertEqual(args[0], ["gh", "secret", "set", "YOUTUBE_TOKEN_EN"])
@@ -1357,3 +1365,27 @@ class AuthSetupPublishTests(unittest.TestCase):
                 with unittest.mock.patch.object(auth_setup, "publish_secret", fake_publish):
                     self.assertEqual(auth_setup.main(), 0)
         self.assertEqual(calls, ["publish:YOUTUBE_TOKEN_STORY"])
+
+
+class TokenVerificationTests(unittest.TestCase):
+    """A token is proven to work before it is published."""
+
+    def test_a_dead_refresh_token_is_caught_before_publishing(self) -> None:
+        """The whole point: no dead token reaches the secret."""
+        import subprocess
+        import tempfile
+
+        import shorts_engine.auth_setup as auth_setup
+
+        payload = {"refresh_token": "1//03dead", "scopes": ["scope-a"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "token_story.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with unittest.mock.patch.object(
+                auth_setup, "verify_token", return_value=(False, "invalid_grant")
+            ):
+                with unittest.mock.patch("subprocess.run") as run:
+                    with unittest.mock.patch("shutil.which", return_value="/usr/bin/gh"):
+                        code = auth_setup.publish_secret("YOUTUBE_TOKEN_STORY", path)
+        self.assertEqual(code, 1)
+        run.assert_not_called()
