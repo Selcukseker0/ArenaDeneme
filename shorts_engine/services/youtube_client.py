@@ -324,6 +324,28 @@ def wait_until_processed(
     logger.warning("Timed out waiting for %s to process; attaching thumbnail anyway.", video_id)
 
 
+def channel_identity(youtube_service: Any) -> dict[str, str]:
+    """Which channel the authenticated token actually belongs to.
+
+    The consent screen lets the account pick a channel and the token is
+    bound to that pick. Two of the channels carry the same display name,
+    so only the handle tells them apart -- and a token bound to the wrong
+    channel publishes to the wrong channel, silently.
+    """
+    response = (
+        youtube_service.channels().list(part="snippet", mine=True).execute()
+    )
+    items = response.get("items") or []
+    if not items:
+        return {}
+    snippet = items[0].get("snippet") or {}
+    return {
+        "id": str(items[0].get("id") or ""),
+        "title": str(snippet.get("title") or ""),
+        "handle": str(snippet.get("customUrl") or "").lstrip("@"),
+    }
+
+
 def list_own_videos(
     youtube_service: Any,
     max_results: int = 200,

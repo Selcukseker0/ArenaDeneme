@@ -30,8 +30,10 @@ from shorts_engine.services.youtube_client import (  # noqa: E402
     TokenRevokedError,
     TokenScopeError,
     build_youtube_service,
+    channel_identity,
     list_own_videos,
 )
+from shorts_engine.channel_registry import expected_channel, load_registry  # noqa: E402
 from shorts_engine.config import load_settings  # noqa: E402
 from shorts_engine.token_utils import parse_token_text  # noqa: E402
 from shorts_engine.token_utils import token_fingerprint as token_fingerprint_of  # noqa: E402
@@ -78,6 +80,19 @@ def check_channel(name: str, token_path: Path) -> dict[str, Any]:
         # A real API call: building the service proves nothing, only a
         # request with the manage scope shows whether the token carries it.
         list_own_videos(service, max_results=1)
+        # Which channel is the token bound to? A token that belongs to a
+        # sibling channel publishes to the wrong channel, silently.
+        identity = channel_identity(service)
+        record["actual_channel"] = identity.get("handle", "unknown")
+        expected = expected_channel(name)
+        if expected and identity.get("handle", "").lower() != expected.lower():
+            record["status"] = "wrong-channel"
+            record["detail"] = (
+                f"The token belongs to @{identity.get('handle')} but this "
+                f"channel is @{expected}. Authorise again and pick @{expected} "
+                "in the channel picker."
+            )
+            return record
     except TokenRevokedError as exc:
         record["status"] = "revoked"
         record["detail"] = str(exc)[:400]

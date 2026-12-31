@@ -764,7 +764,11 @@ class UploadGuardTests(unittest.TestCase):
                         "shorts_engine.auth_setup.verify_token",
                         return_value=(True, "access token ok"),
                     ):
-                        code = publish_secret("YOUTUBE_TOKEN_EN", path)
+                        with mock.patch(
+                            "shorts_engine.auth_setup.check_channel_binding",
+                            return_value=(True, "@QuizENGFoot"),
+                        ):
+                            code = publish_secret("YOUTUBE_TOKEN_EN", path)
         self.assertEqual(code, 0)
         args, kwargs = run.call_args
         self.assertEqual(args[0], ["gh", "secret", "set", "YOUTUBE_TOKEN_EN"])
@@ -1179,6 +1183,8 @@ class UploadGuardTests(unittest.TestCase):
             )
             with mock.patch.object(check_tokens, "build_youtube_service"), mock.patch.object(
                 check_tokens, "list_own_videos"
+            ), mock.patch.object(
+                check_tokens, "channel_identity", return_value={"handle": "unknown"}
             ):
                 self.assertEqual(check_tokens.check_channel("x", good)["status"], "ok")
 
@@ -1186,6 +1192,8 @@ class UploadGuardTests(unittest.TestCase):
                 check_tokens,
                 "list_own_videos",
                 side_effect=Exception("invalid_scope: Bad Request"),
+            ), mock.patch.object(
+                check_tokens, "channel_identity", return_value={"handle": "unknown"}
             ):
                 limited = check_tokens.check_channel("x", good)
             self.assertEqual(limited["status"], "scope-limited")
@@ -1224,7 +1232,11 @@ class UploadGuardTests(unittest.TestCase):
                             "shorts_engine.auth_setup.verify_token",
                             return_value=(True, "access token ok"),
                         ):
-                            code = main()
+                            with unittest.mock.patch(
+                                "shorts_engine.auth_setup.check_channel_binding",
+                                return_value=(True, "@QuizENGFoot"),
+                            ):
+                                code = main()
         self.assertEqual(code, 0)
         args, _ = run.call_args
         self.assertEqual(args[0], ["gh", "secret", "set", "YOUTUBE_TOKEN_EN"])
@@ -1329,7 +1341,7 @@ class AuthSetupPublishTests(unittest.TestCase):
             calls.append("flow")
             return Path("shorts_engine/token_story.json")
 
-        def fake_publish(secret_name, token_path):
+        def fake_publish(secret_name, token_path, channel=""):
             calls.append(f"publish:{secret_name}")
             return 0
 
@@ -1346,7 +1358,7 @@ class AuthSetupPublishTests(unittest.TestCase):
 
         calls: list[str] = []
 
-        def fake_publish(secret_name, token_path):
+        def fake_publish(secret_name, token_path, channel=""):
             calls.append(f"publish:{secret_name}")
             return 0
 
@@ -1414,3 +1426,63 @@ class IgnoreRuleTests(unittest.TestCase):
         text = self.IGNORE.read_text(encoding="utf-8")
         for pattern in ("__pycache__/", ".venv/"):
             self.assertIn(pattern, text, f"{pattern} is not ignored")
+
+
+class ChannelBindingTests(unittest.TestCase):
+    """A token bound to the wrong channel publishes to the wrong channel.
+
+    Two of the project's channels carry the same display name, so the
+    consent screen's channel picker is easy to get wrong, and the mistake
+    is silent: the token works, it just publishes elsewhere.
+    """
+
+    def test_the_registry_covers_every_channel(self) -> None:
+        from shorts_engine.channel_registry import load_registry
+
+        registry = load_registry()
+        self.assertEqual(
+            set(registry),
+            {"en-data", "tr", "tr-story", "canvas"},
+        )
+        for name, entry in registry.items():
+            self.assertTrue(entry["handle"], f"{name} has no handle")
+            self.assertNotIn("@", entry["handle"])
+
+    def test_the_two_turkish_channels_tell_each_other_apart(self) -> None:
+        """Same display name, different handle."""
+        from shorts_engine.channel_registry import expected_channel
+
+        self.assertNotEqual(
+            expected_channel("tr"), expected_channel("tr-story")
+        )
+
+    def test_a_token_on_the_wrong_channel_is_refused(self) -> None:
+        import tempfile
+
+        import shorts_engine.auth_setup as auth_setup
+
+        payload = {"refresh_token": "1//03x", "scopes": ["scope-a"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "token_story.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with unittest.mock.patch.object(
+                auth_setup,
+                "check_channel_binding",
+                return_value=(
+                    False,
+                    "the token belongs to @SelcukSeker1471, but tr-story is "
+                    "@selcukseker4503.",
+                ),
+            ):
+                with unittest.mock.patch.object(
+                    auth_setup, "verify_token", return_value=(True, "ok")
+                ):
+                    with unittest.mock.patch("subprocess.run") as run:
+                        with unittest.mock.patch(
+                            "shutil.which", return_value="/usr/bin/gh"
+                        ):
+                            code = auth_setup.publish_secret(
+                                "YOUTUBE_TOKEN_STORY", path, channel="tr-story"
+                            )
+        self.assertEqual(code, 1)
+        run.assert_not_called()

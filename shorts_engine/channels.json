@@ -1,0 +1,23 @@
+{
+  "_comment": "Kanal -> YouTube kanal kimligi. Onay ekraninda hesap bir kanal secer ve token o secime baglanir; yanlis kanal secilirse video yanlis kanala gider. 'tr' ve 'tr-story' ayni adi (Selcuk Seker) tasiyor, ayirt edici handle'dir.",
+  "en-data": {
+    "handle": "QuizENGFoot",
+    "title": "QuizENGFoot",
+    "kind": "EN quiz"
+  },
+  "tr": {
+    "handle": "SelcukSeker1471",
+    "title": "Selçuk Şeker",
+    "kind": "TR quiz"
+  },
+  "tr-story": {
+    "handle": "selcukseker4503",
+    "title": "Selçuk Şeker",
+    "kind": "TR hikâye"
+  },
+  "canvas": {
+    "handle": "CanvasVideoss",
+    "title": "CanvasVideos",
+    "kind": "Canvas"
+  }
+}

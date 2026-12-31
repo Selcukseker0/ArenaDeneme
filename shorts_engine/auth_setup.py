@@ -161,6 +161,46 @@ def token_fingerprint(token: dict) -> str:
     return _fingerprint(token)
 
 
+def check_channel_binding(token_path: Path, channel: str) -> tuple[bool, str]:
+    """Make sure the token is bound to the channel it is meant for.
+
+    The consent screen asks the account which channel to use, and the
+    token is bound to that answer. Picking the wrong one is easy when two
+    channels share a display name, and the mistake is invisible: the
+    token works, it just publishes to somebody else's channel.
+    """
+    try:
+        from shorts_engine.channel_registry import expected_channel
+
+        expected = expected_channel(channel)
+        if not expected:
+            return True, "no channel is registered for this name"
+
+        from dataclasses import replace
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.services.youtube_client import (
+            build_youtube_service,
+            channel_identity,
+        )
+
+        settings = replace(load_settings(), token_path=token_path)
+        identity = channel_identity(build_youtube_service(settings))
+    except Exception as exc:  # noqa: BLE001 - the reason is the message
+        return False, f"the channel could not be checked: {exc}"
+
+    actual = str(identity.get("handle") or "")
+    if not actual:
+        return False, "YouTube did not report a channel for this token"
+    if actual.lower() == expected.lower():
+        return True, f"@{actual}"
+    return False, (
+        f"the token belongs to @{actual}, but {channel} is @{expected}. "
+        f"Authorise again and pick @{expected} in the channel picker "
+        "(the one that shows this handle)."
+    )
+
+
 def verify_token(token_path: Path) -> tuple[bool, str]:
     """Prove the token works, before it is published.
 
@@ -286,7 +326,7 @@ def find_token_file(directory: Path) -> Path | None:
     return max(candidates, key=lambda p: p.stat().st_mtime)
 
 
-def publish_secret(secret_name: str, token_path: Path) -> int:
+def publish_secret(secret_name: str, token_path: Path, channel: str = "") -> int:
     """Send a token file into a GitHub secret, byte for byte.
 
     The value goes in over standard input, so no shell ever gets to
@@ -322,6 +362,14 @@ def publish_secret(secret_name: str, token_path: Path) -> int:
     # The token is checked against the live API before it is published. A
     # token that cannot make a request would only fail later, in a
     # scheduled run, where nobody is watching.
+    if channel:
+        bound, detail = check_channel_binding(token_path, channel)
+        if not bound:
+            print(f"\nThis token is not bound to {channel}: {detail}")
+            print("The token was NOT published.")
+            return 1
+        print(f"Bound to channel: {detail}")
+
     usable, reason = verify_token(token_path)
     if not usable:
         print(f"\nThis token does not work: {reason}")
@@ -475,7 +523,9 @@ def main() -> int:
             )
             return 1
         return publish_secret(
-            secret_name, token_path or Path("shorts_engine/token_uk.json")
+            secret_name,
+            token_path or Path("shorts_engine/token_uk.json"),
+            channel=args.channel or "",
         )
 
     written = setup_oauth_token(
@@ -495,7 +545,7 @@ def main() -> int:
                 + " or --token-path together with --channel."
             )
             return 1
-        return publish_secret(secret_name, written)
+        return publish_secret(secret_name, written, channel=args.channel or "")
     return 0
 
 
