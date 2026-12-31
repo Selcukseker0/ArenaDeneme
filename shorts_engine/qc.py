@@ -57,6 +57,13 @@ REQUIRED_AUDIO_CODEC = "aac"
 # The file that records what the voice did.
 VOICE_SIDECAR_SUFFIX = ".voice.json"
 
+# How fast each voice reads, and how much silence comes with every line.
+# The Turkish voice is slower than the English one.
+VOICE_PACE = {
+    "tr": (0.9, 2.8),
+    "en": (0.9, 3.6),
+}
+
 
 @dataclass
 class VideoProblem:
@@ -366,8 +373,9 @@ def inspect_video(
                 )
             )
         report.voice_overlaps = _voice_overlaps(voice)
-        for overlap in report.voice_overlaps:
-            report.problems.append(VideoProblem("error", overlap))
+        report.voice_overlaps.extend(_voice_cut_off(voice))
+        for problem in report.voice_overlaps:
+            report.problems.append(VideoProblem("error", problem))
 
     return report
 
@@ -402,6 +410,35 @@ def _voice_overlaps(voice: dict) -> list[str]:
                 f"The {kind_a} line and the {kind_b} line are spoken at the same time."
             )
     return overlaps
+
+
+def _voice_cut_off(voice: dict) -> list[str]:
+    """The spoken lines that are shorter than the words in them.
+
+    A line that was cut off in the middle is heard as a half sentence.
+    """
+    lines = voice.get("lines")
+    if not isinstance(lines, list):
+        return []
+
+    language = str(voice.get("language") or "tr").lower() or "tr"
+    padding, rate = VOICE_PACE.get(language, VOICE_PACE["tr"])
+    cut: list[str] = []
+    for line in lines:
+        if not isinstance(line, dict):
+            continue
+        try:
+            duration = float(line.get("duration_s", 0.0))
+        except (TypeError, ValueError):
+            continue
+        text = str(line.get("text", ""))
+        expected = padding + len(text.split()) / rate
+        if duration > 0 and expected > 2.0 and len(text.split()) >= 5 and duration < expected * 0.45:
+            cut.append(
+                f"The {line.get('kind', '?')} line was cut off "
+                f"({duration:.1f}s for {len(text.split())} words)."
+            )
+    return cut
 
 
 def check_video(

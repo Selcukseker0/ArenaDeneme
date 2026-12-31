@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from shorts_engine.config import load_settings
-from shorts_engine.qc import check_video
+from shorts_engine.qc import VOICE_PACE, check_video
 from shorts_engine.validate_packs import check_pack
 from shorts_engine.orbit_quiz import (
     _default_upload_metadata,
@@ -105,6 +105,24 @@ def _voice_overlaps(video_path: Path) -> list[str]:
             overlaps.append(
                 f"the {earlier.get('kind', '?')} line and the "
                 f"{later.get('kind', '?')} line are spoken at the same time"
+            )
+
+    # A line that is far shorter than its words was cut off.
+    language = str(report.get("language") or "tr").lower() or "tr"
+    padding, rate = VOICE_PACE.get(language, VOICE_PACE["tr"])
+    for line in lines:
+        if not isinstance(line, dict):
+            continue
+        try:
+            duration = float(line.get("duration_s", 0.0))
+        except (TypeError, ValueError):
+            continue
+        text = str(line.get("text", ""))
+        expected = padding + len(text.split()) / rate
+        if duration > 0 and expected > 2.0 and len(text.split()) >= 5 and duration < expected * 0.45:
+            overlaps.append(
+                f"the {line.get('kind', '?')} line was cut off "
+                f"({duration:.1f}s for {len(text.split())} words)"
             )
     return overlaps
 

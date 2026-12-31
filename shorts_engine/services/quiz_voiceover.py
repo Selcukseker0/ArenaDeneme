@@ -58,8 +58,8 @@ LINE_GAP_S = 0.12
 # voice turns out to be longer than the estimate, the video is made
 # again with the voice that was actually recorded.
 VOICE_PACE = {
-    "tr": (0.9, 2.5),
-    "en": (0.7, 2.7),
+    "tr": (0.9, 2.8),
+    "en": (0.9, 3.6),
 }
 
 
@@ -338,6 +338,36 @@ def voice_fits(video_path: Path) -> tuple[bool, str]:
     if total > 0 and end > total + 0.05:
         return False, f"the {last.get('kind', '?')} line runs past the end of the video"
     return True, ""
+
+
+def truncated_lines(report: dict[str, Any]) -> list[str]:
+    """The spoken lines that are shorter than the words in them.
+
+    A line that is cut off in the middle is heard as a half sentence.
+    The voice is much faster than the slowest possible speed, so a line
+    that is far shorter than its words cannot be the whole line.
+    """
+    lines = report.get("lines")
+    if not isinstance(lines, list):
+        return []
+
+    language = str(report.get("language") or "tr").lower() or "tr"
+    short: list[str] = []
+    for line in lines:
+        if not isinstance(line, dict):
+            continue
+        try:
+            duration = float(line.get("duration_s", 0.0))
+        except (TypeError, ValueError):
+            continue
+        text = str(line.get("text", ""))
+        expected = estimate_line_seconds(text, language)
+        if duration > 0 and expected > 2.0 and len(text.split()) >= 5 and duration < expected * 0.45:
+            short.append(
+                f"the {line.get('kind', '?')} line was cut off "
+                f"({duration:.1f}s for {len(text.split())} words)"
+            )
+    return short
 
 
 def fit_specs_to_voice(
@@ -789,9 +819,17 @@ def narrate_pack(
             for line in plan.lines
         ],
         total_s=total_s,
+        language=_voice_language(specs),
     )
     logger.info("The video now has a spoken narration.")
     return video_path
+
+
+def _voice_language(specs: Sequence[Any]) -> str:
+    """The language the pack is read in."""
+    if not specs:
+        return "tr"
+    return (str(getattr(specs[0], "language", "") or "tr")).lower() or "tr"
 
 
 def _write_voice_report(
@@ -801,6 +839,7 @@ def _write_voice_report(
     reason: str,
     lines: list[dict[str, Any]] | None = None,
     total_s: float = 0.0,
+    language: str = "tr",
 ) -> None:
     """Write down what the voice did, next to the video.
 
@@ -812,6 +851,7 @@ def _write_voice_report(
         "failed": failed,
         "reason": reason,
         "total_s": round(total_s, 2),
+        "language": language,
         "lines": lines or [],
     }
     sidecar = video_path.with_suffix(".voice.json")

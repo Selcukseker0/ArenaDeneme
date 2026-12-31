@@ -69,10 +69,19 @@ def trim_silence(
 
     Returns the duration of the trimmed file.
     """
+    # Only the silence at the two ends is cut. The filter that removes
+    # the silence at the end also eats the first pause it finds inside
+    # the speech, and a line that is cut off in the middle is worse than
+    # a line with a pause in it. Turning the sound around and back
+    # again cuts the last silence without touching the ones between the
+    # words.
     filter_chain = (
         "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB"
-        ":start_silence=0.02:stop_periods=1:stop_duration=0.2:stop_threshold=-50dB"
-        ":stop_silence=0.1:detection=rms"
+        ":start_silence=0.02:detection=rms,"
+        "areverse,"
+        "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB"
+        ":start_silence=0.02:detection=rms,"
+        "areverse"
     )
     trimmed = audio_path.with_name(f"{audio_path.stem}_trim{_audio_suffix(audio_path)}")
     command = [
