@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from shorts_engine.config import load_settings
+from shorts_engine.qc import check_video
+from shorts_engine.validate_packs import check_pack
 from shorts_engine.orbit_quiz import (
     _default_upload_metadata,
     load_quiz_specs,
@@ -98,6 +100,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
 
+    # The pack is checked before it is drawn. A pack with a mistake in
+    # it is a mistake that would land on the channel.
+    pack_report = check_pack(pack)
+    for problem in pack_report.problems:
+        print(f"{pack.as_posix()}: {problem}")
+    if pack_report.errors:
+        logger.error(
+            "%s has %d error(s) and is not published.",
+            pack.name,
+            len(pack_report.errors),
+        )
+        return 1
+
     specs = load_quiz_specs(pack)
     out = Path("shorts_engine/output") / f"auto_{args.channel}_{pack.stem}.mp4"
     render_orbit_quiz_pack(specs, out)
@@ -106,6 +121,48 @@ def main(argv: list[str] | None = None) -> int:
     if args.token_path is not None:
         cfg = replace(cfg, token_path=args.token_path)
     cfg = replace(cfg, youtube_privacy_status=args.privacy, youtube_contains_synthetic_media=False)
+
+    # The finished file is read once more. Nothing goes up that has not
+    # passed this gate.
+    expect_narration = bool(getattr(specs[0], "voice", None))
+    video_report = check_video(
+        out,
+        ffmpeg_binary=cfg.ffmpeg_binary,
+        ffprobe_binary=cfg.ffprobe_binary,
+        expect_narration=expect_narration,
+    )
+    print(video_report.summary())
+    for problem in video_report.problems:
+        print(f"  {problem}")
+    # The report is kept in the repository, so a run that stops at the
+    # gate still leaves a record of what was wrong with the file.
+    qc_report_path = Path("shorts_engine/last_qc_report.json")
+    qc_report_path.write_text(
+        json.dumps(
+            {
+                "pack": pack.as_posix(),
+                "video": out.as_posix(),
+                "summary": video_report.summary(),
+                "duration_s": round(video_report.duration_s, 2),
+                "width": video_report.width,
+                "height": video_report.height,
+                "fps": video_report.fps,
+                "narrated": video_report.narrated,
+                "mean_volume_db": video_report.mean_volume_db,
+                "problems": [str(p) for p in video_report.problems],
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    if video_report.errors:
+        logger.error(
+            "%s did not pass the quality gate and is not published.",
+            out.name,
+        )
+        return 1
 
     title, description, tags = _default_upload_metadata(specs, language=args.channel)
     if args.channel == "en":

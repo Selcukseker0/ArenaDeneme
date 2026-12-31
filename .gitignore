@@ -12,6 +12,9 @@ venv/
 shorts_engine/output/
 canvas_shorts/**/*_voiced.mp4
 
+# The voice report that sits next to a rendered video.
+shorts_engine/output/**/*.voice.json
+
 # OAuth credentials — never commit a token or the OAuth client file
 shorts_engine/token*.json
 shorts_engine/token*.json.bak

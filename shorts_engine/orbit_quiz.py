@@ -18,13 +18,14 @@ import argparse
 import json
 import logging
 import math
+import re
 import random
 import struct
 import subprocess
 import sys
 import tempfile
 import wave
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Literal, Sequence
 
@@ -75,6 +76,11 @@ class OrbitQuizSpec:
     cta: str = "Kaçıncı adımda bildin? Yoruma yaz!"
     hook: str = ""
     hook_s: float = 1.5
+    # The pack's own spoken lines. Text that reads well on a screen can
+    # read badly out loud, so a pack may say exactly what should be said.
+    voice: dict[str, object] = field(default_factory=dict)
+    # The language of the pack, used to pick the voice that reads it.
+    language: str = ""
     nodes: list[OrbitNode] = field(default_factory=list)
     width: int = 1080
     height: int = 1920
@@ -117,6 +123,16 @@ def _parse_hex_color(raw: str | Sequence[int] | None) -> tuple[int, int, int]:
     return ACCENT_DEFAULT
 
 
+def _clean_series(series: str) -> str:
+    """Drop the archive counter from a series label.
+
+    ``FUTBOL #1`` tells a cold viewer nothing and reads like a folder
+    name; ``FUTBOL`` tells them what they are about to watch. The counter
+    is kept by the caller, which shows it as ``FUTBOL - 1/3``.
+    """
+    return re.sub(r"\s*#\s*\d+\s*$", "", str(series)).strip()
+
+
 def _spec_from_dict(data: dict[str, object], base_dir: Path) -> OrbitQuizSpec:
     raw_nodes = data["nodes"]
     if not isinstance(raw_nodes, list):
@@ -150,11 +166,13 @@ def _spec_from_dict(data: dict[str, object], base_dir: Path) -> OrbitQuizSpec:
         answer=str(data["answer"]),
         answer_subtitle=str(data.get("answer_subtitle", "")),
         fact=str(data.get("fact", "")),
-        series=str(data.get("series", "")),
+        series=_clean_series(str(data.get("series", ""))),
+        language=str(data.get("language", "") or ""),
         difficulty=str(data.get("difficulty", "7/10")),
         cta=str(data.get("cta", "Kaçıncı adımda bildin? Yoruma yaz!")),
         hook=str(data.get("hook", "")),
         hook_s=float(data.get("hook_s", 1.5)),
+        voice=dict(data.get("voice") or {}) if isinstance(data.get("voice"), dict) else {},
         nodes=nodes,
         fps=int(data.get("fps", 30)),
         intro_s=float(data.get("intro_s", 1.0)),
@@ -196,14 +214,28 @@ def load_quiz_specs(path: Path) -> list[OrbitQuizSpec]:
             "countdown_s",
             "reveal_s",
             "hook_s",
+            "voice",
+            "language",
         )
         if k in data
     }
+    # A pack that does not say which language it is in tells it by the
+    # folder it sits in: "packs/en" holds the English packs.
+    if "language" not in defaults:
+        folder = base_dir.name.lower()
+        if folder in {"en", "eng", "english"}:
+            defaults["language"] = "en"
+        elif folder in {"tr", "turkish"}:
+            defaults["language"] = "tr"
     specs: list[OrbitQuizSpec] = []
     for idx, item in enumerate(data["quizzes"], start=1):
         merged = {**defaults, **item}
         if "series" not in item and data.get("series"):
-            merged["series"] = f"{data['series']} • {idx}/{len(data['quizzes'])}"
+            # The label names the subject, nothing else. The archive
+            # number ("FUTBOL #9") is a file name, and a counter would
+            # count the questions inside this very clip, which tells a
+            # viewer nothing.
+            merged["series"] = _clean_series(str(data["series"]))
         # The pack-level hook only opens the FIRST clip: it is the scroll-stopper
         # for a cold viewer. Later clips fall back to their own question.
         if idx == 1 and "hook" not in item and data.get("hook"):
@@ -487,6 +519,21 @@ def _draw_glowing_orb(draw: ImageDraw.ImageDraw, ox: float, oy: float, r: float 
     draw.ellipse((ox - core, oy - core, ox + core, oy + core), fill=(*GOLD_BRIGHT, 255))
 
 
+def _ink_for(colour: Sequence[int]) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    """The ink and the edge to write a badge label with.
+
+    White is the house style, and it works on every dark badge. On a pale
+    badge it disappears, so the ink turns dark instead. The edge is
+    always the other one: a badge that is striped black and white has
+    to carry a label that reads on both halves.
+    """
+    red, green, blue = (int(channel) for channel in colour[:3])
+    brightness = (0.299 * red + 0.587 * green + 0.114 * blue) / 255
+    if brightness > 0.72:
+        return (12, 18, 32), (238, 244, 255)
+    return TEXT_WHITE, (10, 16, 30)
+
+
 def _draw_text_with_shadow(
     draw: ImageDraw.ImageDraw,
     xy: tuple[float, float],
@@ -495,6 +542,8 @@ def _draw_text_with_shadow(
     fill: tuple[int, int, int] | tuple[int, int, int, int],
     anchor: str = "mm",
     shadow_offset: int = 3,
+    stroke: tuple[int, int, int] | None = None,
+    stroke_width: int = 0,
 ) -> None:
     draw.text(
         (xy[0] + shadow_offset, xy[1] + shadow_offset),
@@ -503,7 +552,15 @@ def _draw_text_with_shadow(
         fill=(0, 0, 0, 175),
         anchor=anchor,
     )
-    draw.text(xy, text, font=font, fill=fill, anchor=anchor)
+    draw.text(
+        xy,
+        text,
+        font=font,
+        fill=fill,
+        anchor=anchor,
+        stroke_width=stroke_width,
+        stroke_fill=stroke,
+    )
 
 
 def _render_hook_card(
@@ -667,12 +724,39 @@ def _wrap_for_draw(
     return lines or [""]
 
 
+# The extra time every answer stays on the screen. It is what the
+# voice needs to say the answer, and in the last question the call to
+# action as well.
+REVEAL_SLACK_S = 2.4
+
+
+def _question_label(specs: Sequence[OrbitQuizSpec], index: int) -> str:
+    """The line at the bottom while a question is open.
+
+    It tells the viewer how far along they are, which is a reason to
+    keep watching.
+    """
+    total = len(specs)
+    if total <= 1:
+        return ""
+    return f"SORU {index + 1}/{total}"
+
+
 def render_orbit_quiz(
     spec: OrbitQuizSpec,
     output_path: Path,
     ffmpeg_binary: str | None = None,
+    question_label: str = "",
+    is_last: bool = True,
 ) -> Path:
-    """Render a v3 Studio Edition Orbit Quiz MP4 video using Pillow + FFmpeg."""
+    """Render a v3 Studio Edition Orbit Quiz MP4 video using Pillow + FFmpeg.
+
+    ``question_label`` is the line that sits at the bottom while the
+    question is on screen, such as ``SORU 2/3``. The call to action
+    takes that place only once the answer is known, and only in the last
+    question: a viewer is asked to comment after they have a score, not
+    before.
+    """
     ffmpeg_bin = ffmpeg_binary or resolve_ffmpeg_binary()
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -929,13 +1013,19 @@ def render_orbit_quiz(
                         width=6,
                     )
                     if node_images[idx] is None:
+                        # The label is white. On a pale badge it would be
+                        # unreadable, so the ink follows the brightness of
+                        # the badge it sits on.
+                        label_ink, label_edge = _ink_for(node.color)
                         _draw_text_with_shadow(
                             draw,
                             (nx, ny - (int(11 * scale_ratio) if node.sublabel else 0)),
                             node.label,
                             font_node,
-                            TEXT_WHITE,
+                            label_ink,
                             shadow_offset=2,
+                            stroke=label_edge,
+                            stroke_width=3,
                         )
                         if node.sublabel:
                             _draw_text_with_shadow(
@@ -943,8 +1033,10 @@ def render_orbit_quiz(
                                 (nx, ny + int(26 * scale_ratio)),
                                 node.sublabel,
                                 font_sub,
-                                (238, 244, 255),
+                                label_ink,
                                 shadow_offset=2,
+                                stroke=label_edge,
+                                stroke_width=2,
                             )
                 else:
                     draw.ellipse(
@@ -1051,7 +1143,15 @@ def render_orbit_quiz(
                     radius=7,
                     fill=(*GOLD, 255),
                 )
-            _draw_text_with_shadow(draw, (w / 2, h - 145), spec.cta, font_cta, TEXT_WHITE, shadow_offset=2)
+            # The bottom line: the position of the question while it is
+            # open, the call to action once the answer has been given.
+            if question_label and t_abs < reveal_start:
+                bottom_text = question_label
+            elif is_last:
+                bottom_text = spec.cta
+            else:
+                bottom_text = question_label or spec.cta
+            _draw_text_with_shadow(draw, (w / 2, h - 145), bottom_text, font_cta, TEXT_WHITE, shadow_offset=2)
 
             composed = Image.alpha_composite(frame, overlay).convert("RGB")
             proc.stdin.write(composed.tobytes())
@@ -1072,12 +1172,33 @@ def render_orbit_quiz_pack(
     specs: Sequence[OrbitQuizSpec],
     output_path: Path,
     ffmpeg_binary: str | None = None,
+    narrate: bool = True,
 ) -> Path:
-    """Render 1 or more Orbit Quiz questions into a single seamless MP4 Reel."""
+    """Render 1 or more Orbit Quiz questions into a single seamless MP4 Reel.
+
+    When ``narrate`` is on, the finished video is given a Turkish voice.
+    A voice that cannot be produced leaves the video as it is: the upload
+    matters more than the narration.
+    """
     if not specs:
         raise ValueError("specs must not be empty.")
+    # Every answer stays on the screen long enough to be read out loud
+    # and, in the last question, long enough to say the call to action
+    # as well.
+    specs = list(specs)
+    specs = [
+        replace(spec, reveal_s=spec.reveal_s + REVEAL_SLACK_S) for spec in specs
+    ]
+
     if len(specs) == 1:
-        return render_orbit_quiz(specs[0], output_path, ffmpeg_binary=ffmpeg_binary)
+        rendered = render_orbit_quiz(
+            specs[0],
+            output_path,
+            ffmpeg_binary=ffmpeg_binary,
+            question_label=_question_label(specs, 0),
+            is_last=True,
+        )
+        return _narrate(rendered, specs, ffmpeg_binary, narrate)
 
     ffmpeg_bin = ffmpeg_binary or resolve_ffmpeg_binary()
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1087,7 +1208,13 @@ def render_orbit_quiz_pack(
         for idx, spec in enumerate(specs):
             clip = tmp_dir / f"part_{idx:02d}.mp4"
             logger.info("Rendering quiz %d/%d: %s", idx + 1, len(specs), spec.answer)
-            render_orbit_quiz(spec, clip, ffmpeg_binary=ffmpeg_bin)
+            render_orbit_quiz(
+                spec,
+                clip,
+                ffmpeg_binary=ffmpeg_bin,
+                question_label=_question_label(specs, idx),
+                is_last=idx == len(specs) - 1,
+            )
             clips.append(clip)
 
         concat_file = tmp_dir / "concat.txt"
@@ -1122,7 +1249,37 @@ def render_orbit_quiz_pack(
         output_path,
         output_path.stat().st_size,
     )
-    return output_path
+    return _narrate(output_path, specs, ffmpeg_bin, narrate)
+
+
+def _narrate(
+    video_path: Path,
+    specs: Sequence[OrbitQuizSpec],
+    ffmpeg_binary: str,
+    narrate: bool,
+) -> Path:
+    """Give the video a spoken voice, when the service is reachable.
+
+    The import is local on purpose: the voice module needs the settings,
+    and the settings need the rest of the engine. A failure here must never
+    cost an upload, so the video is returned as it is.
+    """
+    if not narrate:
+        return video_path
+    try:
+        from shorts_engine.config import load_settings
+        from shorts_engine.services.quiz_voiceover import narrate_pack
+
+        return narrate_pack(
+            specs,
+            video_path,
+            load_settings(),
+            ffmpeg_binary,
+            enabled=True,
+        )
+    except Exception as exc:  # noqa: BLE001 - a missing voice is not a failed upload
+        logger.warning("The video could not be narrated: %s", exc)
+        return video_path
 
 
 def _clean_hook(raw: str) -> str:

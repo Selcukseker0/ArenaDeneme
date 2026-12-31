@@ -1394,6 +1394,346 @@ class UploadGuardTests(unittest.TestCase):
         self.assertEqual(parse_iso_duration("PT1H2M3S"), 3723)
         self.assertEqual(parse_iso_duration(""), 0)
 
+    def test_on_screen_text_becomes_something_worth_hearing(self) -> None:
+        """A good headline is a bad sentence to read out loud."""
+        from shorts_engine.services.quiz_voiceover import to_speech
+
+        self.assertEqual(to_speech("3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN?"),
+                         "3 Futbol Efsanesini üçte kaç Taniyorsun")
+        self.assertEqual(to_speech("3'te kaç yaptın? Yoruma yaz!"),
+                         "üçte kaç yaptın? Yoruma yaz")
+        self.assertEqual(to_speech("Arjantin • Forvet"), "Arjantin, Forvet")
+        self.assertEqual(to_speech("Merhaba , dünya"), "Merhaba, dünya")
+        self.assertNotIn("shorts", to_speech("Bir şey #shorts").lower())
+        # A Turkish word must survive the casing: "EFSANESİNİ" becomes
+        # "Efsanesini", not the decomposed "Efsanesi̇ni̇" that a speech
+        # engine reads badly.
+        self.assertEqual(to_speech("EFSANESİNİ"), "Efsanesini")
+        # A name that is not Turkish keeps its own spelling.
+        self.assertEqual(to_speech("LIONEL MESSI"), "Lionel Messi")
+        # Plain ASCII shouting becomes a name.
+        self.assertEqual(to_speech("LIONEL MESSI"), "Lionel Messi")
+
+    def test_the_narration_lands_on_the_frames_that_show_it(self) -> None:
+        """Every line of speech has to belong to a moment of the video."""
+        import json
+        import tempfile
+
+        from shorts_engine.orbit_quiz import load_quiz_specs
+        from shorts_engine.services.quiz_voiceover import build_plan
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "pack.json"
+            pack.write_text(
+                json.dumps(
+                    {
+                        "series": "FUTBOL #1",
+                        "hook": "3 FUTBOL EFSANESİNİ KAÇ/3 TANIYORSUN?",
+                        "cta": "3'te kaç yaptın? Yoruma yaz!",
+                        "quizzes": [
+                            {
+                                "title": "BU FUTBOLCU KİM?",
+                                "question": "Isınma turu!",
+                                "answer": "LIONEL MESSI",
+                                "answer_subtitle": "Arjantin • Forvet",
+                                "fact": "8 Ballon d'Or!",
+                                "nodes": [
+                                    {"label": "A", "color": "#111111"},
+                                    {"label": "B", "color": "#222222"},
+                                ],
+                            },
+                            {
+                                "title": "BU FUTBOLCU KİM?",
+                                "question": "Kupa koleksiyoncusu!",
+                                "answer": "CRISTIANO RONALDO",
+                                "answer_subtitle": "Portekiz • Forvet",
+                                "fact": "ŞL gol kralı!",
+                                "nodes": [
+                                    {"label": "C", "color": "#111111"},
+                                    {"label": "D", "color": "#222222"},
+                                ],
+                            },
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            specs = load_quiz_specs(pack)
+            total = sum((s.hook_s if s.hook else 0) + s.total_duration_s for s in specs)
+            plan = build_plan(specs, total_s=total)
+
+        kinds = [line.kind for line in plan.lines]
+        self.assertEqual(kinds[0], "hook")
+        self.assertEqual(kinds[-1], "cta")
+        self.assertIn("question", kinds)
+        self.assertIn("answer", kinds)
+        # The hook is spoken from the first second.
+        self.assertEqual(plan.lines[0].start_s, 0.0)
+        # Every line ends inside the video.
+        for line in plan.lines:
+            self.assertLessEqual(line.start_s, total)
+
+    def test_the_last_fact_gives_its_moment_to_the_call_to_action(self) -> None:
+        """The question at the end is worth more than the last fact.
+
+        The fact is spoken with the answer it belongs to. The last
+        answer has no fact, because the call to action takes its place.
+        """
+        import json
+        import tempfile
+
+        from shorts_engine.orbit_quiz import load_quiz_specs
+        from shorts_engine.services.quiz_voiceover import build_plan
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "pack.json"
+            pack.write_text(
+                json.dumps(
+                    {
+                        "hook": "ÜÇÜNÜ DE TANIYOR MUSUN?",
+                        "cta": "Yoruma yaz!",
+                        "quizzes": [
+                            {
+                                "title": "KİM?",
+                                "question": "Birinci!",
+                                "answer": "BİR",
+                                "fact": "Birinci gerçek!",
+                                "nodes": [
+                                    {"label": "A", "color": "#111111"},
+                                    {"label": "B", "color": "#222222"},
+                                ],
+                            },
+                            {
+                                "title": "KİM?",
+                                "question": "İkinci!",
+                                "answer": "İKİ",
+                                "fact": "İkinci gerçek!",
+                                "nodes": [
+                                    {"label": "C", "color": "#111111"},
+                                    {"label": "D", "color": "#222222"},
+                                ],
+                            },
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            specs = load_quiz_specs(pack)
+            total = sum((s.hook_s if s.hook else 0) + s.total_duration_s for s in specs)
+            plan = build_plan(specs, total_s=total)
+
+        answers = [line for line in plan.lines if line.kind == "answer"]
+        self.assertEqual(len(answers), 2)
+        # The first answer carries its fact.
+        self.assertIn("Birinci gerçek", answers[0].text)
+        # The last one gives the moment to the call to action.
+        self.assertNotIn("İkinci gerçek", answers[1].text)
+
+    def test_a_line_that_does_not_fit_is_dropped_not_spoken_over(self) -> None:
+        """Two voices at once is worse than one voice."""
+        from shorts_engine.services.quiz_voiceover import (
+            NarrationLine,
+            NarrationPlan,
+            schedule,
+        )
+
+        plan = NarrationPlan(
+            lines=[
+                NarrationLine(0.0, "bir", "hook", 1.0, False, 1.0, None),
+                NarrationLine(0.5, "iki", "fact", 1.2, True, 2.0, None),
+                NarrationLine(1.0, "üç", "cta", 3.0, False, 1.0, None),
+            ],
+            total_s=3.0,
+        )
+        placed = schedule(plan)
+        kinds = [line.kind for line in placed]
+        self.assertNotIn("fact", kinds)
+        for earlier, later in zip(placed, placed[1:]):
+            self.assertLessEqual(
+                earlier.start_s + earlier.duration_s + 0.001,
+                later.start_s + 0.001,
+            )
+
+    def test_the_series_counter_is_dropped_from_the_label(self) -> None:
+        """"FUTBOL #1" is a folder name, not something a viewer needs."""
+        from shorts_engine.orbit_quiz import _clean_series
+
+        self.assertEqual(_clean_series("FUTBOL #1"), "FUTBOL")
+        self.assertEqual(_clean_series("FUTBOL"), "FUTBOL")
+        self.assertEqual(_clean_series("FUTBOL #12 "), "FUTBOL")
+
+    def test_a_pack_with_a_mistake_is_caught_before_it_is_drawn(self) -> None:
+        """A wrong pack must not reach the channel."""
+        import json
+        import tempfile
+
+        from shorts_engine.validate_packs import check_pack
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "broken.json"
+            pack.write_text(
+                json.dumps(
+                    {
+                        "hook": "ÜÇÜ DE TANIYOR MUSUN?",
+                        "cta": "Yoruma yaz!",
+                        "quizzes": [
+                            {
+                                "title": "KİM?",
+                                "question": "Birinci!",
+                                "answer": "BİR",
+                                "nodes": [
+                                    {"label": "AYNI", "sublabel": "2020", "color": "#111111"},
+                                    {"label": "AYNI", "sublabel": "2020", "color": "#222222"},
+                                ],
+                            },
+                            {
+                                "title": "KİM?",
+                                "question": "İkinci!",
+                                "answer": "BİR",
+                                "nodes": [
+                                    {"label": "A", "sublabel": "2020", "color": "#111111"},
+                                    {"label": "B", "sublabel": "2021", "color": "#222222"},
+                                ],
+                            },
+                            {
+                                "title": "KİM?",
+                                "question": "Üçüncü!",
+                                "answer": "ÜÇ",
+                                "nodes": [
+                                    {"label": "C", "sublabel": "2020", "color": "#111111"},
+                                    {"label": "D", "sublabel": "2021", "color": "#222222"},
+                                ],
+                            },
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            report = check_pack(pack)
+
+        messages = [str(p) for p in report.errors]
+        self.assertFalse(report.ok)
+        self.assertTrue(
+            any("twice" in m for m in messages),
+            f"the repeated node was not caught: {messages}",
+        )
+        self.assertTrue(
+            any("already used" in m for m in messages),
+            f"the repeated answer was not caught: {messages}",
+        )
+
+    def test_a_good_pack_passes_the_gate(self) -> None:
+        """The packs that ship must not be blocked by the gate itself."""
+        from shorts_engine.validate_packs import check_pack
+
+        root = Path("shorts_engine/examples/packs")
+        packs = sorted(root.rglob("*.json"))
+        self.assertTrue(packs)
+        broken: list[str] = []
+        for pack in packs:
+            report = check_pack(pack)
+            if report.errors:
+                broken.append(f"{pack.name}: {report.errors[0]}")
+        self.assertEqual(broken, [], "\n".join(broken))
+
+    def test_a_video_without_a_sound_track_is_not_published(self) -> None:
+        """The gate reads the finished file, not the intention."""
+        import subprocess
+        import tempfile
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.qc import check_video
+
+        settings = load_settings()
+        with tempfile.TemporaryDirectory() as tmp:
+            silent = Path(tmp) / "silent.mp4"
+            result = subprocess.run(
+                [
+                    settings.ffmpeg_binary,
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=black:s=1080x1920:d=30:r=30",
+                    "-c:v",
+                    "libx264",
+                    "-pix_fmt",
+                    "yuv420p",
+                    str(silent),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr[-400:])
+            report = check_video(silent, settings.ffmpeg_binary, settings.ffprobe_binary)
+
+        self.assertFalse(report.ok)
+        self.assertTrue(
+            any("sound track" in str(p) for p in report.errors),
+            f"the missing sound was not caught: {report.errors}",
+        )
+
+    def test_a_pack_that_asks_for_a_voice_must_get_one(self) -> None:
+        """A pack that promised speech cannot go out without it."""
+        import subprocess
+        import tempfile
+
+        from shorts_engine.config import load_settings
+        from shorts_engine.qc import check_video
+
+        settings = load_settings()
+        with tempfile.TemporaryDirectory() as tmp:
+            voiced = Path(tmp) / "voiced.mp4"
+            result = subprocess.run(
+                [
+                    settings.ffmpeg_binary,
+                    "-y",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=black:s=1080x1920:d=30:r=30",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "sine=frequency=300:duration=30",
+                    "-c:v",
+                    "libx264",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-c:a",
+                    "aac",
+                    "-shortest",
+                    str(voiced),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr[-400:])
+            report = check_video(
+                voiced,
+                settings.ffmpeg_binary,
+                settings.ffprobe_binary,
+                expect_narration=True,
+            )
+
+        self.assertFalse(report.ok)
+        self.assertTrue(
+            any("voice" in str(p) for p in report.errors),
+            f"the missing voice was not caught: {report.errors}",
+        )
+
+    def test_the_voice_of_a_pack_follows_its_language(self) -> None:
+        """An English pack must not be read by a Turkish voice."""
+        from pathlib import Path
+
+        from shorts_engine.orbit_quiz import load_quiz_specs
+        from shorts_engine.services.quiz_voiceover import _voice_for
+
+        english = load_quiz_specs(Path("shorts_engine/examples/packs/en/en_sport_09_nba.json"))
+        turkish = load_quiz_specs(Path("shorts_engine/examples/packs/futbol_01_efsaneler.json"))
+        self.assertTrue(_voice_for(english).startswith("en-"))
+        self.assertTrue(_voice_for(turkish).startswith("tr-"))
+
     def test_a_channel_declares_the_scopes_it_really_needs(self) -> None:
         """A channel that only uploads must not be asked for the manage scope."""
         from shorts_engine.channel_registry import required_scopes
