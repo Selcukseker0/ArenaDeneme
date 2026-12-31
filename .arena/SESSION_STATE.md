@@ -149,3 +149,41 @@
 3. TR Story kuyruğu 8 bölüm hazır; cron-job.org 09:00/15:00 akışı bunları sırayla alacak.
 4. Canvas kuyruğu 24 kayıt; yeni 4 animasyon 11:00/17:00'de sıraya girecek.
 5. EN Data kuyruğu 19 kayıt; 7 yeni konu voiceover sonrası yayınlanacak.
+
+---
+
+# Oturum Durumu — Canvas kanalı içerik denetimi
+
+## Kullanıcı bildirimi
+"Canvas kanalında animasyon videosu değil hikaye var."
+
+## Bulgular — bu oturumun değişikliği DEĞİL, önceden gelen bir içerik
+- Kanalda görülen video `GTgQSi_UUAw` = **"Mühendis 50.000$ İstifa Etti!"** (`video9_vector_story`).
+  Teknik olarak bir canvas animasyonu (`<canvas>` + `__stepFrame`), ama **narratif**:
+  karakter, pozlar (walk/coin/clock/plead) ve hikâye anlatımı.
+- **Zaman çizelgesi:**
+  - `d4d2c9c` — `video9_vector_story` prototipi eklendi.
+  - `bda116a` — kuyruğa girdi.
+  - `2026-12-31 17:01 UTC` — run `53004442547` (cron-job.org'un 17:00 dispatch'i) ile yayınlandı.
+  - `20:14 UTC` — bu oturumun PR #130 merge'i. **Yayın merge'den 3 saat önce olmuştu.**
+- `git show a58759f -- shorts_engine/auto_canvas_upload.py` diff'i sadece **8 kaydın sona eklenmesi**;
+  mevcut hiçbir kayıt taşınmadı, silinmedi, sırası değişmedi.
+
+## Yapılan düzeltme
+1. `video9_vector_story` Canvas kuyruğundan **çıkarıldı** (artık yeni seed'le tekrar yayınlanmaz).
+2. Her kuyruk kaydına açık bir **`kind`** alanı eklendi: `simulation` (11), `puzzle` (9), `battle` (3).
+3. `ALLOWED_KINDS = {"simulation", "puzzle", "battle"}` ve `is_canvas_kind()` eklendi.
+   `pick_next()` yanlış türlü bir kaydı **atlar** (hata günlüğü yazar, kuyruğu durdurmaz).
+4. `canvas_shorts/video9_vector_story/index.html` başına "bu prototip yayınlanmaz" notu eklendi.
+5. Test: `tests/test_canvas_channel.py` (8 test).
+
+## Kuyruk durumu (düzeltme sonrası)
+- Canvas: 23 kayıt, 16 yayınlanmış, **8 kalan**, sıradaki `video11_bilmece_topu` (kind=puzzle).
+- Diğer kanallar etkilenmedi: EN Quiz `en_football_14_worldcup`, Story `eski_arkadas`,
+  Data `data_shorts_neurons`, TR Quiz boş (hold'lu, A/B ölçümü bekleniyor).
+- Testler: **150 geçti, 1 skipped**.
+
+## Karar bekleyen
+Yayınlanmış `GTgQSi_UUAw` (34 görüntülenme) için bir şey yapılmadı. Kullanıcının
+kendi kuralı gereği eski içerikleri olduğu gibi bırakmak tercih edildi; silme
+geri alınamaz. İstenirse `shorts_engine/delete_video.py` ile silinebilir.
