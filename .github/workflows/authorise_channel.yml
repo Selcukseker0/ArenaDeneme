@@ -1,4 +1,4 @@
-name: Authorise a channel for duplicate cleanup
+name: Authorise a channel
 
 on:
   workflow_dispatch:
@@ -14,12 +14,15 @@ on:
         required: false
         default: ""
       action:
-        description: "What to do with the duplicates once the token is renewed"
+        description:
+          "What to do with the duplicates once the token is renewed. Use
+          'skip' to only renew the token."
         type: choice
         options:
+          - skip
           - clean
           - dry-run
-        default: clean
+        default: skip
 
 permissions:
   contents: write
@@ -54,9 +57,10 @@ jobs:
         run: python shorts_engine/authorise_channel.py
 
       # The renewed token lives in this job only, so the cleanup runs here
-      # instead of in a separate workflow run.
+      # instead of in a separate workflow run. `skip` renews the token and
+      # leaves the channel's videos untouched.
       - name: Clean up duplicates
-        if: ${{ inputs.code != '' }}
+        if: ${{ inputs.code != '' && inputs.action != 'skip' }}
         env:
           CHANNEL: ${{ inputs.channel }}
           ACTION: ${{ inputs.action }}
@@ -110,9 +114,9 @@ jobs:
           path: shorts_engine/token*.json
           retention-days: 1
 
-      # The run log is not always reachable, so the consent URL and the token
-      # fingerprint are committed to the repository, where they can be picked
-      # up directly.
+      # The run log is not always reachable, so the consent URL, the token
+      # fingerprint and the outcome are committed to the repository, where
+      # they can be picked up directly.
       - name: Publish the consent URL and the token fingerprint
         run: |
           git config user.name "github-actions[bot]"
@@ -120,6 +124,7 @@ jobs:
           FILES=""
           [ -f authorise_url.txt ] && FILES="$FILES authorise_url.txt"
           [ -f authorise_fingerprint.txt ] && FILES="$FILES authorise_fingerprint.txt"
+          [ -f authorise_status.txt ] && FILES="$FILES authorise_status.txt"
           if [ -z "$FILES" ]; then
             echo "Nothing to publish."
             exit 0

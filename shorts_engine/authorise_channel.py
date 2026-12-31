@@ -212,6 +212,13 @@ def main() -> int:
         url_file = Path("authorise_url.txt")
         url_file.parent.mkdir(parents=True, exist_ok=True)
         url_file.write_text(url + "\n", encoding="utf-8")
+        Path("authorise_status.txt").write_text(
+            f"channel={channel}\n"
+            f"secret={secret_name}\n"
+            "state=consent-url-issued\n"
+            "next=open the URL, approve, then re-run with the code\n",
+            encoding="utf-8",
+        )
         return 0
 
     if not code.startswith("4/"):
@@ -283,9 +290,31 @@ def main() -> int:
             "to run without a new approval."
         )
 
+    # The run log is not always reachable, so the outcome is written to a
+    # file the workflow commits to the repository: which channel was renewed,
+    # which scopes it carries, and whether the secret itself was updated.
+    status_lines = [
+        f"channel={channel}",
+        f"secret={secret_name}",
+        f"fingerprint={fingerprint}",
+        f"scopes={','.join(granted)}",
+        f"secret_updated={'yes' if updated_secret else 'no'}",
+        "next=download the artifact and publish it, if secret_updated=no",
+    ]
+    Path("authorise_status.txt").write_text(
+        "\n".join(status_lines) + "\n", encoding="utf-8"
+    )
+
     print()
-    print("Next: run the cleanup")
-    print(f"  gh workflow run cleanup_duplicates.yml --ref main -f channel={channel}")
+    if updated_secret:
+        print("Next: verify the token")
+        print(f"  gh workflow run token_health.yml --ref main")
+    else:
+        print("Next: publish the artifact to the secret")
+        print(
+            "  python -m shorts_engine.auth_setup --publish --channel "
+            f"{channel} --publish-dir <artifact klasörü>"
+        )
     return 0
 
 

@@ -8,6 +8,7 @@ from publishing the same video twice.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
@@ -1224,3 +1225,54 @@ class UploadGuardTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReauthorisationWorkflowTests(unittest.TestCase):
+    """The re-authorisation workflow renews tokens without touching videos.
+
+    Renewing a token is a routine operation; hiding videos is not. The
+    workflow therefore leaves the duplicate cleanup alone unless it is asked
+    for, and records its outcome in the repository because the run log is
+    not always reachable.
+    """
+
+    ROOT = Path(__file__).resolve().parents[1]
+    WORKFLOW = ROOT / ".github/workflows/authorise_channel.yml"
+
+    def test_the_cleanup_does_not_run_by_default(self) -> None:
+        text = self.WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("- skip", text)
+        self.assertIn("default: skip", text)
+        self.assertIn("inputs.action != 'skip'", text)
+
+    def test_the_outcome_is_committed_to_the_repository(self) -> None:
+        text = self.WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("authorise_status.txt", text)
+
+    def test_the_consent_url_asks_for_the_manage_scope(self) -> None:
+        from shorts_engine import authorise_channel
+
+        token = {
+            "client_id": "abc.apps.googleusercontent.com",
+            "client_secret": "def",
+            "refresh_token": "refresh",
+        }
+        env = {
+            "CHANNEL": "tr-story",
+            "YOUTUBE_TOKEN_STORY": json.dumps(token),
+        }
+        original = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                with unittest.mock.patch.dict(os.environ, env, clear=False):
+                    with unittest.mock.patch("sys.stdout", new=io.StringIO()):
+                        self.assertEqual(authorise_channel.main(), 0)
+                url = (Path(tmp) / "authorise_url.txt").read_text(encoding="utf-8")
+                self.assertIn("youtube.force-ssl", url)
+                self.assertIn("youtube.upload", url)
+                status = (Path(tmp) / "authorise_status.txt").read_text(encoding="utf-8")
+                self.assertIn("channel=tr-story", status)
+                self.assertIn("state=consent-url-issued", status)
+            finally:
+                os.chdir(original)
