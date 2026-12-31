@@ -226,7 +226,7 @@ Durumu tek bakışta görmek için:
 gh workflow run token_health.yml --ref main
 ```
 
-Rapor `shorts_engine/token_report.json` dosyasına yazılır. Her kanal üç
+Rapor `shorts_engine/health_report.json` dosyasına yazılır. Her kanal üç
 durumdan birinde olur:
 
 | Durum | Anlamı | Çözüm |

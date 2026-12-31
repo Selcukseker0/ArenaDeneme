@@ -119,8 +119,8 @@ def main() -> int:
     report = {
         "channels": [check_channel(name, Path(path)) for name, path in CHANNELS.items()],
     }
-    Path("shorts_engine/token_report.json").parent.mkdir(parents=True, exist_ok=True)
-    Path("shorts_engine/token_report.json").write_text(
+    Path("shorts_engine/health_report.json").parent.mkdir(parents=True, exist_ok=True)
+    Path("shorts_engine/health_report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
