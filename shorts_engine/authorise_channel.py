@@ -166,6 +166,33 @@ def write_secret(repo: str, name: str, value: str) -> None:
     )
 
 
+def _write_status(channel: str, lines: list[str]) -> None:
+    """Record the outcome in a file the workflow commits to the repository.
+
+    The run log is not always reachable afterwards, so a failure that cannot
+    be read is a failure that cannot be fixed. Every exit path writes its
+    reason here.
+    """
+    Path(f"authorise_status_{channel}.txt").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
+
+
+def _fail(channel: str, secret_name: str, message: str) -> int:
+    """Print the reason, record it in the repository and fail the step."""
+    print(f"::error::{message}")
+    _write_status(
+        channel,
+        [
+            f"channel={channel}",
+            f"secret={secret_name}",
+            "state=error",
+            f"error={message}",
+        ],
+    )
+    return 1
+
+
 def main() -> int:
     import sys
 
@@ -177,27 +204,32 @@ def main() -> int:
     secret_name, token_path = CHANNELS[channel]
     raw = os.environ.get(SECRET_ENV[secret_name], "")
     if not raw:
-        print(
-            f"::error::Secret {secret_name} is empty. The channel has no token to "
-            "upgrade yet; create one with `python -m shorts_engine.auth_setup "
-            f"--channel {channel}`."
+        return _fail(
+            channel,
+            secret_name,
+            f"Secret {secret_name} is empty. The channel has no token to upgrade "
+            f"yet; create one with `python -m shorts_engine.auth_setup "
+            f"--channel {channel}`.",
         )
-        return 1
 
     try:
         current = json.loads(raw)
     except ValueError as exc:
-        print(f"::error::Secret {secret_name} does not hold valid JSON: {exc}")
-        return 1
+        return _fail(
+            channel,
+            secret_name,
+            f"Secret {secret_name} does not hold valid JSON: {exc}",
+        )
 
     client_id = str(current.get("client_id") or "")
     client_secret = str(current.get("client_secret") or "")
     if not client_id or not client_secret:
-        print(
-            f"::error::{secret_name} has no client_id/client_secret. The token "
-            "was not created by the OAuth flow and cannot be upgraded."
+        return _fail(
+            channel,
+            secret_name,
+            f"{secret_name} has no client_id/client_secret. The token was not "
+            "created by the OAuth flow and cannot be upgraded.",
         )
-        return 1
 
     code = (os.environ.get("CODE") or "").strip()
     if not code:
@@ -229,21 +261,29 @@ def main() -> int:
         # markdown rendering of it). Pick the code out of whatever was pasted.
         match = _CODE_RE.search(code)
         if not match:
-            print("::error::No 'code' parameter found in the value you passed.")
-            return 1
+            return _fail(
+                channel,
+                secret_name,
+                "No 'code' parameter found in the value you passed. Copy the "
+                "code from the address bar of the localhost redirect, or the "
+                "whole redirect URL.",
+            )
         code = match.group(1)
 
     try:
         response = exchange_code(code, client_id, client_secret)
     except Exception as exc:  # noqa: BLE001
-        print(f"::error::The token exchange failed: {exc}")
         print(
             "If the error mentions invalid_scope or 'Access blocked', the OAuth "
             "consent screen of this client does not offer "
             f"{MANAGE_SCOPE}. Add it in the Google Cloud Console (APIs & "
             "Services -> OAuth consent screen -> Data Access) and try again."
         )
-        return 1
+        return _fail(
+            channel,
+            secret_name,
+            f"The token exchange failed: {exc}",
+        )
 
     payload = build_token_payload(
         response,
@@ -255,11 +295,12 @@ def main() -> int:
     print(f"Granted scopes: {', '.join(granted)}")
     missing = [scope for scope in SCOPES if scope not in granted]
     if missing:
-        print(
-            "::error::Google did not grant: " + ", ".join(missing) + ". The "
-            "consent screen of this client has to offer them."
+        return _fail(
+            channel,
+            secret_name,
+            "Google did not grant: " + ", ".join(missing) + ". The consent "
+            "screen of this client has to offer them.",
         )
-        return 1
 
     # The renewed token is written to the file the other workflows read, so
     # the cleanup can use it right away without a secret round-trip.
@@ -309,6 +350,7 @@ def main() -> int:
     Path(f"authorise_status_{channel}.txt").write_text(
         "\n".join(status_lines) + "\n", encoding="utf-8"
     )
+    _write_status(channel, status_lines)
 
     print()
     if updated_secret:
