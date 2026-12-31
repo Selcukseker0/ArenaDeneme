@@ -1172,12 +1172,14 @@ class UploadGuardTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            with mock.patch.object(check_tokens, "build_youtube_service"):
+            with mock.patch.object(check_tokens, "build_youtube_service"), mock.patch.object(
+                check_tokens, "list_own_videos"
+            ):
                 self.assertEqual(check_tokens.check_channel("x", good)["status"], "ok")
 
-            with mock.patch.object(
+            with mock.patch.object(check_tokens, "build_youtube_service"), mock.patch.object(
                 check_tokens,
-                "build_youtube_service",
+                "list_own_videos",
                 side_effect=Exception("invalid_scope: Bad Request"),
             ):
                 limited = check_tokens.check_channel("x", good)
