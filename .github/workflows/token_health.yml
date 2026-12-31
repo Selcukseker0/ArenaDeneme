@@ -1,0 +1,64 @@
+name: Check channel token health
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install -q -r shorts_engine/requirements.txt
+
+      - name: Write channel tokens
+        env:
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
+          YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+          YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
+        run: |
+          printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+          printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
+          printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
+          printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
+
+      - name: Check every channel token
+        run: bash scripts/run_upload.sh python scripts/check_tokens.py
+
+      - name: Commit the token report
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts_engine/token_report.json
+          git add shorts_engine/last_run_error.txt 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: record the token health report [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            if git fetch origin main \
+              && git rebase origin/main \
+              && git push origin HEAD:main; then
+              echo "Report pushed (attempt $attempt)."
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying..."
+            git rebase --abort || true
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push the report after 5 attempts."
+          exit 1

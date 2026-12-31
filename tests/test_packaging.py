@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 
 import tempfile
 import unittest
@@ -1107,6 +1108,81 @@ class UploadGuardTests(unittest.TestCase):
         self.assertEqual(report["changed"], 0)
         self.assertEqual(report["pending"], 1)
         self.assertEqual(service.updated, [])
+
+    def test_a_revoked_token_says_what_to_do_about_it(self) -> None:
+        """`invalid_grant` must not look like a network hiccup."""
+        import json
+        import tempfile
+        from unittest import mock
+
+        from google.auth.exceptions import RefreshError
+
+        from shorts_engine.services.youtube_client import TokenRevokedError, load_credentials
+
+        payload = {
+            # No usable access token: the refresh must be attempted.
+            "token": None,
+            "refresh_token": "1//03dead",
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "client_id": "id",
+            "client_secret": "secret",
+            "scopes": ["https://www.googleapis.com/auth/youtube.upload"],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "token.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with mock.patch(
+                "google.oauth2.credentials.Credentials.refresh",
+                side_effect=RefreshError("invalid_grant: Token has been expired or revoked."),
+            ):
+                with self.assertRaises(TokenRevokedError) as caught:
+                    load_credentials(path)
+        message = str(caught.exception)
+        self.assertIn("expired or been revoked", message)
+        self.assertIn("auth_setup --channel", message)
+        self.assertIn("--publish", message)
+
+    def test_the_token_check_classifies_every_outcome(self) -> None:
+        """ok / scope-limited / revoked / missing must all be told apart."""
+        import json
+        import tempfile
+        from unittest import mock
+
+        sys_path = str(Path(__file__).resolve().parent.parent / "scripts")
+        if sys_path not in sys.path:
+            sys.path.insert(0, sys_path)
+        import check_tokens
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            missing = check_tokens.check_channel("x", root / "nope.json")
+            self.assertEqual(missing["status"], "missing")
+
+            broken = root / "broken.json"
+            broken.write_text("not json", encoding="utf-8")
+            self.assertEqual(check_tokens.check_channel("x", broken)["status"], "broken")
+
+            good = root / "good.json"
+            good.write_text(
+                json.dumps(
+                    {
+                        "refresh_token": "1//03ok",
+                        "scopes": ["https://www.googleapis.com/auth/youtube.upload"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with mock.patch.object(check_tokens, "build_youtube_service"):
+                self.assertEqual(check_tokens.check_channel("x", good)["status"], "ok")
+
+            with mock.patch.object(
+                check_tokens,
+                "build_youtube_service",
+                side_effect=Exception("invalid_scope: Bad Request"),
+            ):
+                limited = check_tokens.check_channel("x", good)
+            self.assertEqual(limited["status"], "scope-limited")
+            self.assertIn("cannot list", limited["detail"])
 
     def test_publishing_picks_the_file_the_channel_expects(self) -> None:
         """A folder with two tokens must not fill the wrong secret."""
