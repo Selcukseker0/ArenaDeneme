@@ -212,3 +212,28 @@ uygula:
 ```bash
 gh workflow run fix_titles.yml --ref main -f channel=tr -f apply=true
 ```
+
+## Token sağlığı
+
+Dört kanalın token'ı da zamanla ölür: Google refresh token'larını bir süre
+sonra geçersiz kılar, ve aynı hesabı kullanan kanallardan biri yeniden
+onaylandığında diğerlerinin token'ı da düşebil. Belirti, yükleme hâlinde
+uzun bir traceback olur.
+
+Durumu tek bakışta görmek için:
+
+```bash
+gh workflow run token_health.yml --ref main
+```
+
+Rapor `shorts_engine/token_report.json` dosyasına yazılır. Her kanal üç
+durumdan birinde olur:
+
+| Durum | Anlamı | Çözüm |
+|---|---|---|
+| `ok` | Token yenileniyor ve gerekli kapsamlar var | — |
+| `scope-limited` | Token çalışıyor ama `youtube.force-ssl` yok | `auth_setup --channel <x>` ile yeniden onayla |
+| `revoked` | Refresh token ölmüş (`invalid_grant`) | `auth_setup --channel <x>` + `--publish` |
+
+Token geçersizse yükleme `TokenRevokedError` fırlatır ve hangi adımın
+izlenmesi gerektiğini yazar.

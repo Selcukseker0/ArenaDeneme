@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from typing import Any, Sequence
 
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
@@ -24,6 +25,17 @@ YOUTUBE_MANAGE_SCOPE = "https://www.googleapis.com/auth/youtube.force-ssl"
 
 SCOPES: tuple[str, ...] = (YOUTUBE_UPLOAD_SCOPE,)
 MANAGE_SCOPES: tuple[str, ...] = (YOUTUBE_UPLOAD_SCOPE, YOUTUBE_MANAGE_SCOPE)
+
+
+class TokenRevokedError(RuntimeError):
+    """The stored refresh token no longer works.
+
+    Google expires a refresh token after a while, and re-authorising one
+    channel can revoke the tokens of the other channels that share the same
+    account. The failure surfaces as ``invalid_grant``, which is easy to
+    mistake for a network problem, so it gets its own error type and an
+    instruction that says what to do about it.
+    """
 
 
 def load_credentials(token_path: Path, scopes: Sequence[str] | None = None) -> Credentials:
@@ -65,7 +77,15 @@ def load_credentials(token_path: Path, scopes: Sequence[str] | None = None) -> C
             "Refreshing YouTube OAuth2 access token headlessly (requested scopes: %s)...",
             ", ".join(requested),
         )
-        creds.refresh(Request())
+        try:
+            creds.refresh(Request())
+        except RefreshError as exc:
+            raise TokenRevokedError(
+                "The refresh token for this channel has expired or been revoked "
+                f"({exc}). Re-authorise the channel and publish the new token:\n"
+                "  python -m shorts_engine.auth_setup --channel <channel>\n"
+                "  python -m shorts_engine.auth_setup --publish --channel <channel>"
+            ) from exc
         # Persist the refreshed access token back without losing refresh_token.
         raw["token"] = creds.token
         # Only widen the stored scope list when the refresh actually succeeded

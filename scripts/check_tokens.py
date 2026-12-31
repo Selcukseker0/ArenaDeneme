@@ -1,0 +1,125 @@
+"""Report the health of every channel token.
+
+A refresh token can die quietly: Google expires them after a while, and
+re-authorising one channel can revoke the tokens of the others that share
+the same account. The symptom only shows up in the upload pipeline, as a
+stack trace, hours later.
+
+This check answers three questions per channel, without touching a video:
+
+``ok``
+    The token refreshes and carries the scopes it needs.
+``scope-limited``
+    The token still works, but it was granted fewer scopes than the manage
+    scope, so it can upload but cannot list, hide or retitle existing videos.
+``revoked``
+    The refresh token is dead. The channel needs a new authorisation.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from shorts_engine.services.youtube_client import (  # noqa: E402
+    MANAGE_SCOPES,
+    TokenRevokedError,
+    build_youtube_service,
+)
+from shorts_engine.config import load_settings  # noqa: E402
+from shorts_engine.token_utils import parse_token_text  # noqa: E402
+from shorts_engine.token_utils import token_fingerprint as token_fingerprint_of  # noqa: E402
+
+CHANNELS: dict[str, str] = {
+    "en-data": "shorts_engine/token_uk.json",
+    "tr": "shorts_engine/token.json",
+    "tr-story": "shorts_engine/token_story.json",
+    "canvas": "shorts_engine/token_canvas.json",
+}
+
+
+def check_channel(name: str, token_path: Path) -> dict[str, Any]:
+    """Check one channel's token and describe what it can do."""
+    record: dict[str, Any] = {
+        "channel": name,
+        "token_path": str(token_path),
+        "status": "unknown",
+        "scopes": [],
+        "fingerprint": "-",
+        "detail": "",
+    }
+    if not token_path.is_file():
+        record["status"] = "missing"
+        record["detail"] = f"No token file at {token_path}."
+        return record
+
+    try:
+        raw = parse_token_text(token_path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        record["status"] = "broken"
+        record["detail"] = f"The token file is not valid JSON: {exc}"
+        return record
+
+    record["scopes"] = list(raw.get("scopes") or [])
+    record["fingerprint"] = token_fingerprint_of(raw)
+
+    try:
+        cfg = load_settings()
+        from dataclasses import replace
+
+        cfg = replace(cfg, token_path=token_path)
+        build_youtube_service(cfg, scopes=MANAGE_SCOPES)
+    except TokenRevokedError as exc:
+        record["status"] = "revoked"
+        record["detail"] = str(exc)[:400]
+        return record
+    except Exception as exc:  # noqa: BLE001 - report, never crash the check
+        message = str(exc)
+        if "invalid_scope" in message:
+            record["status"] = "scope-limited"
+            record["detail"] = (
+                "The token refreshes but was granted fewer scopes than "
+                + ", ".join(MANAGE_SCOPES)
+                + ". It can upload, but it cannot list, hide or retitle videos."
+            )
+        elif "invalid_grant" in message:
+            record["status"] = "revoked"
+            record["detail"] = f"The refresh token was rejected: {message}"[:400]
+        else:
+            record["status"] = "error"
+            record["detail"] = message[:400]
+        return record
+
+    record["status"] = "ok"
+    record["detail"] = "The token refreshes and carries the manage scope."
+    return record
+
+
+def main() -> int:
+    report = {
+        "channels": [check_channel(name, Path(path)) for name, path in CHANNELS.items()],
+    }
+    Path("shorts_engine/token_report.json").parent.mkdir(parents=True, exist_ok=True)
+    Path("shorts_engine/token_report.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+
+    broken = [c for c in report["channels"] if c["status"] != "ok"]
+    if broken:
+        print("")
+        for channel in broken:
+            print(f"!! {channel['channel']}: {channel['status']} - {channel['detail']}")
+        return 1
+    print("")
+    print("Every channel token is healthy.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
