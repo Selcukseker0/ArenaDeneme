@@ -29,6 +29,7 @@ import argparse
 import json
 import logging
 import statistics
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -111,14 +112,39 @@ def parse_iso_duration(raw: str) -> int:
     return duration_seconds({"contentDetails": {"duration": raw}})
 
 
+# A Short is tested on a seed audience over one to three days. A video
+# younger than this has not had its test yet, so a low number says nothing
+# about it — and a brand new upload is always at zero.
+MINIMUM_AGE_DAYS = 2
+
+
+def age_days(published_at: str, now: datetime | None = None) -> float | None:
+    """How old the video is in days, or None when the date is unusable."""
+    if not published_at:
+        return None
+    text = published_at.replace("Z", "+00:00")
+    try:
+        published = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if published.tzinfo is None:
+        published = published.replace(tzinfo=timezone.utc)
+    reference = now or datetime.now(timezone.utc)
+    return (reference - published).total_seconds() / 86400.0
+
+
 def classify(
     views: int,
     median: int,
     likes: int,
     comments: int,
+    age: float | None = None,
 ) -> str:
     """Label one video against the channel's own median.
 
+    ``too-new``
+        Published less than two days ago. It has not had its test yet, so
+        the number says nothing about it. It is left out of the median too.
     ``winner``
         At or above the median. Keep the format, make more of it.
     ``under-performer``
@@ -131,6 +157,8 @@ def classify(
         No views and no interaction whatsoever — the video was never
         really put in front of anybody.
     """
+    if age is not None and age < MINIMUM_AGE_DAYS:
+        return "too-new"
     if median <= 0:
         return "winner" if views > 0 else "silent"
     ratio = views / median
@@ -171,7 +199,20 @@ def build_report(
 
     rows.sort(key=lambda row: row["published_at"])
 
-    public_views = [row["views"] for row in rows if row["visibility"] == "public"]
+    now = datetime.now(timezone.utc)
+    for row in rows:
+        age = age_days(row["published_at"], now)
+        row["age_days"] = round(age, 1) if age is not None else None
+
+    # Only public videos that have had their test count towards the median.
+    # A video that is still private is not competing for attention, and a
+    # video from two hours ago has not been measured yet.
+    public_views = [
+        row["views"]
+        for row in rows
+        if row["visibility"] == "public"
+        and (row["age_days"] is None or row["age_days"] >= MINIMUM_AGE_DAYS)
+    ]
     median = int(statistics.median(public_views)) if public_views else 0
 
     for row in rows:
@@ -180,6 +221,7 @@ def build_report(
             median,
             row["likes"],
             row["comments"],
+            row["age_days"],
         )
         row["share_of_median"] = (
             round(row["views"] / median, 2) if median else None
@@ -207,12 +249,13 @@ def print_report(report: dict[str, Any]) -> None:
     print(f"Kanal: {report['channel']}   video: {report['checked']}   "
           f"medyan izlenme: {median}")
     print("-" * 78)
-    print(f"{'etiket':16} {'izlenme':>8} {'oran':>7} {'begeni':>7} {'yorum':>6}  başlık")
-    print("-" * 78)
+    print(f"{'etiket':16} {'izlenme':>8} {'oran':>7} {'gun':>5} {'begeni':>7} {'yorum':>6}  başlık")
+    print("-" * 92)
     for row in sorted(report["videos"], key=lambda r: -r["views"]):
         share = f"{row['share_of_median']:.2f}x" if row["share_of_median"] else "-"
+        age = f"{row['age_days']:.0f}" if row["age_days"] is not None else "-"
         print(
-            f"{row['label']:16} {row['views']:>8} {share:>7} "
+            f"{row['label']:16} {row['views']:>8} {share:>7} {age:>5} "
             f"{row['likes']:>7} {row['comments']:>6}  {row['title'][:38]}"
         )
     print("-" * 78)

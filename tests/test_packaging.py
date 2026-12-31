@@ -1295,6 +1295,44 @@ class UploadGuardTests(unittest.TestCase):
             self.assertEqual(limited["status"], "scope-limited")
             self.assertIn("cannot list", limited["detail"])
 
+    def test_a_video_that_is_too_new_is_not_called_a_failure(self) -> None:
+        """A Short needs a couple of days before its number means anything."""
+        from datetime import datetime, timezone
+
+        from shorts_engine.video_performance import MINIMUM_AGE_DAYS, classify
+
+        self.assertEqual(classify(0, 100, 0, 0, age=0.1), "too-new")
+        self.assertEqual(classify(0, 100, 0, 0, age=0.9), "too-new")
+        self.assertEqual(classify(0, 100, 0, 0, age=3.0), "silent")
+        self.assertEqual(classify(50, 100, 1, 0, age=3.0), "under-performer")
+
+        now = datetime(2026, 12, 31, tzinfo=timezone.utc)
+        fresh = now.timestamp()
+        self.assertEqual(MINIMUM_AGE_DAYS, 2)
+
+    def test_a_new_video_stays_out_of_the_median(self) -> None:
+        """A fresh upload at zero views must not drag the yardstick down."""
+        from shorts_engine.video_performance import build_report
+
+        old = "2026-11-01T00:00:00Z"
+        videos = [
+            {
+                "id": "old",
+                "snippet": {"title": "old", "publishedAt": old},
+                "statistics": {"viewCount": "1000"},
+                "status": {"privacyStatus": "public"},
+            },
+            {
+                "id": "fresh",
+                "snippet": {"title": "fresh", "publishedAt": "2999-01-01T00:00:00Z"},
+                "statistics": {"viewCount": "0"},
+                "status": {"privacyStatus": "public"},
+            },
+        ]
+        report = build_report(videos, "tr")
+        self.assertEqual(report["median_views"], 1000)
+        self.assertEqual(report["counts"], {"too-new": 1, "winner": 1})
+
     def test_a_video_is_judged_against_the_channel_median(self) -> None:
         """A view count only means something next to the channel's own median."""
         from shorts_engine.video_performance import build_report, classify

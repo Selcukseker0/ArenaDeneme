@@ -11,6 +11,13 @@ on:
 permissions:
   contents: write
 
+# Two runs that push to main at the same time overwrite each other and
+# make the other's push fail. The report is written to a per-channel file,
+# but the commits still land on one branch, so the runs are serialised.
+concurrency:
+  group: performance-report
+  cancel-in-progress: false
+
 jobs:
   performance:
     runs-on: ubuntu-latest
@@ -63,14 +70,18 @@ jobs:
           echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
 
       - name: Measure every video against the channel median
-        run: python -m shorts_engine.video_performance --channel "${{ inputs.channel }}" --token-path "$TOKEN"
+        run: |
+          python -m shorts_engine.video_performance \
+            --channel "${{ inputs.channel }}" \
+            --token-path "$TOKEN" \
+            --report "shorts_engine/performance_report_${{ inputs.channel }}.json"
 
       - name: Commit the performance report
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add shorts_engine/performance_report.json
+          git add "shorts_engine/performance_report_${{ inputs.channel }}.json"
           if git diff --cached --quiet; then
             echo "No report to commit."
             exit 0
