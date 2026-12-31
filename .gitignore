@@ -32,3 +32,6 @@ canvas_shorts/*/_preview/
 canvas_shorts/*/audio.wav
 canvas_shorts/*/events.json
 canvas_shorts/*/*.mp4
+
+# Arena oturum durumu (lokal, repoya girmez)
+.arena/
