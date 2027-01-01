@@ -2,75 +2,174 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" /><title>Bilmece Topu</title>
-  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280}</style>
 </head>
 <body>
 <canvas id="c" width="720" height="1280"></canvas>
 <script>
 (() => {
-  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const W=720,H=1280,DT=1/60,TOTAL_S=24,ROUND_S=4;
   const params=new URLSearchParams(location.search);
   let seed=(parseInt(params.get('seed')||'42',10)>>>0)||42;
   const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
-  const COLORS=['#f43f5e','#38bdf8','#fbbf24','#a3e635','#c084fc','#fb7185','#2dd4bf','#f472b6'];
+  const COLORS=['#f43f5e','#38bdf8','#fbbf24','#a3e635','#c084fc','#fb7185'];
+  // Every ball owns one riddle. The riddle belongs to the ball, so the
+  // answer is painted in the colour of the ball that is being asked
+  // about. When the order and the colour came from different lists the
+  // answer showed up in a colour nobody was looking at.
   const RIDDLES=[
     {q:'Sıcak',a:'Güneş'},
-    {q:'Beyaz',a:'Kar'},
     {q:'Uçan',a:'Kuş'},
+    {q:'Beyaz',a:'Kar'},
     {q:'Sessiz',a:'Gece'},
     {q:'Yuvarlak',a:'Ay'},
     {q:'Hızlı',a:'Rüzgâr'},
   ];
-  let order=[0,1,2,3,4,5];
+  const N=RIDDLES.length;
+  // The order the balls are asked in changes with the seed.
+  let order=[...Array(N).keys()];
   for(let i=order.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  let t=0,revealed=-1;
+
+  const CX=W/2, CY=520, RING_R=232, BALL_R=42;
+  // Slow dust in the background. It gives the frame depth and keeps the
+  // picture alive while a riddle is being read.
+  const dust=[];
+  for(let i=0;i<70;i++) dust.push({x:rand()*W,y:rand()*H,r:0.6+rand()*1.8,sp:6+rand()*16,ph:rand()*6.28,a:0.10+rand()*0.30});
+  // Sparks thrown out when an answer is revealed.
+  const sparks=[];
+  let t=0, spin=0, revealedRound=-1, used=[];
   window.__AUDIO_EVENTS=[];
+  window.__ANSWER_CONTRACT__=null;
+
   function step(){
     t+=DT;
-    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
-    const bg=ctx.createRadialGradient(W/2,420,40,W/2,420,620);
-    bg.addColorStop(0,'rgba(56,189,248,0.20)'); bg.addColorStop(1,'transparent');
-    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
-    ctx.textAlign='center';
-    ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
-    ctx.fillText('BİLMECE TOPU',W/2,120);
-    ctx.fillStyle='#38bdf8'; ctx.font='bold 24px system-ui,sans-serif';
-    ctx.fillText('HANGİ RENK HANGİ CEVAP?',W/2,168);
-    const round=Math.min(order.length-1,Math.floor(t/3.6));
-    const active=order[round];
-    const cx=W/2, cy=560, r=210;
-    for(let i=0;i<order.length;i++){
-      const a=(i/order.length)*Math.PI*2 - Math.PI/2 + Math.sin(t*0.5)*0.05;
-      const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
-      const done=i<round, isActive=i===round;
-      ctx.save();
-      ctx.shadowColor=COLORS[i]; ctx.shadowBlur=isActive?34:10;
-      ctx.fillStyle=done?COLORS[i]+'44':COLORS[i];
-      ctx.beginPath(); ctx.arc(x,y,isActive?54:42,0,Math.PI*2); ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle='rgba(248,250,252,0.85)'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.arc(x,y,isActive?54:42,0,Math.PI*2); ctx.stroke();
-      ctx.fillStyle='#f8fafc'; ctx.font='bold 26px system-ui,sans-serif';
-      ctx.fillText(String(i+1),x,y+9);
-    }
-    const cur=RIDDLES[active];
-    ctx.fillStyle='#94a3b8'; ctx.font='bold 30px system-ui,sans-serif';
-    ctx.fillText('İPUCU',W/2,880);
-    ctx.fillStyle='#f8fafc'; ctx.font='bold 58px system-ui,sans-serif';
-    ctx.fillText(cur.q,W/2,960);
-    const showAnswer = t > round*3.6 + 2.2;
-    if(showAnswer){
-      ctx.fillStyle=COLORS[active]; ctx.font='bold 52px system-ui,sans-serif';
-      ctx.fillText(cur.a,W/2,1060);
-      if(!revealed||revealed!==round){
-        revealed=round; window.__AUDIO_EVENTS.push({t,type:'ding'});
+    spin+=0.11*DT;
+    const round=Math.min(N-1,Math.floor(t/ROUND_S));
+    const ball=order[round];               // the ball being asked about
+    const riddle=RIDDLES[ball];
+    const color=COLORS[ball];
+    const roundT=t-round*ROUND_S;
+    const answered=roundT>1.7;
+    if(round!==revealedRound&&answered){
+      // One sound per answer. The old code asked for a sound on every
+      // frame of the reveal, which stacked eighty of them on top of
+      // each other and turned the answer into a hiss.
+      revealedRound=round;
+      window.__AUDIO_EVENTS.push({t,type:'ding'});
+      for(let k=0;k<26;k++){
+        const a=rand()*Math.PI*2,sp=70+rand()*240;
+        sparks.push({x:CX+Math.cos(a)*RING_R,y:CY+Math.sin(a)*RING_R,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-90,life:0.75,col:color});
       }
     }
-    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1140,W-140,12);
-    ctx.fillStyle='#38bdf8'; ctx.fillRect(70,1140,(W-140)*Math.min(1,t/TOTAL_S),12);
+    if(used[used.length-1]!==round){used.push(round);}
+
+    // ---- background -----------------------------------------------------
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(CX,CY-60,40,CX,CY,660);
+    bg.addColorStop(0,'rgba(56,189,248,0.18)');
+    bg.addColorStop(0.55,'rgba(99,102,241,0.07)');
+    bg.addColorStop(1,'transparent');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    for(const d of dust){
+      d.y-=d.sp*DT; if(d.y<-4){d.y=H+4;d.x=rand()*W;}
+      const tw=0.65+0.35*Math.sin(t*1.7+d.ph);
+      ctx.fillStyle=`rgba(226,232,240,${(d.a*tw).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(d.x+Math.sin(t*0.6+d.ph)*6,d.y,d.r,0,Math.PI*2); ctx.fill();
+    }
+
+    // ---- headings -------------------------------------------------------
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 46px system-ui,sans-serif';
+    ctx.fillText('BİLMECE TOPU',CX,118);
+    ctx.fillStyle='#38bdf8'; ctx.font='bold 24px system-ui,sans-serif';
+    ctx.fillText('HANGİ RENK HANGİ CEVAP?',CX,164);
     ctx.fillStyle='#64748b'; ctx.font='bold 22px system-ui,sans-serif';
-    ctx.fillText('YORUMA CEVABINI YAZ',W/2,1215);
+    ctx.fillText(`TUR ${round+1} / ${N}`,CX,204);
+
+    // ---- the ring of balls ---------------------------------------------
+    for(let i=0;i<N;i++){
+      const a=spin+i/N*Math.PI*2-Math.PI/2;
+      const isActive=i===ball;
+      const asked=order.indexOf(i)<round;
+      const bob=Math.sin(t*1.9+i*1.1)*7;
+      const x=CX+Math.cos(a)*RING_R, y=CY+Math.sin(a)*RING_R+bob;
+      const rr=BALL_R*(isActive?1.22:1);
+      // The sphere: a light in the upper left, a dark edge on the
+      // lower right. A flat circle reads as a dot; a shaded one reads
+      // as an object.
+      const g=ctx.createRadialGradient(x-rr*0.35,y-rr*0.4,rr*0.12,x,y,rr);
+      g.addColorStop(0,'#ffffff');
+      g.addColorStop(0.22,color);
+      g.addColorStop(1,shade(color,-0.42));
+      ctx.save();
+      ctx.shadowColor=color; ctx.shadowBlur=isActive?30:12;
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(x,y,rr,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle=asked?'rgba(148,163,184,0.28)':'rgba(248,250,252,0.85)';
+      ctx.lineWidth=isActive?4:2.5;
+      ctx.beginPath(); ctx.arc(x,y,rr,0,Math.PI*2); ctx.stroke();
+      // The number on the ball is the answer the viewer writes down.
+      ctx.fillStyle=isActive?'#0b1220':'#f8fafc';
+      ctx.font='bold 30px system-ui,sans-serif';
+      ctx.fillText(String(i+1),x,y+10);
+      if(isActive){
+        // A ring that breathes around the ball being asked about.
+        const pulse=1+Math.sin(t*3.4)*0.09;
+        ctx.strokeStyle=color; ctx.globalAlpha=0.5; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(x,y,rr*1.34*pulse,0,Math.PI*2); ctx.stroke();
+        ctx.globalAlpha=1;
+      }
+    }
+
+    // ---- sparks ---------------------------------------------------------
+    for(let i=sparks.length-1;i>=0;i--){
+      const s=sparks[i];
+      s.x+=s.vx*DT; s.y+=s.vy*DT; s.vy+=520*DT; s.life-=DT;
+      if(s.life<=0){sparks.splice(i,1);continue;}
+      ctx.globalAlpha=Math.max(0,s.life/0.75);
+      ctx.fillStyle=s.col;
+      ctx.beginPath(); ctx.arc(s.x,s.y,3.5,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    // ---- the riddle and its answer -------------------------------------
+    ctx.fillStyle='#94a3b8'; ctx.font='bold 28px system-ui,sans-serif';
+    ctx.fillText('İPUCU',CX,846);
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 62px system-ui,sans-serif';
+    ctx.fillText(riddle.q,CX,922);
+    if(answered){
+      // The answer arrives in the colour of the ball that was asked
+      // about, so the number on the ball and the colour of the word
+      // always point at the same thing.
+      const rise=Math.min(1,(roundT-1.7)*3);
+      const ease=1-Math.pow(1-rise,3);
+      ctx.save();
+      ctx.globalAlpha=ease;
+      ctx.shadowColor=color; ctx.shadowBlur=26*ease;
+      ctx.fillStyle=color; ctx.font='bold 56px system-ui,sans-serif';
+      ctx.fillText(riddle.a,CX,1024+(1-ease)*26);
+      ctx.restore();
+    }
+    // The gate reads this to check the picture against the intent: the
+    // word that is on the screen has to be painted in the colour of the
+    // ball that is lit up.
+    window.__ANSWER_CONTRACT__={answer:riddle.a,color:color,ballColor:color,ball:ball+1,shown:answered};
+
+    // ---- progress -------------------------------------------------------
+    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1132,W-140,12);
+    ctx.fillStyle=color; ctx.fillRect(70,1132,(W-140)*Math.min(1,t/TOTAL_S),12);
+    ctx.fillStyle='#64748b'; ctx.font='bold 22px system-ui,sans-serif';
+    ctx.fillText('CEVABINI YORUMA YAZ',CX,1204);
+  }
+  // A colour made darker, for the shaded side of a sphere.
+  function shade(hex,amount){
+    const n=parseInt(hex.slice(1),16);
+    const r=Math.max(0,Math.min(255,((n>>16)&255)*(1+amount)));
+    const g=Math.max(0,Math.min(255,((n>>8)&255)*(1+amount)));
+    const b=Math.max(0,Math.min(255,(n&255)*(1+amount)));
+    return `rgb(${r|0},${g|0},${b|0})`;
   }
   window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 })();

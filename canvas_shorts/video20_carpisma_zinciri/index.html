@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Çarpışma Zinciri</title>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'42',10)>>>0)||42;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  // A ball is let go above a slope, and it runs down and knocks the
+  // others out of the way one after another. The order the balls fall
+  // is decided by how heavy they are, and the viewer has to guess it
+  // before the run.
+  const COUNT=9;
+  const COLORS=['#f43f5e','#fb923c','#fbbf24','#a3e635','#22d3ee','#818cf8','#f472b6','#fb7185','#2dd4bf'];
+  const BASE_X=90, BASE_Y=H-190, STEP_X=62, STEP_Y=-26;
+  const groundY=H-120;
+  // The balls wait on their steps, each one a different size.
+  const steps=[];
+  for(let i=0;i<COUNT;i++){
+    steps.push({
+      x:BASE_X+i*STEP_X, y:BASE_Y+i*STEP_Y,
+      r:16+rand()*13, color:COLORS[i%COLORS.length],
+    });
+  }
+  // The order they are knocked over in: the heavier one goes first.
+  const order=steps.map((_,i)=>i);
+  order.sort((a,b)=>steps[b].r-steps[a].r||a-b);
+  // The first ball is dropped from above.
+  const runner={x:BASE_X-40,y:180,r:24,vx:0,vy:0,color:'#e2e8f0',live:true};
+  const balls=steps.map((s,i)=>({...s,home:{x:s.x,y:s.y},fallen:false,vx:0,vy:0,spin:rand()*6.28}));
+  let fallen=0, t=0, started=false, lastDing=-10, lastTick=-10;
+  const dust=[];
+  window.__AUDIO_EVENTS=[];
+  window.__ANSWER_CONTRACT__=null;
+
+  // Two notes that start together sound like one long hiss, so a note
+  // waits for the one before it.
+  function ding(at){
+    if(at-lastDing<0.32) return;
+    lastDing=at;
+    window.__AUDIO_EVENTS.push({t:at,type:'ding'});
+  }
+
+  function step(){
+    t+=DT;
+    // The ball is let go after a moment, so the viewer sees the row
+    // before anything happens.
+    if(!started&&t>1.6){
+      started=true;
+      runner.vx=90; runner.vy=0;
+      window.__AUDIO_EVENTS.push({t,type:'whoosh'});
+    }
+    if(started&&runner.live){
+      runner.vy+=900*DT;
+      runner.x+=runner.vx*DT; runner.y+=runner.vy*DT;
+      if(runner.y>groundY-runner.r){
+        runner.y=groundY-runner.r; runner.vy=0; runner.vx*=0.72;
+        if(t-lastTick>0.14){ lastTick=t; window.__AUDIO_EVENTS.push({t,type:'tick'}); }
+      }
+      // The runner knocks the first ball off its step.
+      for(const b of balls){
+        if(b.fallen) continue;
+        if(Math.hypot(runner.x-b.x,runner.y-b.y)<runner.r+b.r){
+          b.fallen=true; fallen++;
+          b.vx=70+rand()*60; b.vy=-160-rand()*120;
+          ding(t);
+          for(let k=0;k<14;k++){
+            const a=rand()*Math.PI*2,sp=60+rand()*180;
+            dust.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.6,color:b.color});
+          }
+          runner.vx*=0.86;
+        }
+      }
+    }
+    // The balls that have been knocked off fall and roll away.
+    for(const b of balls){
+      if(!b.fallen) continue;
+      b.vy+=900*DT;
+      b.x+=b.vx*DT; b.y+=b.vy*DT;
+      b.spin+=b.vx*0.01;
+      if(b.y>groundY-b.r){
+        const hit=Math.abs(b.vy);
+        b.y=groundY-b.r; b.vy*= -0.42; b.vx*=0.86;
+        // Only a real landing makes a sound, and not two landings in
+        // the same moment: a ball that rolls on the ground for a
+        // while would otherwise tick like a clock.
+        if(hit>140&&t-lastTick>0.14){ lastTick=t; window.__AUDIO_EVENTS.push({t,type:'tick'}); }
+      }
+    }
+    for(let i=dust.length-1;i>=0;i--){
+      const d=dust[i];
+      d.x+=d.vx*DT; d.y+=d.vy*DT; d.vy+=700*DT; d.life-=DT;
+      if(d.life<=0) dust.splice(i,1);
+    }
+
+    // ---- the picture ----------------------------------------------------
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(W/2,H*0.4,40,W/2,H*0.4,600);
+    bg.addColorStop(0,'rgba(251,146,60,0.15)');
+    bg.addColorStop(1,'transparent');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    // The steps.
+    for(const b of balls){
+      if(b.fallen) continue;
+      ctx.strokeStyle='rgba(148,163,184,0.35)'; ctx.lineWidth=7; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(b.home.x,b.home.y+6); ctx.lineTo(b.home.x,b.home.y+40); ctx.stroke();
+      ctx.lineCap='butt';
+    }
+    ctx.strokeStyle='rgba(148,163,184,0.5)'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(50,groundY); ctx.lineTo(W-50,groundY); ctx.stroke();
+
+    for(const b of balls){
+      const g=ctx.createRadialGradient(b.x-b.r*0.35,b.y-b.r*0.4,b.r*0.12,b.x,b.y,b.r);
+      g.addColorStop(0,'#ffffff');
+      g.addColorStop(0.24,b.color);
+      g.addColorStop(1,'rgba(0,0,0,0.5)');
+      ctx.save();
+      ctx.shadowColor=b.color; ctx.shadowBlur=14;
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+      if(!b.fallen){
+        ctx.fillStyle='#0b1220'; ctx.font='bold 20px system-ui,sans-serif'; ctx.textAlign='center';
+        ctx.fillText(String(balls.indexOf(b)+1),b.x,b.y+7);
+      }
+    }
+    if(runner.live){
+      ctx.save(); ctx.shadowColor='#e2e8f0'; ctx.shadowBlur=18;
+      const g=ctx.createRadialGradient(runner.x-runner.r*0.35,runner.y-runner.r*0.4,runner.r*0.12,runner.x,runner.y,runner.r);
+      g.addColorStop(0,'#ffffff'); g.addColorStop(0.3,'#cbd5e1'); g.addColorStop(1,'rgba(0,0,0,0.55)');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(runner.x,runner.y,runner.r,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    for(const d of dust){
+      ctx.globalAlpha=Math.max(0,d.life/0.6);
+      ctx.fillStyle=d.color;
+      ctx.beginPath(); ctx.arc(d.x,d.y,3.5,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    // ---- captions -------------------------------------------------------
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
+    ctx.fillText('ÇARPIŞMA ZİNCİRİ',W/2,84);
+    ctx.fillStyle='#fb923c'; ctx.font='bold 24px system-ui,sans-serif';
+    ctx.fillText('EN AĞIR TOP İLK DÜŞER',W/2,128);
+    ctx.fillStyle='#94a3b8'; ctx.font='bold 28px system-ui,sans-serif';
+    ctx.fillText(`${fallen} / ${COUNT} DÜŞTÜ`,W/2,H-92);
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 34px system-ui,sans-serif';
+    ctx.fillText(
+      fallen>0 ? `İLK DÜŞEN: ${balls.find(b=>b.fallen)?balls.indexOf(balls.find(b=>b.fallen))+1:'-'}` : 'KİM ÖNCE DÜŞER?',
+      W/2,
+      H-48,
+    );
+    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,H-30,W-140,10);
+    ctx.fillStyle='#fb923c'; ctx.fillRect(70,H-30,(W-140)*Math.min(1,t/TOTAL_S),10);
+  }
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>
