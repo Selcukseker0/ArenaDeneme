@@ -49,6 +49,7 @@ jobs:
         env:
           YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
           GH_TOKEN: ${{ github.token }}
+          GH_PAT: ${{ secrets.GH_PAT }}
 
 
       - name: Render & upload next episode
