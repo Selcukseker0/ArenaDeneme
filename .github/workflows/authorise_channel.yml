@@ -156,13 +156,27 @@ jobs:
           fi
           python scripts/secret_store.py restore --repo "$REPO" --channel "$CHANNEL"
 
+      # The renewed token of a channel lives in the artifact of the run
+      # that renewed it. An artifact that is deleted takes the token of a
+      # channel with it, so they are kept for a long time.
+      - name: Keep the token artifacts alive
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python scripts/secret_store.py keep --repo "$REPO"
+
       - name: Hand the renewed token back
         if: ${{ inputs.code != '' && always() }}
         uses: actions/upload-artifact@v4
         with:
           name: youtube-token-${{ inputs.channel }}
           path: shorts_engine/token*.json
-          retention-days: 1
+          # The renewed token of a channel lives in this artifact. A
+          # channel whose secret is dead falls back on it, so it has to
+          # outlive the secret by a long way.
+          retention-days: 90
 
       # The run log is not always reachable, so the consent URL, the token
       # fingerprint and the outcome are committed to the repository, where

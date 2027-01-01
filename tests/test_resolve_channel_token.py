@@ -36,6 +36,10 @@ class ResolveChannelTokenTests(unittest.TestCase):
 
     def setUp(self) -> None:
         self.module = _load_module()
+        # The artifact must not be written to over the network in a test.
+        patcher = mock.patch.object(self.module, "extend_retention")
+        self.keep = patcher.start()
+        self.addCleanup(patcher.stop)
         self._environ = dict(os.environ)
         self._tmp = tempfile.TemporaryDirectory()
         self.cwd = Path(self._tmp.name)
