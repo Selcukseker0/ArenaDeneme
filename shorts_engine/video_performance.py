@@ -295,12 +295,29 @@ def main(argv: list[str] | None = None) -> int:
 
     token_scopes: list[str] = []
     token_fingerprint = "-"
+
+    def write_report(report: dict[str, Any]) -> None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
     try:
         raw = parse_token_text(cfg.token_path.read_text(encoding="utf-8-sig"))
         token_scopes = list(raw.get("scopes") or [])
         token_fingerprint = token_fingerprint_of(raw)
     except (OSError, ValueError) as exc:
         logger.error("Could not read the token: %s", exc)
+        write_report(
+            {
+                "channel": args.channel,
+                "checked": 0,
+                "error": f"The token could not be read: {exc}",
+                "token_scopes": token_scopes,
+                "token_fingerprint": token_fingerprint,
+            }
+        )
         return 1
 
     missing = [scope for scope in MANAGE_SCOPES if scope not in token_scopes]
@@ -323,19 +340,45 @@ def main(argv: list[str] | None = None) -> int:
                 args.channel,
                 ", ".join(wanted) or "no scope",
             )
+        write_report(
+            {
+                "channel": args.channel,
+                "checked": 0,
+                "error": (
+                    f"The token is missing {', '.join(missing)}. The "
+                    f"{args.channel!r} channel is set up with "
+                    f"{', '.join(wanted) or 'no scope'} on purpose, and "
+                    "measuring a channel needs the manage scope as well. "
+                    "The video is checked with "
+                    "scripts/check_public_video.py instead."
+                ),
+                "token_scopes": token_scopes,
+                "token_fingerprint": token_fingerprint,
+            }
+        )
         return 1
 
-    service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
-    videos = list_own_videos(service)
+    try:
+        service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
+        videos = list_own_videos(service)
+    except Exception as exc:  # noqa: BLE001 - the reason is written down
+        logger.error("The videos could not be listed: %s", exc)
+        write_report(
+            {
+                "channel": args.channel,
+                "checked": 0,
+                "error": f"The videos could not be listed: {exc}",
+                "token_scopes": token_scopes,
+                "token_fingerprint": token_fingerprint,
+            }
+        )
+        return 1
+
     report = build_report(videos, args.channel)
     report["token_scopes"] = token_scopes
     report["token_fingerprint"] = token_fingerprint
 
-    args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    write_report(report)
     print_report(report)
     return 0
 
