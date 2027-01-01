@@ -12,6 +12,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,8 @@ class AuthoriseOutcomeTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.cwd = Path(self._tmp.name)
         self._previous = Path.cwd()
+        self._environ = dict(os.environ)
+        os.environ.pop("CODE", None)
         os.chdir(self.cwd)
         sys_path = list(os.sys.path)
         os.sys.path.insert(0, str(ROOT))
@@ -33,6 +36,8 @@ class AuthoriseOutcomeTests(unittest.TestCase):
     def tearDown(self) -> None:
         os.chdir(self._previous)
         os.sys.path[:] = self._sys_path
+        os.environ.clear()
+        os.environ.update(self._environ)
         self._tmp.cleanup()
 
     def _status(self) -> dict[str, str]:
@@ -49,10 +54,10 @@ class AuthoriseOutcomeTests(unittest.TestCase):
         def boom() -> int:
             raise RuntimeError("the token endpoint refused")
 
-        self.module.main = boom  # type: ignore[assignment]
         os.environ["CHANNEL"] = "canvas"
 
-        code = self.module.run()
+        with mock.patch.object(self.module, "main", boom):
+            code = self.module.run()
 
         self.assertEqual(code, 1)
         status = self._status()
