@@ -10,6 +10,7 @@
       ],
       "fingerprint": "f65cafe3514244cd",
       "detail": "The token refreshes and carries the manage scope.",
+      "token_source": "secret",
       "required_scopes": [
         "https://www.googleapis.com/auth/youtube.upload",
         "https://www.googleapis.com/auth/youtube.force-ssl"
@@ -26,6 +27,7 @@
       ],
       "fingerprint": "8e552f9f48fc9d3f",
       "detail": "The token refreshes and carries the manage scope.",
+      "token_source": "secret",
       "required_scopes": [
         "https://www.googleapis.com/auth/youtube.upload",
         "https://www.googleapis.com/auth/youtube.force-ssl"
@@ -42,6 +44,7 @@
       ],
       "fingerprint": "34c9399e1769e60f",
       "detail": "The token refreshes and carries the manage scope.",
+      "token_source": "secret",
       "required_scopes": [
         "https://www.googleapis.com/auth/youtube.upload",
         "https://www.googleapis.com/auth/youtube.force-ssl"
@@ -51,12 +54,15 @@
     {
       "channel": "canvas",
       "token_path": "shorts_engine/token_canvas.json",
-      "status": "revoked",
+      "status": "ok",
       "scopes": [
+        "https://www.googleapis.com/auth/youtube.force-ssl",
         "https://www.googleapis.com/auth/youtube.upload"
       ],
-      "fingerprint": "20418ac4c25a6b2d",
-      "detail": "The refresh token for this channel has expired or been revoked (('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). Re-authorise the channel and publish the new token:\n  python -m shorts_engine.auth_setup --channel <channel>\n  python -m shorts_engine.auth_setup --publish --channel <channel>",
+      "fingerprint": "79c20a7a84e8f25d",
+      "detail": "The token refreshes and carries the scopes this channel needs (upload only). It cannot list, hide or retitle videos, and its channel identity cannot be verified.",
+      "token_source": "artifact",
+      "token_source_detail": "The token of the secret is dead; the renewed token of run 53152484414 is used.",
       "required_scopes": [
         "https://www.googleapis.com/auth/youtube.upload"
       ]
@@ -71,6 +77,7 @@
       ],
       "fingerprint": "4ca9f836b8d1b3c5",
       "detail": "The token refreshes and carries the scopes this channel needs (upload only). It cannot list, hide or retitle videos, and its channel identity cannot be verified.",
+      "token_source": "secret",
       "required_scopes": [
         "https://www.googleapis.com/auth/youtube.upload"
       ]
