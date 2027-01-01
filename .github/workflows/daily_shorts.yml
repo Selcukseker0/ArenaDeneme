@@ -25,6 +25,9 @@ concurrency:
 
 permissions:
   contents: write
+  # The renewed token of a channel is kept in the artifact of the run
+  # that renewed it. Reading it back needs the read right on the actions.
+  actions: read
 
 jobs:
   upload:
@@ -55,16 +58,24 @@ jobs:
             CHANNEL="en"
           fi
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          # The secret holds the token of the channel. When that token has
+          # been revoked, the renewed token of the last authorisation run is
+          # taken from its artifact, so the channel keeps publishing.
           if [ "$CHANNEL" = "tr" ]; then
-            printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
+            python scripts/resolve_channel_token.py \
+              --channel tr \
+              --token-path shorts_engine/token.json
             echo "token_path=shorts_engine/token.json" >> "$GITHUB_OUTPUT"
           else
-            printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+            python scripts/resolve_channel_token.py \
+              --channel en-data \
+              --token-path shorts_engine/token_uk.json
             echo "token_path=shorts_engine/token_uk.json" >> "$GITHUB_OUTPUT"
           fi
         env:
           YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          GH_TOKEN: ${{ github.token }}
 
       - name: Render & upload next pack
         env:
