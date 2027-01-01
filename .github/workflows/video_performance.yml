@@ -88,3 +88,4 @@ jobs:
           git add "shorts_engine/performance_report_${{ inputs.channel }}.json"
           python scripts/push_history.py \
             --message "chore: record the performance report [skip ci]" \
+            --file "shorts_engine/performance_report_${{ inputs.channel }}.json" \

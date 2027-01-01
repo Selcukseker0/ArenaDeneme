@@ -99,5 +99,5 @@ jobs:
           python scripts/push_history.py \
             --message "Update upload history [skip ci]" \
             --file shorts_engine/upload_history.json \
-            --file -f \
+            --file shorts_engine/last_qc_report.json \
             --file shorts_engine/last_run_error.txt
