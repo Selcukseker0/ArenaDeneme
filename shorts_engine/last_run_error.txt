@@ -1,0 +1,65 @@
+# command: python -m shorts_engine.auto_canvas_upload --token-path shorts_engine/token_canvas.json --privacy public
+# exit code: 1
+
+2027-01-01 11:02:03,829 | INFO    | Next canvas video: video11_bilmece_topu (seed=42)
+Rendering video11_bilmece_topu: 1440 frames at 60 fps (24.0s) seed=42
+  frame 0/1440
+  frame 60/1440
+  frame 120/1440
+  frame 180/1440
+  frame 240/1440
+  frame 300/1440
+  frame 360/1440
+  frame 420/1440
+  frame 480/1440
+  frame 540/1440
+  frame 600/1440
+  frame 660/1440
+  frame 720/1440
+  frame 780/1440
+  frame 840/1440
+  frame 900/1440
+  frame 960/1440
+  frame 1020/1440
+  frame 1080/1440
+  frame 1140/1440
+  frame 1200/1440
+  frame 1260/1440
+  frame 1320/1440
+  frame 1380/1440
+Done -> /home/runner/work/ArenaDeneme/ArenaDeneme/canvas_shorts/video11_bilmece_topu/video11_bilmece_topu.mp4
+2027-01-01 11:06:31,690 | INFO    | Uploading video11_bilmece_topu.mp4 to YouTube (privacyStatus=public)...
+2027-01-01 11:06:31,870 | INFO    | Refreshing credentials due to a 401 response. Attempt 1/2.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/ArenaDeneme/ArenaDeneme/shorts_engine/auto_canvas_upload.py", line 309, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/ArenaDeneme/ArenaDeneme/shorts_engine/auto_canvas_upload.py", line 286, in main
+    video_id = upload_video(
+               ^^^^^^^^^^^^^
+  File "/home/runner/work/ArenaDeneme/ArenaDeneme/shorts_engine/services/youtube_client.py", line 203, in upload_video
+    status, response = request.next_chunk()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/googleapiclient/_helpers.py", line 130, in positional_wrapper
+    return wrapped(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/googleapiclient/http.py", line 1121, in next_chunk
+    resp, content = _retry_request(
+                    ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/googleapiclient/http.py", line 192, in _retry_request
+    resp, content = http.request(uri, method, *args, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google_auth_httplib2.py", line 240, in request
+    self.credentials.refresh(self._request)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google/auth/credentials.py", line 568, in refresh
+    self._perform_refresh_token(request)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google/oauth2/credentials.py", line 435, in _perform_refresh_token
+    ) = reauth.refresh_grant(
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google/oauth2/reauth.py", line 367, in refresh_grant
+    _client._handle_error_response(response_data, retryable_error)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/google/oauth2/_client.py", line 76, in _handle_error_response
+    raise exceptions.RefreshError(
+google.auth.exceptions.RefreshError: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})
