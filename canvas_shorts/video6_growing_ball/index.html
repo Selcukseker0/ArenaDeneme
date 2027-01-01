@@ -9,26 +9,43 @@
 <script>
 (() => {
   const W=720,H=1280,CX=W/2,CY=H*0.52,ARENA_R=300,DT=1/60,TOTAL_S=20;
+  // The seed decides how the ball behaves: where it starts, how fast
+  // and how steeply it is thrown, how much it grows on every bounce
+  // and what colour it takes. Two runs with different seeds must look
+  // like two different videos, or the second one is the first one
+  // again and nobody watches it twice.
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'33',10)>>>0)||33;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const START_ANGLE=rand()*Math.PI*2;
+  const START_SPEED=190+rand()*150;
+  const GRAVITY=380+rand()*260;
+  const GROWTH=4.0+rand()*3.0;
+  const BOUNCE=1.01+rand()*0.05;
+  const HUE=Math.floor(rand()*360);
+  const START_R=13+rand()*8;
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
   window.__AUDIO_EVENTS=[];
-  let bx=CX-40,by=CY-80,bvx=240,bvy=160,br=16,bounces=0,t=0;
+  let bx=CX+Math.cos(START_ANGLE)*-90,by=CY+Math.sin(START_ANGLE)*-90;
+  let bvx=Math.cos(START_ANGLE)*START_SPEED,bvy=Math.sin(START_ANGLE)*START_SPEED;
+  let br=START_R,bounces=0,t=0;
   let lastBounceAt=-1;
   function step(){
     t+=DT;
-    bvy+=520*DT; bx+=bvx*DT; by+=bvy*DT;
+    bvy+=GRAVITY*DT; bx+=bvx*DT; by+=bvy*DT;
     const dx=bx-CX,dy=by-CY,d=Math.hypot(dx,dy)||1;
     if(d+br>ARENA_R){
       const nx=dx/d,ny=dy/d,dot=bvx*nx+bvy*ny;
       if(dot>0){bvx-=2*dot*nx;bvy-=2*dot*ny;}
       bx=CX+nx*Math.max(0,ARENA_R-br); by=CY+ny*Math.max(0,ARENA_R-br);
-      bounces++; br=Math.min(ARENA_R-2,br+5.5);
-      bvx*=1.03; bvy*=1.03;
+      bounces++; br=Math.min(ARENA_R-2,br+GROWTH);
+      bvx*=1.03*BOUNCE; bvy*=1.03*BOUNCE;
       // Once the ball is as big as the arena it cannot fit inside it
       // any more, and it touched the wall on every frame. That asked
       // for the same long sound a hundred times in a row, which came
       // out as a hiss. A bounce is one event, and the boom lasts half
       // a second, so the next one waits for the first to die out.
-      const len=(br>=ARENA_R-4)?0.55:0.03;
+      const len=(br>=ARENA_R-4)?0.62:0.03;
       if(t-lastBounceAt>len){
         lastBounceAt=t;
         window.__AUDIO_EVENTS.push({t,type:br>=ARENA_R-4?'boom':'tick'});
@@ -43,7 +60,9 @@
     ctx.strokeStyle='#38bdf8'; ctx.lineWidth=6;
     ctx.beginPath(); ctx.arc(CX,CY,ARENA_R,0,Math.PI*2); ctx.stroke(); ctx.restore();
     const grad=ctx.createRadialGradient(bx-br*0.3,by-br*0.3,br*0.1,bx,by,br);
-    grad.addColorStop(0,'#fef08a'); grad.addColorStop(0.5,`hsl(${(bounces*12)%360},90%,60%)`); grad.addColorStop(1,'#0f172a');
+    grad.addColorStop(0,'#fef08a');
+    grad.addColorStop(0.5,`hsl(${(HUE+bounces*12)%360},90%,60%)`);
+    grad.addColorStop(1,'#0f172a');
     ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(bx,by,br,0,Math.PI*2); ctx.fill();
   }
   window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();

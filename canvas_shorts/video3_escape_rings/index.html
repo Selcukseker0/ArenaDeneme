@@ -15,8 +15,23 @@
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
   window.__AUDIO_EVENTS=[];
   const COLORS=['#38bdf8','#22d3ee','#34d399','#a3e635','#facc15','#fb923c','#f43f5e','#c084fc'];
-  const rings=Array.from({length:8},(_,i)=>({
-    r:85+i*30, ang:i*0.65, spd:(i%2?1:-1)*(0.55+i*0.09), gap:0.58, alive:true, color:COLORS[i]
+  // The seed decides the shape of the cage the ball has to get out of:
+  // how many rings there are, how wide they are, how far they are
+  // apart, which way each one turns and where its gap is. Two runs
+  // with different seeds must look like two different videos, or the
+  // second one is the first one again and nobody watches it twice.
+  const RING_COUNT=6+Math.floor(rand()*4);
+  const FIRST_R=70+rand()*30;
+  const RING_GAP=22+rand()*16;
+  const START_ANG=rand()*Math.PI*2;
+  const SPEED_BASE=0.4+rand()*0.3;
+  const SPEED_STEP=0.05+rand()*0.08;
+  const GAP_WIDTH=0.42+rand()*0.28;
+  const ringColours=COLORS.slice();
+  for(let i=ringColours.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[ringColours[i],ringColours[j]]=[ringColours[j],ringColours[i]];}
+  const rings=Array.from({length:RING_COUNT},(_,i)=>({
+    r:FIRST_R+i*RING_GAP, ang:START_ANG+i*(0.4+rand()*0.5),
+    spd:(i%2?1:-1)*(SPEED_BASE+i*SPEED_STEP), gap:GAP_WIDTH, alive:true, color:ringColours[i%ringColours.length]
   }));
   let bx=CX,by=CY-20,bvx=165,bvy=210,br=12,t=0,broken=0;
   const sparks=[];

@@ -143,7 +143,13 @@ okunur. Denetleyici `shorts_engine/canvas_qc.py`, calistirma araci
 | Metin yogunlugu | Yazilar resmin %18'inden fazla kaplayamaz, ayni anda 150 karakteri gecemez |
 | Metin konumu | Her satir 720x1280 icinde olmali |
 | Cevap–renk | Cevap metni, sozlesme renginde ve ayni renk bir sekil ekranda olmali |
+| Kopya | Ayni cizimin iki tohumu %90'dan fazla ayni kare vermemeli |
 | Hikaye | Cizim kodunda sahne listesi veya karakter cizen fonksiyon olmamali |
+
+Kopya kurali, kanalin en cok izlenmeyen videolarini aciklar: dort video
+2–4 izlenme aldi, cizimleri ise ayni kardeşleriyle birebir ayniydi.
+Cizimler tohumu okumuyordu, yani kanal ayni videoyu iki kez
+yayinliyordu. Ayintili analiz `docs/canvas-performance.md` dosyasinda.
 
 Yorumlar kodun disinda tutulur: bir cizimde "caption" kelimesi yalnizca
 bir yorumda gecse, cizim yine de animasyondur. Yalnizca kod okunur.

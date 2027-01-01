@@ -9,7 +9,21 @@
 <script>
 (() => {
   const W=720,H=1280,DT=1/60,TOTAL_S=24;
-  const N=16,COLORS=Array.from({length:N},(_,i)=>`hsl(${190+i*10},92%,64%)`);
+  const N=16;
+  // The seed decides what the wave looks like: how fast the pendulums
+  // swing, how long they hang and which colour each one is. Two runs
+  // with different seeds must look like two different videos, or the
+  // second one is the first one again and nobody watches it twice.
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'12',10)>>>0)||12;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const BASE_FREQ=0.34+rand()*0.22;      // how fast the wave travels
+  const BASE_LEN=190+rand()*70;          // how long the pendulums hang
+  const LEN_STEP=34+rand()*26;           // how far apart they hang
+  const HUE=Math.floor(rand()*360);      // where the colours start
+  const SPREAD=60+rand()*40;             // how far the colours run
+  const SWING=0.36+rand()*0.24;          // how wide they swing
+  const COLORS=Array.from({length:N},(_,i)=>`hsl(${(HUE+i*SPREAD)%360},92%,64%)`);
   const prevSign=new Array(N).fill(1);
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
   window.__AUDIO_EVENTS=[]; let t=0;
@@ -22,9 +36,9 @@
     ctx.fillText('POLYRHYTHM • 16 TOP',W/2,175);
     const pivotY=240;
     for(let i=0;i<N;i++){
-      const freq=0.45+i*0.045;
-      const len=220+i*48;
-      const ang=Math.sin(t*freq*Math.PI*2)*0.48;
+      const freq=BASE_FREQ+i*0.045;
+      const len=BASE_LEN+i*LEN_STEP;
+      const ang=Math.sin(t*freq*Math.PI*2)*SWING;
       const x=W/2+Math.sin(ang)*len;
       const y=pivotY+Math.cos(ang)*len;
       const s=Math.sign(ang)||1;
