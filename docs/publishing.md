@@ -73,6 +73,23 @@ cunku eski onayi genisletmek iptal edilmis bir tokeni geri getirir.
 Tokenin sagligi `token_health.yml` ile haftada bir denetlenir; sonuc
 `shorts_engine/health_report.json` dosyasina yazilir.
 
+## Olum token'i kurtarma
+
+Token'in secret'ta durmasi tek yeter degil: Google onu her an iptal
+edebilir. Bu yuzden yukleme isi token'i once kontrol eder:
+
+1. Secret'taki token yazilir ve canli olarak denenir.
+2. Token canli degilse, en son yetkilendisme run'inin artifact'ındaki
+   yenilenen token kullanilir.
+
+Boylece bir kanalin token'i iptal edilse bile kanal yayina devam
+eder. Token'in hangi kaynaktan gelidigi `shorts_engine/channel_token_sources.json`
+dosyasinda ve token raporunda gorunur.
+
+Yenilenen token artifact'i 90 gun yasar: `authorise_channel.yml` her
+calistiginda artifact'i yeniden yukler ve eskisini siler. Boylece her
+kanalin tek bir uzun omurlu token artifact'i olur.
+
 ## Tekrarlanan videolar
 
 Ayni icerik iki kez yuklendiyse `cleanup_duplicates.yml` toplulugu

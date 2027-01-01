@@ -163,7 +163,7 @@ class ResolveChannelTokenTests(unittest.TestCase):
             self._run()
 
         sources = json.loads(
-            (self.cwd / "shorts_engine" / "token_sources.json").read_text(encoding="utf-8")
+            (self.cwd / "shorts_engine" / "channel_token_sources.json").read_text(encoding="utf-8")
         )
         self.assertEqual(sources["canvas"]["source"], "secret")
 
@@ -182,7 +182,7 @@ class ResolveChannelTokenTests(unittest.TestCase):
                     self._run()
 
         sources = json.loads(
-            (self.cwd / "shorts_engine" / "token_sources.json").read_text(encoding="utf-8")
+            (self.cwd / "shorts_engine" / "channel_token_sources.json").read_text(encoding="utf-8")
         )
         self.assertEqual(sources["canvas"]["source"], "artifact")
         self.assertIn("42", sources["canvas"]["detail"])
@@ -193,7 +193,7 @@ class ResolveChannelTokenTests(unittest.TestCase):
         with mock.patch.object(self.module, "_alive", return_value=True):
             self._run()
 
-        text = (self.cwd / "shorts_engine" / "token_sources.json").read_text(
+        text = (self.cwd / "shorts_engine" / "channel_token_sources.json").read_text(
             encoding="utf-8"
         )
         self.assertNotIn("b", text.split('"source": "secret"')[1])

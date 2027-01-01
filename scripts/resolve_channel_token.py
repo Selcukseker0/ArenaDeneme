@@ -62,7 +62,7 @@ def _note_source(channel: str, source: str, detail: str = "") -> None:
     that publishes with a renewed token is healthy, yet its secret still
     has to be written anew.
     """
-    path = Path("shorts_engine/token_sources.json")
+    path = Path("shorts_engine/channel_token_sources.json")
     record: dict[str, dict[str, str]] = {}
     if path.exists():
         try:

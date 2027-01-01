@@ -69,7 +69,7 @@ def _token_sources() -> dict[str, dict[str, str]]:
     earlier authorisation run. The report has to say that, otherwise a
     secret that needs to be written anew looks healthy.
     """
-    path = Path("shorts_engine/token_sources.json")
+    path = Path("shorts_engine/channel_token_sources.json")
     if not path.exists():
         return {}
     try:
