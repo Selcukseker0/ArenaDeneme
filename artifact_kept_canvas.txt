@@ -1,0 +1,11 @@
+::warning::The retention of the artifact stays as it is: http 404: {
+  "message": "Not Found",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "404"
+}
+::warning::The retention of the artifact stays as it is: http 404: {
+  "message": "Not Found",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "404"
+}
+2 token artifact(s) are kept for 90 days.
