@@ -239,25 +239,34 @@ def read_value(args: argparse.Namespace) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    # The repository can be named before or after the command, so the
+    # option is understood in both places.
     parser.add_argument("--repo", default=os.environ.get("REPO", ""))
     sub = parser.add_subparsers(dest="command", required=True)
 
     setter = sub.add_parser("set", help="store a value in a secret")
+    setter.add_argument("--repo", default=argparse.SUPPRESS)
     setter.add_argument("--name", required=True, help="name of the secret")
     group = setter.add_mutually_exclusive_group(required=True)
     group.add_argument("--value-file", help="file that holds the value")
     group.add_argument("--stdin", action="store_true", help="read the value from stdin")
 
     restorer = sub.add_parser("restore", help="store the token of an earlier run")
+    restorer.add_argument("--repo", default=argparse.SUPPRESS)
     restorer.add_argument("--channel", required=True, help="channel to restore")
     restorer.add_argument("--name", default="", help="name of the secret")
 
     keeper = sub.add_parser("keep", help="keep the token artifacts alive")
+    keeper.add_argument("--repo", default=argparse.SUPPRESS)
     keeper.add_argument("--days", type=int, default=90, help="how long they are kept")
 
     args = parser.parse_args(argv)
-    if not args.repo:
+    # The option is accepted before and after the command; the one that
+    # was given last is the one that counts.
+    repo = getattr(args, "repo", "") or os.environ.get("REPO", "")
+    if not repo:
         raise SystemExit("No repository given. Use --repo owner/name or set REPO.")
+    args.repo = repo
 
     if args.command == "set":
         value = read_value(args)

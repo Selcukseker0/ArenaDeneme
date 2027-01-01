@@ -238,6 +238,40 @@ class SecretStoreTests(unittest.TestCase):
         keep.assert_called_once()
         self.assertEqual(kept, ["youtube-token-canvas=20"])
 
+    def test_the_repository_is_understood_after_the_command(self) -> None:
+        """The command may be followed by the repository."""
+        with mock.patch.object(self.module, "store") as store:
+            with mock.patch.object(self.module, "read_value", return_value="value"):
+                code = self.module.main(
+                    ["set", "--repo", "owner/repo", "--name", "SECRET", "--value-file", "x"]
+                )
+        self.assertEqual(code, 0)
+        store.assert_called_once_with("owner/repo", "SECRET", "value")
+
+    def test_the_repository_is_understood_before_the_command(self) -> None:
+        """The command may also be preceded by the repository."""
+        with mock.patch.object(self.module, "extend_all_retention", return_value=[]):
+            with mock.patch.object(self.module, "store"):
+                code = self.module.main(
+                    ["--repo", "owner/repo", "keep"]
+                )
+        self.assertEqual(code, 0)
+
+    def test_the_repository_is_read_from_the_environment(self) -> None:
+        """The environment names the repository when the command does not."""
+        os.environ["REPO"] = "owner/repo"
+        with mock.patch.object(self.module, "extend_all_retention", return_value=[]):
+            with mock.patch.object(self.module, "store") as store:
+                code = self.module.main(["keep"])
+        self.assertEqual(code, 0)
+
+    def test_without_a_repository_the_script_stops(self) -> None:
+        """A repository that is not named is a reason to stop."""
+        os.environ.pop("REPO", None)
+        with self.assertRaises(SystemExit) as caught:
+            self.module.main(["keep"])
+        self.assertIn("No repository", str(caught.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
