@@ -1,0 +1,8 @@
+Granted scopes: https://www.googleapis.com/auth/youtube.upload, https://www.googleapis.com/auth/youtube.force-ssl
+Renewed token written to shorts_engine/token_canvas.json
+Token fingerprint: -
+Token belongs to channel: CanvasVideos (UCPl57gdhviMCLgALIdmoMAw)
+::warning::YOUTUBE_TOKEN_CANVAS was not updated (the workflow token cannot manage secrets). The token is attached to this run as an artifact; update the secret with it if you want the next cleanup to run without a new approval.
+
+Next: publish the artifact to the secret
+  python -m shorts_engine.auth_setup --publish --channel canvas --publish-dir <artifact klasörü>
