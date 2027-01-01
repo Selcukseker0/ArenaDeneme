@@ -117,5 +117,11 @@
     "video_id": "M1r0Q6Csk_M",
     "state": "uploaded",
     "uploaded_at": "2027-01-01T09:02:30.470767+00:00"
+  },
+  {
+    "episode": "shorts_engine/examples/chat_series/standalone/eski_gunluk.json",
+    "video_id": "K81EIRUDd4Y",
+    "state": "uploaded",
+    "uploaded_at": "2027-01-01T14:47:36.949428+00:00"
   }
 ]
