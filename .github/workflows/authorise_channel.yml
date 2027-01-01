@@ -26,6 +26,10 @@ on:
 
 permissions:
   contents: write
+  # The renewed token of a channel lives in the artifact of the run that
+  # renewed it. Keeping that artifact alive needs the write right on the
+  # actions.
+  actions: write
 
 jobs:
   authorise:

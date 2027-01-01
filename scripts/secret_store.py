@@ -146,13 +146,21 @@ def extend_retention(repo: str, artifact: dict, days: int = 90) -> None:
     The renewed token of a channel lives in this artifact. When it expires,
     a channel whose secret is dead has no token left. The artifact is
     therefore kept for a long time.
+
+    Changing the retention needs the write right on the actions. A token
+    without that right keeps the artifact as it is; the artifact then
+    keeps its own retention, which is enough to publish with.
     """
-    response = requests.patch(
-        f"{API}/repos/{repo}/actions/artifacts/{artifact['id']}",
-        headers=_headers(),
-        json={"retention_days": days},
-        timeout=60,
-    )
+    try:
+        response = requests.patch(
+            f"{API}/repos/{repo}/actions/artifacts/{artifact['id']}",
+            headers=_headers(),
+            json={"retention_days": days},
+            timeout=60,
+        )
+    except Exception as exc:  # noqa: BLE001 - the upload must not fail over it
+        print(f"::warning::The retention of the artifact stays as it is: {exc}")
+        return
     if response.status_code >= 400:
         print(
             "::warning::The retention of the artifact stays as it is: "
@@ -161,12 +169,22 @@ def extend_retention(repo: str, artifact: dict, days: int = 90) -> None:
 
 
 def extend_all_retention(repo: str, days: int = 90) -> list[str]:
-    """Keep every token artifact of the repository around."""
+    """Keep every token artifact of the repository around.
+
+    A token without the rights to change the artifacts cannot list them
+    either. That is not a reason to stop the run: the artifacts keep their
+    own retention, and the channels that need them fall back on the
+    artifact that is still there.
+    """
     kept: list[str] = []
-    artifacts = _get(
-        f"/repos/{repo}/actions/artifacts",
-        params={"per_page": 100, "name": "youtube-token-"},
-    ).json()
+    try:
+        artifacts = _get(
+            f"/repos/{repo}/actions/artifacts",
+            params={"per_page": 100, "name": "youtube-token-"},
+        ).json()
+    except SystemExit as exc:
+        print(f"::warning::The artifacts could not be listed: {exc}")
+        return kept
     for artifact in artifacts.get("artifacts", []):
         if artifact.get("expired"):
             continue
