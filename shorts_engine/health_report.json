@@ -62,7 +62,7 @@
       "fingerprint": "79c20a7a84e8f25d",
       "detail": "The token refreshes and carries the scopes this channel needs (upload only). It cannot list, hide or retitle videos, and its channel identity cannot be verified.",
       "token_source": "artifact",
-      "token_source_detail": "The token of the secret is dead; the renewed token of run 53152484414 is used.",
+      "token_source_detail": "The token of the secret is dead; the renewed token of run 53159178620 is used.",
       "required_scopes": [
         "https://www.googleapis.com/auth/youtube.upload"
       ]
