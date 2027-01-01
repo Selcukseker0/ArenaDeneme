@@ -55,6 +55,7 @@ jobs:
           YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
           GH_TOKEN: ${{ github.token }}
 
+
       - name: Render & upload next canvas animation
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

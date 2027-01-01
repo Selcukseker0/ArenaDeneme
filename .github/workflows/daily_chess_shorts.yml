@@ -55,6 +55,7 @@ jobs:
           YOUTUBE_TOKEN_CHESS: ${{ secrets.YOUTUBE_TOKEN_CHESS }}
           GH_TOKEN: ${{ github.token }}
 
+
       - name: Render & upload next chess lesson
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

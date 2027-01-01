@@ -162,15 +162,51 @@ jobs:
 
       # The renewed token of a channel lives in the artifact of the run
       # that renewed it. An artifact that is deleted takes the token of a
-      # channel with it, so they are kept for a long time.
-      - name: Keep the token artifacts alive
+      # channel with it, so the token is uploaded again with a long life
+      # and the old artifact is removed.
+      - name: Prepare the token artifact
         if: ${{ always() }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           CHANNEL: ${{ inputs.channel }}
         run: |
-          python scripts/secret_store.py keep --repo "$REPO" | tee "artifact_kept_${CHANNEL}.txt"
+          set -uo pipefail
+          case "$CHANNEL" in
+            en-data) TOKEN=shorts_engine/token_uk.json ;;
+            tr) TOKEN=shorts_engine/token.json ;;
+            tr-story) TOKEN=shorts_engine/token_story.json ;;
+            canvas) TOKEN=shorts_engine/token_canvas.json ;;
+            chess) TOKEN=shorts_engine/token_chess.json ;;
+          esac
+          python scripts/secret_store.py refresh --repo "$REPO" \
+            --channel "$CHANNEL" --token-path "$TOKEN" \
+            | tee "artifact_kept_${CHANNEL}.txt"
+
+      - name: Upload the token artifact again
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-token-${{ inputs.channel }}
+          path: shorts_engine/token*.json
+          retention-days: 90
+
+      - name: Remove the old token artifact
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -uo pipefail
+          if [ ! -f "artifact_old_${CHANNEL}.txt" ]; then
+            echo "There is no old artifact to remove."
+            exit 0
+          fi
+          OLD=$(cat "artifact_old_${CHANNEL}.txt")
+          rm -f "artifact_old_${CHANNEL}.txt"
+          gh api -X DELETE "repos/${REPO}/actions/artifacts/${OLD}" \
+            || echo "::warning::The old artifact could not be removed."
 
       - name: Hand the renewed token back
         if: ${{ inputs.code != '' && always() }}
