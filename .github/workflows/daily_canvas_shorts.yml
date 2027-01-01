@@ -76,8 +76,19 @@ jobs:
             --token-path shorts_engine/token_canvas.json \
             --privacy public
 
-      - name: Commit updated canvas upload history
-        # Always run: even if the upload step failed halfway, the history
+      - name: Check the published video can be seen
+        # The upload answers with a video id and nothing else. Whether
+        # the video really reached the channel, really is public and
+        # really carries its title is only known by asking YouTube the
+        # way a viewer would. The API would answer, but this channel is
+        # set up with the upload scope alone on purpose, so the public
+        # side is asked instead. It needs no token and no scope.
+        if: always()
+        run: |
+          python scripts/check_published_video.py \
+            --history shorts_engine/canvas_upload_history.json
+
+      - name: Commit updated canvas upload history        # Always run: even if the upload step failed halfway, the history
         # file may already hold a reservation for the published video. Losing
         # it would publish the same video again on the next run.
         if: always()
