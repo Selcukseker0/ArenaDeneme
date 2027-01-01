@@ -46,6 +46,7 @@ jobs:
           YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
           YOUTUBE_TOKEN_CHESS: ${{ secrets.YOUTUBE_TOKEN_CHESS }}
           GH_TOKEN: ${{ github.token }}
+          GH_PAT: ${{ secrets.GH_PAT }}
         run: |
           python scripts/resolve_channel_token.py --channel en-data \
             --token-path shorts_engine/token_uk.json

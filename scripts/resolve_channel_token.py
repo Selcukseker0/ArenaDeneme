@@ -36,6 +36,7 @@ from scripts.secret_store import (  # noqa: E402
     artifact_token,
     extend_retention,
     newest_artifact,
+    store,
 )
 
 
@@ -53,6 +54,35 @@ def _secret_of(channel: str) -> str:
 def _write(path: Path, value: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(value, encoding="utf-8")
+
+
+def _heal_the_secret(repo: str, secret_name: str, value: str) -> bool:
+    """Write the working token back into the dead secret, if that is allowed.
+
+    A secret whose token has died is a wound that stays open: every
+    run falls back to the artifact, and the secret is only fixed when
+    somebody re-authorises the channel by hand. The renewed token that
+    the run already holds is the token the secret should have. Writing
+    it back is done through the API of GitHub, with the token that has
+    the rights to manage the secrets.
+
+    If that token is not there, the channel still publishes: the
+    artifact fallback is enough. The secret is simply repaired the next
+    time a run has the rights to do it.
+    """
+    if not (os.environ.get("GH_PAT") or os.environ.get("GH_TOKEN")):
+        print(
+            "::warning::No token with the rights to write the secrets; the "
+            f"secret {secret_name} is left as it is."
+        )
+        return False
+    try:
+        store(repo, secret_name, value)
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - the channel must keep publishing
+        print(f"::warning::The secret {secret_name} could not be repaired: {exc}")
+        return False
+    print(f"The secret {secret_name} now holds the renewed token.")
+    return True
 
 
 def _note_source(channel: str, source: str, detail: str = "") -> None:
@@ -139,13 +169,25 @@ def main(argv: list[str] | None = None) -> int:
             f"The renewed token of {args.channel} is dead as well. The channel "
             "has to be authorised again."
         )
+    healed = _heal_the_secret(args.repo, secret_name, value)
     _note_source(
         args.channel,
-        "artifact",
-        f"The token of the secret is dead; the renewed token of run "
-        f"{artifact.get('workflow_run', {}).get('id', '?')} is used.",
+        "secret" if healed else "artifact",
+        (
+            "The token of the secret was dead; the renewed token of run "
+            f"{artifact.get('workflow_run', {}).get('id', '?')} was written "
+            "back into the secret."
+        )
+        if healed
+        else (
+            "The token of the secret is dead; the renewed token of run "
+            f"{artifact.get('workflow_run', {}).get('id', '?')} is used."
+        ),
     )
-    print(f"The renewed token of {args.channel} is used instead of the secret.")
+    if healed:
+        print(f"The secret of {args.channel} was repaired and is used again.")
+    else:
+        print(f"The renewed token of {args.channel} is used instead of the secret.")
     return 0
 
 
