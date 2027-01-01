@@ -99,21 +99,6 @@ jobs:
             shorts_engine/chat_upload_history.json \
             shorts_engine/data_upload_history.json \
             shorts_engine/duplicate_report.json
-          if git diff --cached --quiet; then
-            echo "No history change to commit."
-            exit 0
-          fi
-          git commit -m "chore: sync upload history after duplicate cleanup [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git fetch origin main \
-              && git rebase origin/main \
-              && git push origin HEAD:main; then
-              echo "History pushed (attempt $attempt)."
-              exit 0
-            fi
-            echo "Push attempt $attempt failed; retrying..."
-            git rebase --abort || true
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push upload history after 5 attempts."
-          exit 1
+          python scripts/push_history.py \
+            --message "chore: sync upload history after duplicate cleanup [skip ci]" \
+            --file shorts_engine/upload_history.json

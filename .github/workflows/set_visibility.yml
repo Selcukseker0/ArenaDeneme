@@ -94,20 +94,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add shorts_engine/last_run_error.txt 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "Nothing to commit."
-            exit 0
-          fi
-          git commit -m "chore: record the visibility change [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git fetch origin main \
-              && git rebase origin/main \
-              && git push origin HEAD:main; then
-              echo "Pushed (attempt $attempt)."
-              exit 0
-            fi
-            git rebase --abort || true
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push after 5 attempts."
-          exit 1
+          python scripts/push_history.py \
+            --message "chore: record the visibility change [skip ci]" \
+            --file shorts_engine/last_run_error.txt
