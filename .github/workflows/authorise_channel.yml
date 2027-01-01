@@ -91,7 +91,10 @@ jobs:
           python scripts/push_history.py \
             --message "chore: sync upload history after duplicate cleanup [skip ci]" \
             --file shorts_engine/upload_history.json \
-            --file -f
+            --file shorts_engine/chat_upload_history.json \
+            --file shorts_engine/data_upload_history.json \
+            --file shorts_engine/canvas_upload_history.json \
+            --file shorts_engine/duplicate_report.json
       - name: Hand the renewed token back
         if: ${{ inputs.code != '' }}
         uses: actions/upload-artifact@v4
