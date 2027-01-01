@@ -26,9 +26,6 @@ on:
 
 permissions:
   contents: write
-  # The renewed token is worthless if it cannot be stored: the workflow
-  # token of a run may write the repository secrets.
-  secrets: write
 
 jobs:
   authorise:
