@@ -9,8 +9,8 @@
     "source": "secret"
   },
   "canvas": {
-    "source": "artifact",
-    "detail": "The token of the secret is dead; the renewed token of run 53159178620 is used."
+    "source": "secret",
+    "detail": "The token of the secret was dead; the renewed token of run 53159178620 was written back into the secret."
   },
   "chess": {
     "source": "secret"
