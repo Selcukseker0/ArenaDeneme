@@ -105,7 +105,9 @@ jobs:
       - name: Store the renewed token in the secret
         if: ${{ inputs.code != '' && always() }}
         env:
-          GH_TOKEN: ${{ github.token }}
+          # A token with the rights to manage the secrets is used when the
+          # repository has one; the workflow token cannot write them.
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
           REPO: ${{ github.repository }}
           CHANNEL: ${{ inputs.channel }}
         run: |
@@ -135,6 +137,60 @@ jobs:
             } > "authorise_stored_${CHANNEL}.txt"
             rm -f gh-secret-error.txt
           fi
+
+      # A token that was renewed in an earlier run still waits in that
+      # run's artifact. When the repository holds a token with the right
+      # rights, it is fetched from there and written to the secret, so a
+      # channel does not need a new approval for every renewal.
+      - name: Fetch the renewed token of an earlier run
+        if: ${{ inputs.code == '' && always() }}
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          REPO: ${{ github.repository }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -uo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "There is no token with the rights to read the secrets."
+            exit 0
+          fi
+          RUN=""
+          for id in $(gh run list --workflow authorise_channel.yml --limit 10 \
+                      --json databaseId,conclusion -q '.[] | select(.conclusion=="success") | .databaseId'); do
+            if gh run download "$id" -n "youtube-token-${CHANNEL}" -D /tmp/found-token 2>/dev/null; then
+              RUN="$id"
+              break
+            fi
+            rm -rf /tmp/found-token
+          done
+          if [ -z "$RUN" ]; then
+            echo "No run holds a renewed token for $CHANNEL."
+            exit 0
+          fi
+          TOKEN=$(ls /tmp/found-token/token*.json 2>/dev/null | head -1)
+          if [ -z "$TOKEN" ]; then
+            echo "The artifact of run $RUN holds no token."
+            exit 0
+          fi
+          case "$CHANNEL" in
+            en-data) SECRET=YOUTUBE_TOKEN_EN ;;
+            tr) SECRET=YOUTUBE_TOKEN_TR ;;
+            tr-story) SECRET=YOUTUBE_TOKEN_STORY ;;
+            canvas) SECRET=YOUTUBE_TOKEN_CANVAS ;;
+            chess) SECRET=YOUTUBE_TOKEN_CHESS ;;
+          esac
+          if cat "$TOKEN" | gh secret set "$SECRET" --repo "$REPO" 2>/tmp/secret-error.txt; then
+            echo "Secret $SECRET now carries the token of run $RUN."
+            echo "secret_stored=yes" > "authorise_stored_${CHANNEL}.txt"
+            echo "source_run=$RUN" >> "authorise_stored_${CHANNEL}.txt"
+          else
+            echo "::warning::Could not write the secret $SECRET."
+            {
+              echo "secret_stored=no"
+              echo "reason=$(tr '\n' ' ' < /tmp/secret-error.txt)"
+            } > "authorise_stored_${CHANNEL}.txt"
+          fi
+          rm -rf /tmp/found-token
 
       - name: Hand the renewed token back
         if: ${{ inputs.code != '' && always() }}
