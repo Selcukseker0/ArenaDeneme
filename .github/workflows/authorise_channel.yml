@@ -168,8 +168,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          CHANNEL: ${{ inputs.channel }}
         run: |
-          python scripts/secret_store.py keep --repo "$REPO"
+          python scripts/secret_store.py keep --repo "$REPO" | tee "artifact_kept_${CHANNEL}.txt"
 
       - name: Hand the renewed token back
         if: ${{ inputs.code != '' && always() }}
@@ -192,7 +193,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           FILES=""
-          for pattern in authorise_url_*.txt authorise_fingerprint_*.txt authorise_status_*.txt authorise_log_*.txt authorise_stored_*.txt; do
+          for pattern in authorise_url_*.txt authorise_fingerprint_*.txt authorise_status_*.txt authorise_log_*.txt authorise_stored_*.txt artifact_kept_*.txt; do
             if [ -f "$pattern" ]; then
               FILES="$FILES $pattern"
             fi
