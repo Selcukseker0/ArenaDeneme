@@ -11,6 +11,7 @@ from shorts_engine.config import load_settings
 from shorts_engine.qc import check_video
 from shorts_engine.services.notifier import send_telegram_upload_alert
 from shorts_engine.services.upload_guard import confirm as guard_confirm
+from shorts_engine.services.history_records import merge_with_remote
 from shorts_engine.services.upload_guard import is_done as guard_is_done
 from shorts_engine.services.upload_guard import (
     load_records,
@@ -80,7 +81,14 @@ def main() -> int:
     args = parser.parse_args()
 
     history = load_history()
-    nxt = next((item for item in QUEUE if not guard_is_done(history, item["folder"])), None)
+    # Another run of this channel may be working right now. What it has
+    # already reserved is on the branch, so the item it picked is not
+    # picked again. The records of the branch are only used to choose;
+    # they are not written into the local file, because that file is the
+    # one that gets pushed, and a reservation that belongs to another
+    # run must not be dropped by it.
+    known = merge_with_remote(history, HISTORY_PATH)
+    nxt = next((item for item in QUEUE if not guard_is_done(known, item["folder"])), None)
     if not nxt:
         print("All Veri Shorts have been uploaded.")
         return 0

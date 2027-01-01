@@ -34,6 +34,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# The script is started from the repository root, so the package that
+# holds the record rules is reachable.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from shorts_engine.services.history_records import merge_records, record_key  # noqa: E402
+
 BRANCH = "main"
 PUSH_ATTEMPTS = 5
 
@@ -47,74 +53,6 @@ def run(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
         sys.stderr.write(result.stdout + result.stderr)
         raise SystemExit(f"command failed: {' '.join(args)}")
     return result
-
-
-def record_key(record: Any) -> tuple[Any, ...] | None:
-    """How a record is recognised, so the same one is not written twice."""
-    if not isinstance(record, dict):
-        return None
-    if "key" in record:
-        return ("key", str(record["key"]))
-    if "folder" in record:
-        seed = record.get("seed")
-        return ("folder", str(record["folder"]), str(seed))
-    if "episode" in record:
-        return ("episode", str(record["episode"]))
-    if "video_id" in record:
-        return ("video", str(record["video_id"]))
-    if "channel" in record:
-        return ("channel", str(record["channel"]))
-    return None
-
-
-def merge_records(mine: Any, theirs: Any) -> Any:
-    """Combine two history files without losing a record.
-
-    The list of ``main`` comes first and the local list follows. A
-    record that exists in both is written once, with the local version,
-    because that is the one the running job has just written.
-    """
-    if not isinstance(mine, list) or not isinstance(theirs, list):
-        # A file that is not a list (an error report, for instance) has
-        # no records to merge; the local one is the newer word.
-        return mine if mine is not None else theirs
-
-    merged: list[Any] = []
-    seen: set[tuple[Any, ...]] = set()
-    for record in theirs:
-        key = record_key(record)
-        if key is not None:
-            if key in seen:
-                continue
-            seen.add(key)
-        merged.append(record)
-    for record in mine:
-        key = record_key(record)
-        if key is not None:
-            if key in seen:
-                # The local version is the newer one.
-                merged = [r for r in merged if record_key(r) != key]
-                seen.discard(key)
-            seen.add(key)
-        merged.append(record)
-    return merged
-
-
-def merge_text(mine: str | None, theirs: str | None) -> str | None:
-    """Merge the text of a file, record by record when it holds records."""
-    if mine is None:
-        return theirs
-    if theirs is None:
-        return mine
-    try:
-        my_data = json.loads(mine)
-        their_data = json.loads(theirs)
-    except json.JSONDecodeError:
-        return mine
-    if not isinstance(my_data, list) or not isinstance(their_data, list):
-        return mine
-    merged = merge_records(my_data, their_data)
-    return json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
 
 
 def normalise_text(text: str | None) -> str | None:
@@ -138,6 +76,23 @@ def read_text(path: str) -> str | None:
         return Path(path).read_text(encoding="utf-8")
     except OSError:
         return None
+
+
+def merge_text(mine: str | None, theirs: str | None) -> str | None:
+    """Merge the text of a file, record by record when it holds records."""
+    if mine is None:
+        return theirs
+    if theirs is None:
+        return mine
+    try:
+        my_data = json.loads(mine)
+        their_data = json.loads(theirs)
+    except json.JSONDecodeError:
+        return mine
+    if not isinstance(my_data, list) or not isinstance(their_data, list):
+        return mine
+    merged = merge_records(my_data, their_data)
+    return json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
 
 
 def read_from_main(path: str, branch: str = BRANCH) -> str | None:

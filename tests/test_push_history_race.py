@@ -48,6 +48,23 @@ class ConcurrentPushTests(unittest.TestCase):
         (seed / "history.json").write_text("[]\n", encoding="utf-8")
         (seed / "scripts").mkdir()
         (seed / "scripts" / "push_history.py").write_bytes(SCRIPT.read_bytes())
+        # The script reads the record rules from the package.
+        (seed / "shorts_engine" / "services").mkdir(parents=True)
+        (seed / "shorts_engine" / "__init__.py").write_text(
+            (ROOT / "shorts_engine" / "__init__.py").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        (seed / "shorts_engine" / "services" / "__init__.py").write_text(
+            (ROOT / "shorts_engine" / "services" / "__init__.py").read_text(
+                encoding="utf-8"
+            ),
+            encoding="utf-8",
+        )
+        (seed / "shorts_engine" / "services" / "history_records.py").write_bytes(
+            (
+                ROOT / "shorts_engine" / "services" / "history_records.py"
+            ).read_bytes()
+        )
         _git("add", "-A", cwd=seed)
         _git("commit", "-q", "-m", "init", cwd=seed)
         _git("remote", "add", "origin", str(self.remote), cwd=seed)

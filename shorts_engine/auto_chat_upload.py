@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from shorts_engine.services.history_records import merge_with_remote
 from shorts_engine.chat_story import load_chat_story, render_chat_story
 from shorts_engine.config import load_settings
 from shorts_engine.qc import MIN_MEAN_VOLUME_DB_QUIET, check_video
@@ -88,7 +89,14 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
 
     history = load_history(args.history)
-    ep = pick_next_episode(history)
+    # Another run of this channel may be working right now. What it has
+    # already reserved is on the branch, so the episode it picked is not
+    # picked again. The records of the branch are only used to choose;
+    # they are not written into the local file, because that file is the
+    # one that gets pushed, and a reservation that belongs to another
+    # run must not be dropped by it.
+    known = merge_with_remote(history, args.history)
+    ep = pick_next_episode(known)
     if ep is None:
         logger.warning("No unuploaded Chat Story episodes left.")
         return 0
