@@ -143,9 +143,11 @@ belirler:
 duplicate yok, temizlik yapılmayacak. `en-data` ve `tr` için önce `dry-run`,
 sonra `clean` çalıştırılır.
 
-`include_granted_scopes` kullanıldığı için **tek onay, aynı Google hesabına
-ait tüm kanalları birden kapsar** — dört kanal için dört ayrı tarayıcı turu
-gerekmez.
+Her kanal **kendi onayını** alır. `include_granted_scopes` kullanılsaydı tek
+onay dört kanalı birden kapsardı, ama o zaman Google eski onayı koruyordu:
+iptal edilmiş bir token için geri gelen onay da iptal edilmiş oluyor ve
+yenilenen token bir saat sonra ölüyordu. Artık her kanal kendi onayını
+alıyor, böylece her kanalın kendi refresh token'ı oluyor.
 
 Workflow token'ı bir artifact olarak da bırakır. `GH_PAT` secret'ı
 (admin yetkili bir PAT) tanımlıysa secret'ı doğrudan günceller; değilse
