@@ -54,7 +54,11 @@ jobs:
           YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
           YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
           YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
-        run: python shorts_engine/authorise_channel.py
+        run: |
+          set -o pipefail
+          # The run log is not always reachable afterwards, so the output
+          # of the step is kept in the repository as well.
+          python shorts_engine/authorise_channel.py 2>&1 | tee "authorise_log_${CHANNEL}.txt"
 
       # The renewed token lives in this job only, so the cleanup runs here
       # instead of in a separate workflow run. `skip` renews the token and
@@ -96,7 +100,7 @@ jobs:
             --file shorts_engine/canvas_upload_history.json \
             --file shorts_engine/duplicate_report.json
       - name: Hand the renewed token back
-        if: ${{ inputs.code != '' }}
+        if: ${{ inputs.code != '' && always() }}
         uses: actions/upload-artifact@v4
         with:
           name: youtube-token-${{ inputs.channel }}
@@ -113,15 +117,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           FILES=""
-          for pattern in authorise_url_*.txt authorise_fingerprint_*.txt authorise_status_*.txt; do
-            [ -f "$pattern" ] && FILES="$FILES $pattern"
+          for pattern in authorise_url_*.txt authorise_fingerprint_*.txt authorise_status_*.txt authorise_log_*.txt; do
+            if [ -f "$pattern" ]; then
+              FILES="$FILES $pattern"
+            fi
           done
           if [ -z "$FILES" ]; then
-            echo "Nothing to publish."
-            exit 0
+            echo "::error::The run left no detail to publish."
+            exit 1
           fi
           git add -f $FILES
-          git commit -m "chore: publish the OAuth consent details [skip ci]" || exit 0
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish the OAuth consent details [skip ci]"
+          fi
           # The consent details are the newest word about the channel, so
           # a conflict is resolved in their favour.
           git fetch origin main
