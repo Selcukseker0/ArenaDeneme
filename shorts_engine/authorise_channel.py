@@ -58,6 +58,7 @@ SECRET_ENV = {
     "YOUTUBE_TOKEN_TR": "YOUTUBE_TOKEN_TR",
     "YOUTUBE_TOKEN_STORY": "YOUTUBE_TOKEN_STORY",
     "YOUTUBE_TOKEN_CANVAS": "YOUTUBE_TOKEN_CANVAS",
+    "YOUTUBE_TOKEN_CHESS": "YOUTUBE_TOKEN_CHESS",
 }
 
 # The authorization code inside a redirect URL, however the user pasted it.
@@ -395,8 +396,13 @@ def main() -> int:
     print(f"Renewed token written to {target}")
 
     # Its fingerprint is published so the token that ends up in the secret can
-    # be verified later without exposing the credential.
-    from shorts_engine.token_utils import token_fingerprint
+    # be verified later without exposing the credential. The fingerprint is a
+    # convenience: a problem here must not throw away a renewed token.
+    try:
+        from shorts_engine.token_utils import token_fingerprint
+    except Exception:  # noqa: BLE001 - the token matters more than the hash
+        def token_fingerprint(_token: dict[str, Any]) -> str:
+            return "-"
 
     fingerprint = token_fingerprint(payload)
     Path(f"authorise_fingerprint_{channel}.txt").write_text(
@@ -457,5 +463,31 @@ def main() -> int:
     return 0
 
 
+def run() -> int:
+    """Run the authorisation and record the reason of every outcome.
+
+    The run log is not always reachable afterwards, so a failure that
+    cannot be read is a failure that cannot be fixed. An error that is
+    not handled inside :func:`main` is written to the status file as
+    well, so the reason is always somewhere in the repository.
+    """
+    try:
+        return main()
+    except SystemExit:
+        raise
+    except Exception as exc:  # noqa: BLE001 - the reason must be recorded
+        channel = os.environ.get("CHANNEL", "en-data")
+        secret_name = CHANNELS.get(channel, ("YOUTUBE_TOKEN", ""))[0]
+        import traceback
+
+        traceback.print_exc()
+        return _fail(
+            channel,
+            secret_name,
+            f"{type(exc).__name__}: {exc}",
+            ["stage=unhandled-error"],
+        )
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())
