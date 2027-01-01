@@ -34,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts.secret_store import (  # noqa: E402
     artifact_token,
+    extend_retention,
     newest_artifact,
 )
 
@@ -130,6 +131,9 @@ def main(argv: list[str] | None = None) -> int:
     artifact = newest_artifact(args.repo, args.channel)
     value = artifact_token(args.repo, artifact)
     _write(token_path, value)
+    # The artifact holds the renewed token. It has to stay, otherwise the
+    # next run has nothing left to fall back on.
+    extend_retention(args.repo, artifact)
     if not _alive(token_path):
         raise SystemExit(
             f"The renewed token of {args.channel} is dead as well. The channel "

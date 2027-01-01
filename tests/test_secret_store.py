@@ -103,7 +103,7 @@ class SecretStoreTests(unittest.TestCase):
         with mock.patch.object(self.module, "newest_artifact", return_value=artifact):
             with mock.patch.object(self.module, "artifact_token", return_value=token):
                 with mock.patch.object(self.module, "store") as store:
-                    with mock.patch.object(self.module, "_extend_retention"):
+                    with mock.patch.object(self.module, "extend_retention"):
                         code = self.module.restore("owner/repo", "canvas", "YOUTUBE_TOKEN_CANVAS")
 
         self.assertEqual(code, 0)
@@ -185,6 +185,58 @@ class SecretStoreTests(unittest.TestCase):
         with mock.patch.object(self.module, "_get", side_effect=fake_get):
             artifact = self.module.newest_artifact("owner/repo", "canvas")
         self.assertEqual(artifact["id"], 20)
+
+    def test_an_expired_artifact_is_not_used(self) -> None:
+        """An artifact that is gone holds no token."""
+        runs = {"workflow_runs": [{"id": 2, "conclusion": "success"}]}
+        listing = {
+            "artifacts": [
+                {"id": 20, "name": "youtube-token-canvas", "expired": True},
+            ]
+        }
+
+        def fake_get(path, **kwargs):
+            response = mock.Mock()
+            if "workflows/" in path:
+                response.json.return_value = runs
+            else:
+                response.json.return_value = listing
+            return response
+
+        with mock.patch.object(self.module, "_get", side_effect=fake_get):
+            with self.assertRaises(SystemExit):
+                self.module.newest_artifact("owner/repo", "canvas")
+
+    def test_the_artifact_is_kept_for_a_long_time(self) -> None:
+        """The renewed token outlives the secret."""
+        with mock.patch.object(self.module.requests, "patch") as patch:
+            patch.return_value.status_code = 200
+            self.module.extend_retention("owner/repo", {"id": 7}, 90)
+        self.assertEqual(patch.call_args.kwargs["json"]["retention_days"], 90)
+
+    def test_a_refused_retention_is_only_a_warning(self) -> None:
+        """A refusal must not stop the run."""
+        with mock.patch.object(self.module.requests, "patch") as patch:
+            patch.return_value.status_code = 403
+            patch.return_value.text = "forbidden"
+            self.module.extend_retention("owner/repo", {"id": 7}, 90)
+
+    def test_every_token_artifact_is_kept(self) -> None:
+        """The artifacts that hold a token are kept."""
+        listing = {
+            "artifacts": [
+                {"id": 20, "name": "youtube-token-canvas", "expired": False},
+                {"id": 30, "name": "youtube-token-chess", "expired": True},
+            ]
+        }
+
+        with mock.patch.object(self.module, "_get") as get:
+            get.return_value.json.return_value = listing
+            with mock.patch.object(self.module, "extend_retention") as keep:
+                kept = self.module.extend_all_retention("owner/repo", 90)
+
+        keep.assert_called_once()
+        self.assertEqual(kept, ["youtube-token-canvas=20"])
 
 
 if __name__ == "__main__":

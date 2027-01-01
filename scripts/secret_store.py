@@ -140,8 +140,13 @@ def artifact_token(repo: str, artifact: dict) -> str:
         return bundle.read(name).decode("utf-8")
 
 
-def _extend_retention(repo: str, artifact: dict, days: int = 30) -> None:
-    """Keep the artifact around, so the token can be restored later on."""
+def extend_retention(repo: str, artifact: dict, days: int = 90) -> None:
+    """Keep the artifact around, so the token can be restored later on.
+
+    The renewed token of a channel lives in this artifact. When it expires,
+    a channel whose secret is dead has no token left. The artifact is
+    therefore kept for a long time.
+    """
     response = requests.patch(
         f"{API}/repos/{repo}/actions/artifacts/{artifact['id']}",
         headers=_headers(),
@@ -149,7 +154,25 @@ def _extend_retention(repo: str, artifact: dict, days: int = 30) -> None:
         timeout=60,
     )
     if response.status_code >= 400:
-        print(f"::warning::The retention of the artifact stays as it is: {response.text[:200]}")
+        print(
+            "::warning::The retention of the artifact stays as it is: "
+            f"{response.text[:200]}"
+        )
+
+
+def extend_all_retention(repo: str, days: int = 90) -> list[str]:
+    """Keep every token artifact of the repository around."""
+    kept: list[str] = []
+    artifacts = _get(
+        f"/repos/{repo}/actions/artifacts",
+        params={"per_page": 100, "name": "youtube-token-"},
+    ).json()
+    for artifact in artifacts.get("artifacts", []):
+        if artifact.get("expired"):
+            continue
+        extend_retention(repo, artifact, days)
+        kept.append(f"{artifact.get('name')}={artifact.get('id')}")
+    return kept
 
 
 def _report(channel: str, lines: list[str]) -> None:
@@ -173,7 +196,7 @@ def restore(repo: str, channel: str, secret_name: str) -> int:
         _report(channel, ["secret_stored=no", f"reason={type(exc).__name__}: {exc}"])
         print(f"::warning::{exc}")
         return 1
-    _extend_retention(repo, artifact)
+    extend_retention(repo, artifact)
     _report(
         channel,
         [
@@ -211,6 +234,9 @@ def main(argv: list[str] | None = None) -> int:
     restorer.add_argument("--channel", required=True, help="channel to restore")
     restorer.add_argument("--name", default="", help="name of the secret")
 
+    keeper = sub.add_parser("keep", help="keep the token artifacts alive")
+    keeper.add_argument("--days", type=int, default=90, help="how long they are kept")
+
     args = parser.parse_args(argv)
     if not args.repo:
         raise SystemExit("No repository given. Use --repo owner/name or set REPO.")
@@ -221,6 +247,11 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("The value is empty, so there is nothing to store.")
         store(args.repo, args.name, value)
         print(f"The secret {args.name} now carries the new value.")
+        return 0
+
+    if args.command == "keep":
+        kept = extend_all_retention(args.repo, args.days)
+        print(f"{len(kept)} token artifact(s) are kept for {args.days} days.")
         return 0
 
     secret_name = args.name
