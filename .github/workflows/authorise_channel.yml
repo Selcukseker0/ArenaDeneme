@@ -145,7 +145,13 @@ jobs:
         run: |
           set -uo pipefail
           if [ -z "${GH_PAT:-}" ]; then
-            echo "There is no token with the rights to read the secrets."
+            # The reason is written down, so the state of the secret can be
+            # read from the repository instead of from the run log.
+            {
+              echo "secret_stored=no"
+              echo "reason=no token with the rights to write the secrets (GH_PAT)"
+            } > "authorise_stored_${CHANNEL}.txt"
+            echo "There is no token with the rights to write the secrets."
             exit 0
           fi
           python scripts/secret_store.py restore --repo "$REPO" --channel "$CHANNEL"
