@@ -418,13 +418,17 @@ def main() -> int:
 
     repo = os.environ.get("REPO", "")
     updated_secret = False
+    secret_error = ""
     if os.environ.get("GH_PAT"):
         try:
             write_secret(repo, secret_name, json.dumps(payload, indent=2))
             updated_secret = True
             print(f"Secret {secret_name} now carries the manage scope.")
         except Exception as exc:  # noqa: BLE001
+            secret_error = f"{type(exc).__name__}: {exc}"
             print(f"::warning::Could not update the secret {secret_name}: {exc}")
+    elif not os.environ.get("GH_TOKEN"):
+        secret_error = "neither GH_PAT nor GH_TOKEN is set"
     if not updated_secret:
         print(
             f"::warning::{secret_name} was not updated (the workflow token "
@@ -443,6 +447,10 @@ def main() -> int:
         f"actual_channel={actual_channel}",
         f"scopes={','.join(granted)}",
         f"secret_updated={'yes' if updated_secret else 'no'}",
+        # A token without a refresh token dies in an hour, so the report
+        # has to say whether there is one.
+        f"refresh_token={'present' if payload.get('refresh_token') else 'absent'}",
+        f"secret_error={secret_error}",
         "next=download the artifact and publish it, if secret_updated=no",
     ]
     Path(f"authorise_status_{channel}.txt").write_text(

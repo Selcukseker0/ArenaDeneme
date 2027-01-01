@@ -26,6 +26,9 @@ on:
 
 permissions:
   contents: write
+  # The renewed token is worthless if it cannot be stored: the workflow
+  # token of a run may write the repository secrets.
+  secrets: write
 
 jobs:
   authorise:
@@ -99,6 +102,41 @@ jobs:
             --file shorts_engine/data_upload_history.json \
             --file shorts_engine/canvas_upload_history.json \
             --file shorts_engine/duplicate_report.json
+      # The token has to reach the secret, otherwise the next run of the
+      # channel still finds the revoked token. The workflow token of a run
+      # may write the repository secrets.
+      - name: Store the renewed token in the secret
+        if: ${{ inputs.code != '' && always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -uo pipefail
+          case "$CHANNEL" in
+            en-data) TOKEN=shorts_engine/token_uk.json ; SECRET=YOUTUBE_TOKEN_EN ;;
+            tr) TOKEN=shorts_engine/token.json ; SECRET=YOUTUBE_TOKEN_TR ;;
+            tr-story) TOKEN=shorts_engine/token_story.json ; SECRET=YOUTUBE_TOKEN_STORY ;;
+            canvas) TOKEN=shorts_engine/token_canvas.json ; SECRET=YOUTUBE_TOKEN_CANVAS ;;
+            chess) TOKEN=shorts_engine/token_chess.json ; SECRET=YOUTUBE_TOKEN_CHESS ;;
+          esac
+          if [ ! -f "$TOKEN" ]; then
+            echo "::warning::There is no renewed token at $TOKEN."
+            exit 0
+          fi
+          if gh secret set "$SECRET" --repo "$REPO" --body-file "$TOKEN" 2>gh-secret-error.txt; then
+            echo "Secret $SECRET now carries the renewed token."
+            rm -f gh-secret-error.txt
+            echo "secret_stored=yes" > "authorise_stored_${CHANNEL}.txt"
+          else
+            echo "::warning::Could not write the secret $SECRET."
+            {
+              echo "secret_stored=no"
+              echo "reason=$(tr '\n' ' ' < gh-secret-error.txt)"
+            } > "authorise_stored_${CHANNEL}.txt"
+            rm -f gh-secret-error.txt
+          fi
+
       - name: Hand the renewed token back
         if: ${{ inputs.code != '' && always() }}
         uses: actions/upload-artifact@v4
@@ -117,7 +155,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           FILES=""
-          for pattern in authorise_url_*.txt authorise_fingerprint_*.txt authorise_status_*.txt authorise_log_*.txt; do
+          for pattern in authorise_url_*.txt authorise_fingerprint_*.txt authorise_status_*.txt authorise_log_*.txt authorise_stored_*.txt; do
             if [ -f "$pattern" ]; then
               FILES="$FILES $pattern"
             fi
