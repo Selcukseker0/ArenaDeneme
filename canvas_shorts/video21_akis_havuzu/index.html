@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Akış Havuzu</title>
+  <style>html,body{margin:0;background:#05070f;overflow:hidden}canvas{display:block;width:720px;height:1280}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=26;
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'42',10)>>>0)||42;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  // Water falls from a pipe into a bowl. The level in the bowl rises,
+  // and the surface of the water moves in small waves. When the bowl
+  // is full the water spills over the edge and falls down the side.
+  const BOWL_X=W/2, BOWL_TOP=560, BOWL_BOTTOM=H-150, BOWL_W=460, BOWL_H=BOWL_BOTTOM-BOWL_TOP;
+  const PIPE_X=W/2, PIPE_TOP=90;
+  const GRAV=1500;
+  let level=0;            // how full the bowl is, 0..1
+  let overflow=0;         // how much water is running over the edge
+  const drops=[];         // the falling water
+  const waves=[];         // the surface
+  const splash=[];
+  let t=0, lastTick=-10, lastSplash=-10;
+  window.__AUDIO_EVENTS=[];
+  window.__ANSWER_CONTRACT__=null;
+
+  function emitDrop(){
+    drops.push({x:PIPE_X+(rand()-0.5)*10,y:PIPE_TOP+70,vx:(rand()-0.5)*40,vy:120,r:4+rand()*4});
+  }
+  function splashAt(x,y,power){
+    if(t-lastSplash<0.2) return;
+    lastSplash=t;
+    window.__AUDIO_EVENTS.push({t,type:'tick'});
+    for(let i=0;i<Math.round(power*8);i++){
+      const a=-Math.PI/2+(rand()-0.5)*1.6, sp=60+rand()*220*power;
+      splash.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.55});
+    }
+  }
+
+  function step(){
+    t+=DT;
+    // ---- the water ------------------------------------------------------
+    // The pipe lets out water all the time.
+    if(rand()<0.85) emitDrop();
+    for(let i=drops.length-1;i>=0;i--){
+      const d=drops[i];
+      d.vy+=GRAV*DT; d.x+=d.vx*DT; d.y+=d.vy*DT;
+      const surfaceY=BOWL_TOP+BOWL_H*(1-level);
+      if(d.y>=surfaceY&&d.x>BOWL_X-BOWL_W/2+16&&d.x<BOWL_X+BOWL_W/2-16){
+        drops.splice(i,1);
+        level=Math.min(1,level+0.0016);
+        splashAt(d.x,surfaceY,0.7);
+      } else if(d.y>H+40){
+        drops.splice(i,1);
+      }
+    }
+    // The bowl fills up and then the water runs over the edge.
+    if(level>=1){
+      overflow=Math.min(1,overflow+DT*0.6);
+    }
+    const surfaceY=BOWL_TOP+BOWL_H*(1-level);
+    if(overflow>0){
+      for(let i=0;i<3;i++){
+        splash.push({x:BOWL_X+BOWL_W/2+(rand()-0.5)*6,y:surfaceY,vx:40+rand()*50,vy:30+rand()*60,life:1.4});
+      }
+      level=Math.max(0.86,level-DT*0.05);
+    }
+    // The surface of the water is made of small waves.
+    waves.length=0;
+    for(let i=0;i<=36;i++){
+      const x=BOWL_X-BOWL_W/2+16+(BOWL_W-32)*(i/36);
+      const amp=overflow>0?7:4;
+      const y=surfaceY+Math.sin(i*0.6+t*3.2)*amp+Math.sin(i*0.23-t*2.1)*amp*0.6;
+      waves.push({x,y});
+    }
+    for(let i=splash.length-1;i>=0;i--){
+      const s=splash[i];
+      s.x+=s.vx*DT; s.y+=s.vy*DT; s.vy+=GRAV*0.7*DT; s.life-=DT;
+      if(s.life<=0) splash.splice(i,1);
+    }
+    // The pipe drips on its own too, at a steady sound.
+    if(t-lastTick>0.22){ lastTick=t; }
+
+    // ---- the picture ----------------------------------------------------
+    ctx.fillStyle='#05070f'; ctx.fillRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(W/2,420,50,W/2,420,700);
+    bg.addColorStop(0,'rgba(56,189,248,0.16)');
+    bg.addColorStop(1,'transparent');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+    // The pipe.
+    ctx.fillStyle='#334155';
+    ctx.fillRect(PIPE_X-26,PIPE_TOP,52,90);
+    ctx.fillStyle='#475569';
+    ctx.fillRect(PIPE_X-30,PIPE_TOP,60,14);
+    ctx.fillStyle='#64748b';
+    ctx.fillRect(PIPE_X-26,PIPE_TOP+76,52,8);
+    // The shine on the pipe.
+    ctx.fillStyle='rgba(255,255,255,0.10)';
+    ctx.fillRect(PIPE_X-18,PIPE_TOP+16,8,60);
+
+    // The bowl.
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(BOWL_X-BOWL_W/2,BOWL_TOP);
+    ctx.lineTo(BOWL_X+BOWL_W/2,BOWL_TOP);
+    ctx.lineTo(BOWL_X+BOWL_W/2-26,BOWL_BOTTOM);
+    ctx.quadraticCurveTo(BOWL_X,BOWL_BOTTOM+46,BOWL_X-BOWL_W/2+26,BOWL_BOTTOM);
+    ctx.closePath();
+    ctx.clip();
+    // The water in the bowl.
+    if(level>0.001){
+      const wg=ctx.createLinearGradient(0,surfaceY,0,BOWL_BOTTOM+40);
+      wg.addColorStop(0,'rgba(56,189,248,0.85)');
+      wg.addColorStop(0.5,'rgba(14,116,144,0.9)');
+      wg.addColorStop(1,'rgba(8,51,80,0.95)');
+      ctx.fillStyle=wg;
+      ctx.beginPath();
+      ctx.moveTo(BOWL_X-BOWL_W/2-10,surfaceY+20);
+      for(const w of waves) ctx.lineTo(w.x,w.y);
+      ctx.lineTo(BOWL_X+BOWL_W/2+10,surfaceY+20);
+      ctx.closePath(); ctx.fill();
+      // The surface line.
+      ctx.strokeStyle='rgba(186,230,253,0.85)'; ctx.lineWidth=3;
+      ctx.beginPath();
+      waves.forEach((w,i)=>i?ctx.lineTo(w.x,w.y):ctx.moveTo(w.x,w.y));
+      ctx.stroke();
+      // The light on the water.
+      ctx.fillStyle='rgba(255,255,255,0.10)';
+      ctx.fillRect(BOWL_X-BOWL_W/2+30,surfaceY+18,70,7);
+    }
+    ctx.restore();
+    // The rim of the bowl.
+    ctx.strokeStyle='#94a3b8'; ctx.lineWidth=8; ctx.lineJoin='round';
+    ctx.beginPath();
+    ctx.moveTo(BOWL_X-BOWL_W/2,BOWL_TOP);
+    ctx.lineTo(BOWL_X+BOWL_W/2,BOWL_TOP);
+    ctx.stroke();
+    ctx.strokeStyle='#64748b'; ctx.lineWidth=6;
+    ctx.beginPath();
+    ctx.moveTo(BOWL_X-BOWL_W/2,BOWL_TOP);
+    ctx.lineTo(BOWL_X-BOWL_W/2+26,BOWL_BOTTOM);
+    ctx.quadraticCurveTo(BOWL_X,BOWL_BOTTOM+46,BOWL_X+BOWL_W/2-26,BOWL_BOTTOM);
+    ctx.lineTo(BOWL_X+BOWL_W/2,BOWL_TOP);
+    ctx.stroke();
+
+    // The falling drops.
+    ctx.fillStyle='rgba(125,211,252,0.92)';
+    for(const d of drops){
+      ctx.beginPath(); ctx.ellipse(d.x,d.y,d.r,d.r*1.5,0,0,Math.PI*2); ctx.fill();
+    }
+    // The splash.
+    for(const s of splash){
+      ctx.globalAlpha=Math.max(0,s.life/0.6);
+      ctx.fillStyle='rgba(186,230,253,0.9)';
+      ctx.beginPath(); ctx.arc(s.x,s.y,3,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    // ---- captions -------------------------------------------------------
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 46px system-ui,sans-serif';
+    ctx.fillText('AKIŞ HAVUZU',W/2,146);
+    ctx.fillStyle='#38bdf8'; ctx.font='bold 24px system-ui,sans-serif';
+    ctx.fillText('SU KADEDİ YÜKSELİYOR',W/2,190);
+    ctx.fillStyle='#94a3b8'; ctx.font='bold 30px system-ui,sans-serif';
+    ctx.fillText(`DOLULUK: %${Math.round(level*100)}`,W/2,H-92);
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 34px system-ui,sans-serif';
+    ctx.fillText(overflow>0?'TAŞTI!':'KABINA SIĞAR MI?',W/2,H-48);
+    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,H-30,W-140,10);
+    ctx.fillStyle='#38bdf8'; ctx.fillRect(70,H-30,(W-140)*Math.min(1,t/TOTAL_S),10);
+  }
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>

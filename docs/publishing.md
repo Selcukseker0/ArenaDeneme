@@ -96,3 +96,55 @@ Ayni icerik iki kez yuklendiyse `cleanup_duplicates.yml` toplulugu
 toplar. Her topluluktan **en cok izlenen** kopya public kalir, digerleri
 `private` yapilir (geri alinabilir). Ayrica `duplicate_report.json`
 dosyasina ne yapildigi yazilir.
+
+## Canvas kalite kapisi
+
+Canvas kanalindaki her video bir sayfa JavaScript'tir: cizim kod ile
+yapilir. Bu hem kanalin iyi olmasini saglar, hem de bir hatayi gormeyi
+zorlastirir. Bir bulmacanin cevabi topun rengiyle eslesmiyorsa, ya da
+bir "bolunen" hucre gercekten bolunmuyorsa, kaynak kodda bir sey
+gunlugu anlatmaz; video yayindan sonra da geri alinamaz.
+
+Bu yuzden her cizim, render'dan **once** calistirilir ve ne yaptigi
+okunur. Denetleyici `shorts_engine/canvas_qc.py`, calistirma araci
+`canvas_shorts/audit.js` (Node). Denetlenenler:
+
+| Kontrol | Kural |
+|---|---|
+| Sure | 20–45 saniye |
+| Hareket | En az 200 px/s gorsel hareket, en az 2 hareketli sekil/s |
+| Ses | En az bir ses olayi; 0.10 s'den uzun sesler ustu uste binemez (`tick` serbest) |
+| Metin yogunlugu | Yazilar resmin %18'inden fazla kaplayamaz, ayni anda 150 karakteri gecemez |
+| Metin konumu | Her satir 720x1280 icinde olmali |
+| Cevap–renk | Cevap metni, sozlesme renginde ve ayni renk bir sekil ekranda olmali |
+| Hikaye | Cizim kodunda sahne listesi veya karakter cizen fonksiyon olmamali |
+
+Yorumlar kodun disinda tutulur: bir cizimde "caption" kelimesi yalnizca
+bir yorumda gecse, cizim yine de animasyondur. Yalnizca kod okunur.
+
+Kapidan gecemeyen cizim yayinlanmaz. Ancak kanal sessiz kalmaz: siradaki
+cizim denetlenir ve kuyruktaki hicbir cizim gecemiyorsa ancak o zaman
+run basarisiz sayilir. Ayni denetim `daily_canvas_shorts.yml` icinde
+ayri bir adim olarak da calisir, boylece hata yuklenmeden once gorulur.
+
+Denetimi elle calistirmak icin:
+
+```
+python -m shorts_engine.canvas_qc --all
+```
+
+## Canvas'ta eski fizik duyusuna donus
+
+Kanalin yeni cizimleri metin agirlikli bulmacalara kaymisti ve
+izlenebilirligi dustu. Eski, memnun edici fizik duyusu geri getirildi:
+
+- `video19_birlesen_toplar` — kucuk toplar birbirine degince birlese
+  birlese tek dev bir top kalir.
+- `video20_carpisma_zinciri` — bir top birakiliyor, sirayla dokuz topu
+  deviriyor.
+- `video21_akis_havuzu` — borudan akan su kabi dolduruyor ve tasiriyor.
+
+Bunlarin hepsi gercek fiziği hesaplar (yercekimi, carpisma, birlestirme)
+ve kendi sesleri vardir. Yayinlanmis, bozuk surumleri olan `video11` ve
+`video12` cizimleri de duzeltildi; duzeltilmis surumler yeni seed'lerle
+kuyruga alindi, boylece ayni cizim yeniden yayinlanir.

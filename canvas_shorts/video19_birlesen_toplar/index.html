@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><title>Birleşen Toplar</title>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280}</style>
+</head>
+<body>
+<canvas id="c" width="720" height="1280"></canvas>
+<script>
+(() => {
+  const W=720,H=1280,DT=1/60,TOTAL_S=24;
+  const params=new URLSearchParams(location.search);
+  let seed=(parseInt(params.get('seed')||'42',10)>>>0)||42;
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+  const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+  // Small balls drift through a jar. When two of them touch they melt
+  // into one bigger ball, and the bigger ball goes on its way. The
+  // viewer watches one slow, heavy thing grow out of a lot of small
+  // ones.
+  const COUNT=26;
+  const PALETTE=['#f43f5e','#fb923c','#fbbf24','#a3e635','#22d3ee','#818cf8','#f472b6'];
+  let balls=[];
+  for(let i=0;i<COUNT;i++){
+    balls.push({
+      x:60+rand()*(W-120), y:120+rand()*(H-320),
+      vx:(rand()-0.5)*110, vy:(rand()-0.5)*110,
+      r:13+rand()*11, color:PALETTE[Math.floor(rand()*PALETTE.length)],
+    });
+  }
+  const FLOOR=H-150, WALL=44;
+  let merges=0, t=0, lastDing=-10;
+  const rings=[];
+  window.__AUDIO_EVENTS=[];
+  window.__ANSWER_CONTRACT__=null;
+
+  // Two dings that start at the same moment sound like one long hiss
+  // instead of two notes, so a note waits for the one before it.
+  function ding(at){
+    if(at-lastDing<0.32) return;
+    lastDing=at;
+    window.__AUDIO_EVENTS.push({t:at,type:'ding'});
+  }
+
+  function step(){
+    t+=DT;
+    // ---- the balls -----------------------------------------------------
+    for(const b of balls){
+      b.x+=b.vx*DT; b.y+=b.vy*DT;
+      // A gentle pull towards the middle, so the balls gather instead
+      // of drifting off to the edges.
+      b.vx+=(W/2-b.x)*0.16*DT;
+      b.vy+=(H*0.46-b.y)*0.16*DT;
+      b.vx*=0.998; b.vy*=0.998;
+      if(b.x<b.r+WALL){b.x=b.r+WALL;b.vx=Math.abs(b.vx)*0.9;}
+      if(b.x>W-b.r-WALL){b.x=W-b.r-WALL;b.vx=-Math.abs(b.vx)*0.9;}
+      if(b.y<b.r+110){b.y=b.r+110;b.vy=Math.abs(b.vy)*0.9;}
+      if(b.y>FLOOR-b.r){b.y=FLOOR-b.r;b.vy=-Math.abs(b.vy)*0.86;}
+    }
+    // Two balls that touch melt into one. The bigger one takes the
+    // middle of the two, so the mass of both is in the right place.
+    for(let i=0;i<balls.length;i++){
+      for(let j=i+1;j<balls.length;j++){
+        const a=balls[i], b=balls[j];
+        const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy);
+        const touch=a.r+b.r;
+        if(d<touch&&d>0.01){
+          const nx=dx/d, ny=dy/d, overlap=(touch-d)/2;
+          a.x-=nx*overlap; a.y-=ny*overlap;
+          b.x+=nx*overlap; b.y+=ny*overlap;
+          // The smaller one is swallowed by the bigger one.
+          const keep=a.r>=b.r?a:b, gone=a.r>=b.r?b:a;
+          keep.x=(a.x+b.x)/2; keep.y=(a.y+b.y)/2;
+          keep.r=Math.min(96,Math.sqrt(a.r*a.r+b.r*b.r));
+          keep.vx=(a.vx*b.r+b.vx*a.r)/(a.r+b.r);
+          keep.vy=(a.vy*b.r+b.vy*a.r)/(a.r+b.r);
+          keep.color=gone.color;
+          balls.splice(balls.indexOf(gone),1);
+          merges++;
+          ding(t);
+          // The ring that comes out of the join.
+          rings.push({x:keep.x,y:keep.y,r:keep.r*0.6,life:1,color:keep.color});
+          break;
+        }
+      }
+    }
+    for(let i=rings.length-1;i>=0;i--){
+      const r=rings[i];
+      r.r+=220*DT; r.life-=DT*1.6;
+      if(r.life<=0) rings.splice(i,1);
+    }
+
+    // ---- the picture ----------------------------------------------------
+    ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(W/2,H*0.42,40,W/2,H*0.42,620);
+    bg.addColorStop(0,'rgba(129,140,248,0.18)');
+    bg.addColorStop(0.6,'rgba(34,211,238,0.06)');
+    bg.addColorStop(1,'transparent');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    // The jar the balls are in.
+    ctx.strokeStyle='rgba(148,163,184,0.28)'; ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.moveTo(WALL,110); ctx.lineTo(WALL,FLOOR); ctx.lineTo(W-WALL,FLOOR); ctx.lineTo(W-WALL,110);
+    ctx.stroke();
+    ctx.strokeStyle='rgba(148,163,184,0.16)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(WALL-14,FLOOR); ctx.lineTo(W-WALL+14,FLOOR); ctx.stroke();
+
+    for(const r of rings){
+      ctx.globalAlpha=Math.max(0,r.life)*0.6;
+      ctx.strokeStyle=r.color; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+
+    for(const b of balls){
+      const g=ctx.createRadialGradient(b.x-b.r*0.35,b.y-b.r*0.4,b.r*0.12,b.x,b.y,b.r);
+      g.addColorStop(0,'#ffffff');
+      g.addColorStop(0.24,b.color);
+      g.addColorStop(1,'rgba(0,0,0,0.5)');
+      ctx.save();
+      ctx.shadowColor=b.color; ctx.shadowBlur=16;
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+    // The biggest ball gets a number, so the viewer can say how far it
+    // got by the end.
+    let big=balls[0];
+    for(const b of balls) if(b.r>big.r) big=b;
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
+    ctx.fillText('BİRLEŞEN TOPLAR',W/2,80);
+    ctx.fillStyle='#818cf8'; ctx.font='bold 24px system-ui,sans-serif';
+    ctx.fillText('KÜÇÜK OLAN BÜYÜYOR',W/2,124);
+    ctx.fillStyle='#94a3b8'; ctx.font='bold 28px system-ui,sans-serif';
+    ctx.fillText(`${merges} BİRLEŞME`,W/2,H-104);
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 40px system-ui,sans-serif';
+    ctx.fillText(`EN BÜYÜK: ${Math.round(big.r)}`,W/2,H-56);
+    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,H-32,W-140,10);
+    ctx.fillStyle='#818cf8'; ctx.fillRect(70,H-32,(W-140)*Math.min(1,t/TOTAL_S),10);
+  }
+  window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
+})();
+</script>
+</body>
+</html>

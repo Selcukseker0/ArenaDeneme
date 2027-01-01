@@ -56,6 +56,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
 
+      - name: Check every canvas drawing
+        # The drawings are read before anything is rendered. A canvas
+        # short is code, and a mistake in the code - a riddle whose
+        # answer is painted in the colour of the wrong ball, a machine
+        # that never divides its cell, a sound asked for on every frame
+        # of a reveal - cannot be seen in the source and cannot be
+        # taken back once the video is on the channel.
+        run: |
+          python -m shorts_engine.canvas_qc --all
+
       - name: Render & upload next canvas animation
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

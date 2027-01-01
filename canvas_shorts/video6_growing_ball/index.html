@@ -12,6 +12,7 @@
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
   window.__AUDIO_EVENTS=[];
   let bx=CX-40,by=CY-80,bvx=240,bvy=160,br=16,bounces=0,t=0;
+  let lastBounceAt=-1;
   function step(){
     t+=DT;
     bvy+=520*DT; bx+=bvx*DT; by+=bvy*DT;
@@ -22,7 +23,16 @@
       bx=CX+nx*Math.max(0,ARENA_R-br); by=CY+ny*Math.max(0,ARENA_R-br);
       bounces++; br=Math.min(ARENA_R-2,br+5.5);
       bvx*=1.03; bvy*=1.03;
-      window.__AUDIO_EVENTS.push({t,type:br>=ARENA_R-4?'boom':'tick'});
+      // Once the ball is as big as the arena it cannot fit inside it
+      // any more, and it touched the wall on every frame. That asked
+      // for the same long sound a hundred times in a row, which came
+      // out as a hiss. A bounce is one event, and the boom lasts half
+      // a second, so the next one waits for the first to die out.
+      const len=(br>=ARENA_R-4)?0.55:0.03;
+      if(t-lastBounceAt>len){
+        lastBounceAt=t;
+        window.__AUDIO_EVENTS.push({t,type:br>=ARENA_R-4?'boom':'tick'});
+      }
     }
     ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
     ctx.textAlign='center'; ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';

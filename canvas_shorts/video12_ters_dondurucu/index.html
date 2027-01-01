@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" /><title>Ters Döndürücü</title>
-  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280}</style>
 </head>
 <body>
 <canvas id="c" width="720" height="1280"></canvas>
@@ -15,64 +15,143 @@
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
   const RINGS=5;
   const RING_COLORS=['#f43f5e','#fb923c','#fbbf24','#4ade80','#38bdf8'];
-  // Every ring turns the other way, so the balls inside them go
-  // round and round without ever leaving their lane.
+  const CX=W/2, CY=560;
+  // Every ring turns the other way. The balls inside them go round and
+  // round, and when the ring they are on runs out of road the ball
+  // drops out of it. That is the question the video asks: which ball
+  // falls first.
   const balls=[];
   for(let r=0;r<RINGS;r++){
     const count=3+Math.floor(rand()*4);
-    const radius=70+r*52;
+    const radius=78+r*54;
     const dir=r%2===0?1:-1;
     for(let i=0;i<count;i++){
       const a=(i/count)*Math.PI*2+rand()*0.6;
-      balls.push({r,a,sp:(0.55+rand()*0.45)*dir,off:rand()*Math.PI*2});
+      balls.push({r,a,sp:(0.55+rand()*0.45)*dir,off:rand()*Math.PI*2,fall:0,vy:0,x:0,y:0,alive:true,landed:false});
     }
   }
+  // Each ball gets a moment in the sun. The order is shuffled with the
+  // seed, so two runs of the same video do not ask the same question.
+  const order=balls.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  // The balls leave one by one, starting at t=6s, one every 1.15s.
+  const FIRST_DROP=6.0, DROP_EVERY=1.15;
+  let dropped=0;
+  const groundY=1180;
+  const splash=[];
   let t=0;
   window.__AUDIO_EVENTS=[];
+  window.__ANSWER_CONTRACT__=null;
+
   function step(){
     t+=DT;
+    // A ring that has lost a ball is drawn broken, so the viewer can
+    // see which road the ball took.
+    const due=Math.min(balls.length,Math.max(0,Math.floor((t-FIRST_DROP)/DROP_EVERY)+1));
+    for(let k=dropped;k<due;k++){
+      const b=balls[order[k]];
+      b.alive=false;
+      window.__AUDIO_EVENTS.push({t,type:'whoosh'});
+    }
+    if(due>dropped) dropped=due;
+
+    // ---- simulation -----------------------------------------------------
+    for(let k=0;k<balls.length;k++){
+      const b=balls[k];
+      if(!b.alive){
+        // Falling: gravity takes over and the ball lands on the ground.
+        // Once it has landed it stays there, so the sound of the landing
+        // is heard once and not on every frame of the rest of the video.
+        if(!b.landed){
+          b.vy+=1500*DT; b.y+=b.vy*DT;
+          b.x+=Math.sin(t*4+k)*40*DT;
+          if(b.y>=groundY){
+            b.y=groundY; b.vy=0; b.landed=true;
+            window.__AUDIO_EVENTS.push({t,type:'boom'});
+            for(let s=0;s<18;s++){
+              const a=-Math.PI/2+(rand()-0.5)*2.4, sp=90+rand()*260;
+              splash.push({x:b.x,y:groundY,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.6});
+            }
+          }
+        }
+        continue;
+      }
+      b.a+=b.sp*DT*0.9;
+      const radius=78+b.r*54;
+      b.x=CX+Math.cos(b.a+b.off)*radius;
+      b.y=CY+Math.sin(b.a+b.off)*radius;
+    }
+    for(let i=splash.length-1;i>=0;i--){
+      const s=splash[i];
+      s.x+=s.vx*DT; s.y+=s.vy*DT; s.vy+=900*DT; s.life-=DT;
+      if(s.life<=0) splash.splice(i,1);
+    }
+
+    // ---- picture --------------------------------------------------------
     ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
-    const bg=ctx.createRadialGradient(W/2,640,30,W/2,640,560);
-    bg.addColorStop(0,'rgba(168,85,247,0.18)'); bg.addColorStop(1,'transparent');
+    const bg=ctx.createRadialGradient(CX,CY,30,CX,CY,600);
+    bg.addColorStop(0,'rgba(168,85,247,0.20)');
+    bg.addColorStop(0.6,'rgba(56,189,248,0.08)');
+    bg.addColorStop(1,'transparent');
     ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
     ctx.textAlign='center';
-    ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
-    ctx.fillText('TERS DÖNDÜRÜCÜ',W/2,120);
+    ctx.fillStyle='#f8fafc'; ctx.font='bold 46px system-ui,sans-serif';
+    ctx.fillText('TERS DÖNDÜRÜCÜ',CX,120);
     ctx.fillStyle='#c084fc'; ctx.font='bold 24px system-ui,sans-serif';
-    ctx.fillText('HANGİ TOP DIŞARI ÇIKAR?',W/2,168);
-    const cx=W/2, cy=660;
-    for(let r=RINGS;r>=1;r--){
-      const radius=70+(r-1)*52;
-      ctx.strokeStyle=RING_COLORS[(r-1)%RING_COLORS.length]+'88';
-      ctx.lineWidth=6; ctx.beginPath(); ctx.arc(cx,cy,radius,0,Math.PI*2); ctx.stroke();
+    ctx.fillText('HANGİ TOP İLK DÜŞER?',CX,166);
+
+    // The rings, innermost last so the small ones sit on top.
+    for(let r=RINGS-1;r>=0;r--){
+      const radius=78+r*54;
+      const dir=r%2===0?1:-1;
+      const broken=balls.some(b=>b.r===r&&!b.alive);
+      ctx.strokeStyle=RING_COLORS[r]+(broken?'33':'88');
+      ctx.lineWidth=broken?4:6;
+      ctx.setLineDash(broken?[12,12]:[]);
+      ctx.beginPath(); ctx.arc(CX,CY,radius,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
       // The arrow on the ring shows which way that ring turns.
-      const dir=(r-1)%2===0?1:-1;
       const aa=dir>0?0:Math.PI;
-      const ax=cx+Math.cos(aa)*radius, ay=cy+Math.sin(aa)*radius;
-      ctx.save(); ctx.translate(ax,ay); ctx.rotate(dir>0?0:Math.PI);
-      ctx.fillStyle=RING_COLORS[(r-1)%RING_COLORS.length];
+      const ax=CX+Math.cos(aa)*radius, ay=CY+Math.sin(aa)*radius;
+      ctx.save(); ctx.translate(ax,ay); ctx.rotate(dir>0?Math.PI/2:-Math.PI/2);
+      ctx.fillStyle=RING_COLORS[r];
       ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(-10,-10); ctx.lineTo(-10,10); ctx.closePath(); ctx.fill();
       ctx.restore();
     }
+    // The balls, drawn on top of their ring.
     for(const b of balls){
-      const radius=70+b.r*52;
-      b.a+=b.sp*DT*0.9;
-      const x=cx+Math.cos(b.a+b.off)*radius;
-      const y=cy+Math.sin(b.a+b.off)*radius;
       const pulse=1+Math.sin(t*6+b.off)*0.08;
-      ctx.save(); ctx.shadowColor='#f8fafc'; ctx.shadowBlur=14;
-      ctx.fillStyle=RING_COLORS[b.r%RING_COLORS.length];
-      ctx.beginPath(); ctx.arc(x,y,15*pulse,0,Math.PI*2); ctx.fill();
+      const r=b.alive?15*pulse:15;
+      ctx.save(); ctx.shadowColor=RING_COLORS[b.r]; ctx.shadowBlur=16;
+      const g=ctx.createRadialGradient(b.x-r*0.35,b.y-r*0.4,r*0.15,b.x,b.y,r);
+      g.addColorStop(0,'#ffffff');
+      g.addColorStop(0.25,RING_COLORS[b.r]);
+      g.addColorStop(1,'rgba(0,0,0,0.55)');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.arc(b.x,b.y,r,0,Math.PI*2); ctx.fill();
       ctx.restore();
     }
-    ctx.fillStyle='#94a3b8'; ctx.font='bold 28px system-ui,sans-serif';
-    ctx.fillText('SIRADAKİ TURLAR',W/2,1010);
+    for(const s of splash){
+      ctx.globalAlpha=Math.max(0,s.life/0.6);
+      ctx.fillStyle='#e2e8f0';
+      ctx.beginPath(); ctx.arc(s.x,s.y,3,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+
+    // The ground the balls land on.
+    ctx.strokeStyle='rgba(148,163,184,0.5)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(60,groundY); ctx.lineTo(W-60,groundY); ctx.stroke();
+
+    // ---- captions -------------------------------------------------------
+    ctx.fillStyle='#94a3b8'; ctx.font='bold 26px system-ui,sans-serif';
+    ctx.fillText('DÜŞEN TOP',CX,1000);
+    const fallen=balls.filter(b=>!b.alive).length;
     ctx.fillStyle='#f8fafc'; ctx.font='bold 40px system-ui,sans-serif';
-    ctx.fillText('BİRİ DIŞARI ÇIKIYOR',W/2,1070);
-    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1140,W-140,12);
-    ctx.fillStyle='#c084fc'; ctx.fillRect(70,1140,(W-140)*Math.min(1,t/TOTAL_S),12);
+    ctx.fillText(`${fallen} / ${balls.length}`,CX,1054);
+    ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1120,W-140,12);
+    ctx.fillStyle='#c084fc'; ctx.fillRect(70,1120,(W-140)*Math.min(1,t/TOTAL_S),12);
     ctx.fillStyle='#64748b'; ctx.font='bold 22px system-ui,sans-serif';
-    ctx.fillText('HANGİSİ ÖNCE DÜŞER?',W/2,1215);
+    ctx.fillText('İLK DÜŞEN TOP KAÇ NUMARA?',CX,1196);
   }
   window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 })();

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 import subprocess
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -17,6 +18,7 @@ from typing import Any
 
 from shorts_engine.services.history_records import merge_with_remote
 from shorts_engine.config import load_settings
+from shorts_engine.canvas_qc import check_drawing
 from shorts_engine.services.notifier import send_telegram_upload_alert
 from shorts_engine.services.youtube_client import upload_video
 
@@ -40,14 +42,28 @@ CANVAS_QUEUE: list[dict[str, Any]] = [
     {"kind": "simulation", "folder": "video5_polyrhythm", "seed": 88, "title": "Hipnotik Sarkaç Dalgası (Kulaklıkla İzle) #shorts", "desc": "16 sarkaç kusursuz uyuma nasıl giriyor?\n\n#shorts #asmr #polyrhythm #satisfying"},
     {"kind": "simulation", "folder": "video6_growing_ball", "seed": 512, "title": "Top Her Çarpmada Büyürse Ne Olur? #shorts", "desc": "Çember ne kadar dayanabilecek?\n\n#shorts #physics #simulation #satisfying"},
     # --- Batch 3 (Yeni Animasyonlar) ---
-    {"kind": "puzzle", "folder": "video11_bilmece_topu", "seed": 42, "title": "Bilmece Topu: 6 Top, 6 Cevap! #shorts", "desc": "Her top bir ipucu veriyor. Hangi rengi seçeceksin? Cevabını yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
-    {"kind": "puzzle", "folder": "video11_bilmece_topu", "seed": 777, "title": "Bilmece Topu: Bu Sefer 6 Farklı İpucu! #shorts", "desc": "Sıralama değişti. Bu kez daha zor! Kaç tanesini bilirsin?\n\n#shorts #bulmaca #quiz #challenge"},
-    {"kind": "puzzle", "folder": "video12_ters_dondurucu", "seed": 108, "title": "Ters Döndürücü: En Son Kim Düşer? #shorts", "desc": "Halkalar ters yönde dönüyor. Top ilk nerede yere düşer? Yorumlara yaz!\n\n#shorts #bulmaca #simulation #challenge"},
-    {"kind": "puzzle", "folder": "video12_ters_dondurucu", "seed": 404, "title": "Ters Döndürücü #2: Halkalar Karıştı! #shorts", "desc": "Bu sefer halkalar farklı hızda dönüyor. Sonucu tahmin edebilir misin?\n\n#shorts #bulmaca #simulation #challenge"},
+    # Bu iki çizimin seed'leri degistirildi. Daha once yayinlanan
+    # surumlerinde bilmecenin cevabi topun rengiyle tutmuyordu ve
+    # dondurucu toplari yorungeden hic cikmiyordu; o surumler kanala
+    # coktan yuklendi, duzeltilmis surumler yeni seed'lerle yayinlanir.
+    {"kind": "puzzle", "folder": "video11_bilmece_topu", "seed": 314, "title": "Bilmece Topu: 6 Top, 6 Cevap! #shorts", "desc": "Her top bir ipucu veriyor. Hangi rengi seçeceksin? Cevabını yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
+    {"kind": "puzzle", "folder": "video11_bilmece_topu", "seed": 555, "title": "Bilmece Topu: Bu Sefer 6 Farklı İpucu! #shorts", "desc": "Sıralama değişti. Bu kez daha zor! Kaç tanesini bilirsin?\n\n#shorts #bulmaca #quiz #challenge"},
+    {"kind": "puzzle", "folder": "video12_ters_dondurucu", "seed": 888, "title": "Ters Döndürücü: En Son Kim Düşer? #shorts", "desc": "Halkalar ters yönde dönüyor. Top ilk nerede yere düşer? Yorumlara yaz!\n\n#shorts #bulmaca #simulation #challenge"},
+    {"kind": "puzzle", "folder": "video12_ters_dondurucu", "seed": 2026, "title": "Ters Döndürücü #2: Halkalar Karıştı! #shorts", "desc": "Bu sefer halkalar farklı hızda dönüyor. Sonucu tahmin edebilir misin?\n\n#shorts #bulmaca #simulation #challenge"},
     {"kind": "simulation", "folder": "video13_mikro_dunya", "seed": 21, "title": "Mikro Dünya: Hangi Hücre Bölünecek? #shorts", "desc": "90 hücre bir alanda dolaşıyor. Bölünen hangisi? Cevabını yoruma yaz!\n\n#shorts #bilim #simulasyon #eğitim"},
     {"kind": "simulation", "folder": "video13_mikro_dunya", "seed": 999, "title": "Mikro Dünya #2: Bu Sefer 90 Hücre Daha! #shorts", "desc": "Mikroskobun altında yeni bir kare. Kaç hücre bölünecek?\n\n#shorts #bilim #simulasyon #eğitim"},
     {"kind": "puzzle", "folder": "video14_ipucu_makinesi", "seed": 55, "title": "İpucu Makinesi: 3 İpucu, 1 Cevap! #shorts", "desc": "Makine üç ipucu veriyor. Sen de bilirsen yoruma yaz!\n\n#shorts #bulmaca #quiz #challenge"},
     {"kind": "puzzle", "folder": "video14_ipucu_makinesi", "seed": 314, "title": "İpucu Makinesi #2: Bu Sefer Başka Nesne! #shorts", "desc": "Yeni nesne, yeni ipuçları. Dial her turda biraz daha dönüyor.\n\n#shorts #bulmaca #quiz #challenge"},
+    # --- Batch 4 (Fizik odakli, satisfying animasyonlar) ---
+    # Bunlar metin agirlikli bulmaca formatinin geri birakilip eski
+    # fizik/satisfying estetigine donusu icindir: gercek hareket,
+    # gercek carpisma, gercek ses.
+    {"kind": "simulation", "folder": "video19_birlesen_toplar", "seed": 42, "title": "Küçük Toplar Birleşip Büyüyor! #shorts", "desc": "Tutan toplar birbirine değince birleşiyor. En sonda tek dev bir top kalıyor.\n\n#shorts #satisfying #physics #simulation"},
+    {"kind": "simulation", "folder": "video19_birlesen_toplar", "seed": 777, "title": "Birleşen Toplar #2: Kaos Başlıyor! #shorts", "desc": "Bu sefer her top farklı hızda. Sonunda ne kadar büyüyor?\n\n#shorts #satisfying #physics #simulation"},
+    {"kind": "simulation", "folder": "video20_carpisma_zinciri", "seed": 21, "title": "Zincir Tepki: 9 Top Sırayla Düşüyor! #shorts", "desc": "Bir top bırakılıyor ve diğerlerini teker teker deviriyor. Kim ilk düşer?\n\n#shorts #satisfying #physics #simulation"},
+    {"kind": "simulation", "folder": "video20_carpisma_zinciri", "seed": 999, "title": "Çarpışma Zinciri #2: Farklı Sıralama! #shorts", "desc": "Ağırlık sırası değişti. Bu sefer ilk düşen başka bir top.\n\n#shorts #satisfying #physics #simulation"},
+    {"kind": "simulation", "folder": "video21_akis_havuzu", "seed": 55, "title": "Su Kabı Dolduruyor! Taşacak mı? #shorts", "desc": "Boru suyu akıtıyor, kap doluyor. Taşma anını yoruma yaz!\n\n#shorts #satisfying #asmr #physics"},
+    {"kind": "simulation", "folder": "video21_akis_havuzu", "seed": 314, "title": "Akış Havuzu #2: Farklı Akış! #shorts", "desc": "Yeni bir akış. Bu sefer su daha yavaş geliyor.\n\n#shorts #satisfying #asmr #physics"},
 ]
 
 # --- Satranc kanali (educatorChess) -------------------------------------
@@ -139,6 +155,19 @@ NARRATIVE_TOKENS = (
 )
 
 
+def strip_comments(source: str) -> str:
+    """The code of a drawing, without the words written about it.
+
+    A drawing is a page of JavaScript with comments in it. The
+    comments are for the person who writes the drawing; the code is
+    what the drawing does. A check that asks what a drawing does must
+    read the code, or a passing remark in a comment will be taken for
+    a thing the video really does.
+    """
+    without_block = re.sub(r"/\*.*?\*/", " ", source, flags=re.DOTALL)
+    return re.sub(r"//[^\n]*", " ", without_block)
+
+
 def load_history(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
@@ -161,12 +190,20 @@ def narrative_tokens_found(folder: str) -> list[str]:
 
     A folder that does not exist has no tokens: an empty drawing is not
     a story, and a missing file is a different problem to report.
+
+    Only the code is read. A word in a comment says what the author was
+    thinking, not what the drawing does, and a video that happens to
+    call a block of text a caption is still an animation. The narrated
+    pieces carry their markers as things the code does - a list of
+    scenes, a function that draws a person - and those are what this
+    looks for.
     """
     path = CANVAS_ROOT / str(folder) / "index.html"
     if not path.exists():
         return []
     source = path.read_text(encoding="utf-8", errors="ignore")
-    return [token for token in NARRATIVE_TOKENS if token in source]
+    code = strip_comments(source)
+    return [token for token in NARRATIVE_TOKENS if token in code]
 
 
 def lesson_marker_found(folder: str) -> bool:
@@ -199,16 +236,24 @@ def is_animation(
     return not narrative_tokens_found(item.get("folder", ""))
 
 
-def pick_next(
+def _candidates(
     history: list[dict[str, Any]],
     queue: list[dict[str, Any]] | None = None,
     allowed_kinds: set[str] | frozenset[str] | None = None,
-) -> dict[str, Any] | None:
+) -> list[dict[str, Any]]:
+    """The drawings of this channel that are still waiting to be published.
+
+    The entries that have already been published are gone, and so are
+    the ones that are not animations: a narrated piece on the animation
+    channel is skipped, and the run carries on with the next entry so
+    that the channel keeps its rhythm.
+    """
     done = {
         (entry["folder"], entry.get("seed"))
         for entry in history
         if isinstance(entry, dict) and "folder" in entry
     }
+    waiting: list[dict[str, Any]] = []
     for item in queue if queue is not None else CANVAS_QUEUE:
         if (item["folder"], item["seed"]) in done:
             continue
@@ -234,8 +279,18 @@ def pick_next(
                     kind,
                 )
             continue
-        return item
-    return None
+        waiting.append(item)
+    return waiting
+
+
+def pick_next(
+    history: list[dict[str, Any]],
+    queue: list[dict[str, Any]] | None = None,
+    allowed_kinds: set[str] | frozenset[str] | None = None,
+) -> dict[str, Any] | None:
+    """The first drawing of this channel that is waiting to be published."""
+    waiting = _candidates(history, queue, allowed_kinds)
+    return waiting[0] if waiting else None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -273,11 +328,49 @@ def main(argv: list[str] | None = None) -> int:
         logger.warning("No unuploaded %s videos left.", args.queue)
         return 0
 
+    if args.dry_run:
+        logger.info("Next %s video: %s (seed=%d)", args.queue, item["folder"], item["seed"])
+        return 0
+
+    # The drawing is read before it is rendered. A canvas short is code,
+    # and code can be wrong in ways nobody sees until the video is on
+    # the channel: a riddle whose answer is painted in the colour of the
+    # wrong ball, a machine that says a cell divides and never divides
+    # it, a sound asked for on every frame of a reveal. Running the
+    # drawing here catches those before anything is published.
+    #
+    # A drawing that fails is not published, but it does not stop the
+    # channel either. The next drawing in the queue is read in turn,
+    # and only when every drawing in the queue has been read and found
+    # wanting is the run called a failure. A broken drawing that stops
+    # the channel would leave the channel empty for a day over a
+    # mistake in one file.
+    item = None
+    rejected: list[str] = []
+    for candidate in _candidates(known, queue, allowed_kinds):
+        report = check_drawing(candidate["folder"], candidate["seed"])
+        logger.info("Quality gate: %s", report.summary())
+        if report.ok:
+            item = candidate
+            break
+        rejected.append(f"{candidate['folder']} (seed={candidate['seed']})")
+        logger.error(
+            "%s (seed=%d) did not pass the quality gate and is not published.",
+            candidate["folder"],
+            candidate["seed"],
+        )
+    if item is None:
+        logger.error(
+            "Every drawing in the %s queue was read and none passed the quality "
+            "gate: %s",
+            args.queue,
+            ", ".join(rejected) or "none left",
+        )
+        return 1
+
     folder = item["folder"]
     seed = item["seed"]
     logger.info("Next %s video: %s (seed=%d)", args.queue, folder, seed)
-    if args.dry_run:
-        return 0
 
     cmd = ["node", "canvas_shorts/render.js", folder, "--seed", str(seed)]
     subprocess.run(cmd, check=True)

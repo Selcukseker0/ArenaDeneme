@@ -17,7 +17,7 @@
   let seed=(parseInt(params.get('seed')||'55',10))>>>0;
   const rand=()=>{seed+=0x6D2B79F5;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};
   const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
-  window.__AUDIO_EVENTS=[]; let t=0;
+  window.__AUDIO_EVENTS=[]; let t=0,lastLanded=0,lastClick=-1;
   function step(){
     t+=DT;
     const hue=Math.floor((t*24)%360)+1;
@@ -41,6 +41,16 @@
     for(let y=0;y<GH;y++) for(let x=0;x<GW;x++){
       const v=grid[y*GW+x];
       if(v){ctx.fillStyle=`hsl(${v-1},90%,60%)`;ctx.fillRect(OX+x*CS,OY+y*CS,CS,CS);}
+    }
+    // The sound of sand landing. Without it the video was a silent
+    // picture, which is the one thing a short on this channel may not
+    // be. A grain that comes to rest makes a small click, and the
+    // clicks are close enough together to sound like the sand itself.
+    let landed=0;
+    for(let x=0;x<GW;x++) if(grid[(GH-1)*GW+x]||grid[(GH-2)*GW+x]) landed++;
+    if(landed>lastLanded&&t-lastClick>0.06){
+      lastClick=t; lastLanded=landed;
+      window.__AUDIO_EVENTS.push({t,type:'tick'});
     }
   }
   window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();

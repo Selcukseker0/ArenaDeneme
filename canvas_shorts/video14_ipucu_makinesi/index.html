@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" /><title>İpucu Makinesi</title>
-  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280px}</style>
+  <style>html,body{margin:0;background:#070b14;overflow:hidden}canvas{display:block;width:720px;height:1280}</style>
 </head>
 <body>
 <canvas id="c" width="720" height="1280"></canvas>
@@ -19,19 +19,33 @@
     {name:'PİYANO',clues:['98 tuş','Çıngırak gibi','Kara ve beyaz']},
     {name:'ŞEMSİYE',clues:['Yağmurda açılır','Kemik gibi sap','Yuvarlak şemsiye']},
     {name:'PİL',clues:['Küçük cepte','Bitince biter','1,5 volt']},
-    {name:'LİSTE',clues: ['Numaralı kağıt','Alışveriş için','Kredi kartı gibi']},
-    {name:'TEL',clutes:null,clues:['Uzun bir kablo','Kulağa girer','Yıldız çıkar']},
+    {name:'LİSTE',clues:['Numaralı kağıt','Alışveriş için','Kredi kartı gibi']},
+    {name:'TEL',clues:['Uzun bir kablo','Kulağa girer','Yıldız çıkar']},
   ];
+  // The seed picks the object and the order the clues come in, so two
+  // runs of the same video ask different questions.
   const pick=ITEMS[Math.floor(rand()*ITEMS.length)];
+  const clueOrder=[0,1,2];
+  for(let i=clueOrder.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[clueOrder[i],clueOrder[j]]=[clueOrder[j],clueOrder[i]];}
   const slotX=360, slotY=430, slotR=190;
   const BAR_MIN=-Math.PI/2, BAR_MAX=BAR_MIN+Math.PI*1.35;
-  let t=0,unlocked=false;
+  let t=0,unlocked=false,lastClue=-1;
+  // The machine has moving parts. Without them the dial stood still
+  // between two clues and the video was a slide with a needle on it.
+  const gears=[];
+  for(let i=0;i<3;i++){
+    gears.push({x:120+i*240,y:1010,r:26+i*9,teeth:10+i*4,a:rand()*6.28,sp:(i%2?1:-1)*(0.9+i*0.5)});
+  }
+  const sparks=[];
   window.__AUDIO_EVENTS=[];
+  window.__ANSWER_CONTRACT__=null;
+
   function step(){
     t+=DT;
     ctx.fillStyle='#070b14'; ctx.fillRect(0,0,W,H);
     const bg=ctx.createRadialGradient(W/2,430,30,W/2,430,560);
-    bg.addColorStop(0,'rgba(250,204,21,0.16)'); bg.addColorStop(1,'transparent');
+    bg.addColorStop(0,'rgba(250,204,21,0.16)');
+    bg.addColorStop(1,'transparent');
     ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
     ctx.textAlign='center';
     ctx.fillStyle='#f8fafc'; ctx.font='bold 44px system-ui,sans-serif';
@@ -40,19 +54,42 @@
     ctx.fillText('ÜÇ İPUCU, TEK CEVAP',W/2,168);
     // The dial turns a little with every clue it gives.
     const cluesGiven=Math.min(3,Math.floor(t/4.6));
+    if(cluesGiven>lastClue&&lastClue>=0){
+      window.__AUDIO_EVENTS.push({t,type:'beep'});
+      // A clue costs the machine a puff of steam.
+      for(let s=0;s<16;s++){
+        const a=rand()*Math.PI*2,sp=40+rand()*130;
+        sparks.push({x:slotX,y:slotY+slotR-30,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-60,life:0.9});
+      }
+    }
+    lastClue=cluesGiven;
     const target=BAR_MIN+(BAR_MAX-BAR_MIN)*(cluesGiven/3);
-    const angle=target+Math.sin(t*3)*0.02;
+    // The dial keeps turning towards its target instead of jumping to
+    // it, so the needle is always travelling.
+    const angle=target+Math.sin(t*2.4)*0.05;
     ctx.strokeStyle='rgba(248,250,252,0.16)'; ctx.lineWidth=20;
     ctx.beginPath(); ctx.arc(slotX,slotY,slotR,BAR_MIN,BAR_MAX); ctx.stroke();
     ctx.strokeStyle='#fbbf24'; ctx.lineWidth=20; ctx.lineCap='round';
     ctx.beginPath(); ctx.arc(slotX,slotY,slotR,BAR_MIN,angle); ctx.stroke();
+    ctx.lineCap='butt';
+    // The needle at the end of the dial.
+    const nx=slotX+Math.cos(angle)*slotR, ny=slotY+Math.sin(angle)*slotR;
+    ctx.save(); ctx.shadowColor='#fbbf24'; ctx.shadowBlur=14;
+    ctx.fillStyle='#fde68a';
+    ctx.beginPath(); ctx.arc(nx,ny,11,0,Math.PI*2); ctx.fill();
+    ctx.restore();
     ctx.fillStyle='rgba(248,250,252,0.10)';
     ctx.beginPath(); ctx.arc(slotX,slotY,slotR-44,0,Math.PI*2); ctx.fill();
     ctx.fillStyle='#f8fafc'; ctx.font='bold 30px system-ui,sans-serif';
     if(cluesGiven>=3){
+      // The answer arrives with a sound, so the viewer knows the
+      // machine has finished rather than being left waiting.
+      if(!unlocked){unlocked=true;window.__AUDIO_EVENTS.push({t,type:'ding'});}
+      ctx.save();
+      ctx.shadowColor='#fbbf24'; ctx.shadowBlur=24;
       ctx.fillStyle='#fbbf24'; ctx.font='bold 58px system-ui,sans-serif';
       ctx.fillText(pick.name,slotX,slotY+18);
-      if(!unlocked){unlocked=true;window.__AUDIO_EVENTS.push({t,type:'ding'});}
+      ctx.restore();
     }else{
       ctx.fillStyle='#fbbf24'; ctx.font='bold 120px system-ui,sans-serif';
       ctx.fillText('?',slotX,slotY+42);
@@ -60,19 +97,51 @@
     for(let i=0;i<3;i++){
       const shown=i<cluesGiven;
       const y=760+i*96;
+      const text=shown?pick.clues[clueOrder[i]]:'— — —';
       ctx.textAlign='left';
       ctx.fillStyle=shown?'#38bdf8':'rgba(148,163,184,0.35)';
       ctx.font='bold 32px system-ui,sans-serif';
       ctx.fillText((i+1)+'.',70,y);
       ctx.fillStyle=shown?'#f8fafc':'rgba(148,163,184,0.30)';
       ctx.font='bold 30px system-ui,sans-serif';
-      ctx.fillText(shown?pick.clues[i]:'— — —',120,y);
+      ctx.fillText(text,120,y);
     }
+    // The gears under the machine turn all the time.
+    for(const g of gears){
+      g.a+=g.sp*DT;
+      ctx.save();
+      ctx.translate(g.x,g.y); ctx.rotate(g.a);
+      ctx.strokeStyle='rgba(148,163,184,0.35)'; ctx.lineWidth=5;
+      ctx.beginPath();
+      for(let k=0;k<g.teeth;k++){
+        const a0=(k/g.teeth)*Math.PI*2, a1=((k+0.5)/g.teeth)*Math.PI*2;
+        const a2=((k+1)/g.teeth)*Math.PI*2;
+        ctx.moveTo(Math.cos(a0)*g.r,Math.sin(a0)*g.r);
+        ctx.lineTo(Math.cos(a1)*g.r*1.28,Math.sin(a1)*g.r*1.28);
+        ctx.lineTo(Math.cos(a2)*g.r,Math.sin(a2)*g.r);
+      }
+      ctx.stroke();
+      ctx.strokeStyle='rgba(250,204,21,0.55)'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.arc(0,0,g.r*0.45,0,Math.PI*2); ctx.stroke();
+      ctx.restore();
+    }
+    for(let i=sparks.length-1;i>=0;i--){
+      const s=sparks[i];
+      s.x+=s.vx*DT; s.y+=s.vy*DT; s.vy+=140*DT; s.life-=DT;
+      if(s.life<=0){sparks.splice(i,1);continue;}
+      ctx.globalAlpha=Math.max(0,s.life/0.9);
+      ctx.fillStyle='#fde68a';
+      ctx.beginPath(); ctx.arc(s.x,s.y,3,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
     ctx.textAlign='center';
     ctx.fillStyle='rgba(248,250,252,0.14)'; ctx.fillRect(70,1080,W-140,12);
     ctx.fillStyle='#fbbf24'; ctx.fillRect(70,1080,(W-140)*Math.min(1,t/TOTAL_S),12);
     ctx.fillStyle='#64748b'; ctx.font='bold 22px system-ui,sans-serif';
     ctx.fillText('CEVABI SEN BİLİYORSUN',W/2,1150);
+    // The gate reads this: the word that is on the screen has to be the
+    // answer the machine was built around.
+    window.__ANSWER_CONTRACT__={answer:pick.name,shown:cluesGiven>=3};
   }
   window.__FPS = Math.round(1 / DT); window.__TOTAL_FRAMES=Math.round(TOTAL_S/DT); window.__stepFrame=step; step();
 })();
