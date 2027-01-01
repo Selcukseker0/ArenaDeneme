@@ -88,25 +88,10 @@ jobs:
             shorts_engine/data_upload_history.json \
             shorts_engine/canvas_upload_history.json \
             shorts_engine/duplicate_report.json
-          if git diff --cached --quiet; then
-            echo "No history change to commit."
-            exit 0
-          fi
-          git commit -m "chore: sync upload history after duplicate cleanup [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git fetch origin main \
-              && git rebase origin/main \
-              && git push origin HEAD:main; then
-              echo "History pushed (attempt $attempt)."
-              exit 0
-            fi
-            echo "Push attempt $attempt failed; retrying..."
-            git rebase --abort || true
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push upload history after 5 attempts."
-          exit 1
-
+          python scripts/push_history.py \
+            --message "chore: sync upload history after duplicate cleanup [skip ci]" \
+            --file shorts_engine/upload_history.json \
+            --file -f
       - name: Hand the renewed token back
         if: ${{ inputs.code != '' }}
         uses: actions/upload-artifact@v4
@@ -134,16 +119,13 @@ jobs:
           fi
           git add -f $FILES
           git commit -m "chore: publish the OAuth consent details [skip ci]" || exit 0
-          for attempt in 1 2 3 4 5; do
-            if git fetch origin main \
-              && git rebase origin/main \
-              && git push origin HEAD:main; then
-              echo "Published (attempt $attempt)."
-              exit 0
-            fi
-            echo "Push attempt $attempt failed; retrying..."
-            git rebase --abort || true
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not publish the consent details after 5 attempts."
+          # The consent details are the newest word about the channel, so
+          # a conflict is resolved in their favour.
+          git fetch origin main
+          if git merge -X ours origin/main -m "merge main into the consent details" \
+            && git push origin HEAD:main; then
+            echo "Published."
+            exit 0
+          fi
+          echo "::error::Could not publish the consent details."
           exit 1

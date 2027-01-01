@@ -2,6 +2,17 @@ name: Daily Chess Shorts
 
 on:
   workflow_dispatch:
+  schedule:
+    # Chess channel: 15:00 and 21:00 TRT (12:00 and 18:00 UTC).
+    - cron: "0 12 * * *"  # 15:00 TRT (12:00 UTC)
+    - cron: "0 18 * * *"  # 21:00 TRT (18:00 UTC)
+
+concurrency:
+  group: daily-chess-shorts
+  # A run that the schedule started replaces the one that is still
+  # going, so a channel publishes twice as many videos as it should.
+  # A run that a person started is never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'schedule' }}
 
 permissions:
   contents: write
@@ -61,24 +72,7 @@ jobs:
           else
             git rm --cached --ignore-unmatch shorts_engine/last_run_error.txt >/dev/null 2>&1 || true
           fi
-          if git diff --cached --quiet; then
-            echo "No history change to commit."
-            exit 0
-          fi
-          git commit -m "Update chess upload history [skip ci]"
-          # Retry the push. A concurrent workflow run can push first, which makes
-          # the branch non-fast-forward; without a retry the history commit is
-          # lost and the SAME video is uploaded again on the next run.
-          for attempt in 1 2 3 4 5; do
-            if git fetch origin main \
-              && git rebase origin/main \
-              && git push origin HEAD:main; then
-              echo "History pushed (attempt $attempt)."
-              exit 0
-            fi
-            echo "Push attempt $attempt failed; retrying..."
-            git rebase --abort || true
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push upload history after 5 attempts."
-          exit 1
+          python scripts/push_history.py \
+            --message "Update chess upload history [skip ci]" \
+            --file shorts_engine/chess_upload_history.json \
+            --file shorts_engine/last_run_error.txt

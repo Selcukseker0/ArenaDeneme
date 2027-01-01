@@ -86,21 +86,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "shorts_engine/performance_report_${{ inputs.channel }}.json"
-          if git diff --cached --quiet; then
-            echo "No report to commit."
-            exit 0
-          fi
-          git commit -m "chore: record the performance report [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git fetch origin main \
-              && git rebase origin/main \
-              && git push origin HEAD:main; then
-              echo "Report pushed (attempt $attempt)."
-              exit 0
-            fi
-            echo "Push attempt $attempt failed; retrying..."
-            git rebase --abort || true
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push the report after 5 attempts."
-          exit 1
+          python scripts/push_history.py \
+            --message "chore: record the performance report [skip ci]" \

@@ -11,6 +11,17 @@ on:
         options:
           - tr
           - en
+  schedule:
+    # Orbit Quiz channel: 10:00 and 16:00 TRT (07:00 and 13:00 UTC).
+    - cron: "0 7 * * *"  # 10:00 TRT (07:00 UTC)
+    - cron: "0 13 * * *"  # 16:00 TRT (13:00 UTC)
+
+concurrency:
+  group: daily-shorts
+  # A run that the schedule started replaces the one that is still
+  # going, so a channel publishes twice as many videos as it should.
+  # A run that a person started is never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'schedule' }}
 
 permissions:
   contents: write
@@ -85,24 +96,8 @@ jobs:
           else
             git rm --cached --ignore-unmatch shorts_engine/last_run_error.txt >/dev/null 2>&1 || true
           fi
-          if git diff --cached --quiet; then
-            echo "No history change to commit."
-            exit 0
-          fi
-          git commit -m "Update upload history [skip ci]"
-          # Retry the push. A concurrent workflow run can push first, which makes
-          # the branch non-fast-forward; without a retry the history commit is
-          # lost and the SAME video is uploaded again on the next run.
-          for attempt in 1 2 3 4 5; do
-            if git fetch origin main \
-              && git rebase origin/main \
-              && git push origin HEAD:main; then
-              echo "History pushed (attempt $attempt)."
-              exit 0
-            fi
-            echo "Push attempt $attempt failed; retrying..."
-            git rebase --abort || true
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push upload history after 5 attempts."
-          exit 1
+          python scripts/push_history.py \
+            --message "Update upload history [skip ci]" \
+            --file shorts_engine/upload_history.json \
+            --file -f \
+            --file shorts_engine/last_run_error.txt

@@ -2,6 +2,16 @@ name: Check channel token health
 
 on:
   workflow_dispatch:
+  schedule:
+    # Weekly, Monday morning: a refresh token in an OAuth app that is still in the "testing" publishing status dies after seven days.
+    - cron: "0 8 * * 1"  # Monday 11:00 TRT (08:00 UTC)
+
+concurrency:
+  group: token-health
+  # A run that the schedule started replaces the one that is still
+  # going, so a channel publishes twice as many videos as it should.
+  # A run that a person started is never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'schedule' }}
 
 permissions:
   contents: write
@@ -28,6 +38,7 @@ jobs:
           YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
           YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
           YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
+          YOUTUBE_TOKEN_CHESS: ${{ secrets.YOUTUBE_TOKEN_CHESS }}
         run: |
           printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
           printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
@@ -45,21 +56,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add shorts_engine/health_report.json 2>/dev/null || true
           git add shorts_engine/last_run_error.txt 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "Nothing to commit."
-            exit 0
-          fi
-          git commit -m "chore: record the token health report [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            if git fetch origin main \
-              && git rebase origin/main \
-              && git push origin HEAD:main; then
-              echo "Report pushed (attempt $attempt)."
-              exit 0
-            fi
-            echo "Push attempt $attempt failed; retrying..."
-            git rebase --abort || true
-            sleep $((attempt * 10))
-          done
-          echo "::error::Could not push the report after 5 attempts."
-          exit 1
+          python scripts/push_history.py \
+            --message "chore: record the token health report [skip ci]" \
+            --file shorts_engine/health_report.json \
+            --file shorts_engine/last_run_error.txt
