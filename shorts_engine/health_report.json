@@ -64,10 +64,16 @@
     {
       "channel": "chess",
       "token_path": "shorts_engine/token_chess.json",
-      "status": "broken",
-      "scopes": [],
-      "fingerprint": "-",
-      "detail": "The token file is not valid JSON: Expecting value: line 1 column 1 (char 0)"
+      "status": "ok",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "fingerprint": "4ca9f836b8d1b3c5",
+      "detail": "The token refreshes and carries the scopes this channel needs (upload only). It cannot list, hide or retitle videos, and its channel identity cannot be verified.",
+      "required_scopes": [
+        "https://www.googleapis.com/auth/youtube.upload"
+      ]
     }
   ]
 }
