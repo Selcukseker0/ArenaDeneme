@@ -135,5 +135,11 @@
     "video_id": "RkBfwIsVpzo",
     "state": "uploaded",
     "uploaded_at": "2027-01-01T15:39:04.420302+00:00"
+  },
+  {
+    "episode": "shorts_engine/examples/chat_series/kapi_goruntusu/part1.json",
+    "video_id": "Qrm94Il5AcI",
+    "state": "uploaded",
+    "uploaded_at": "2027-01-01T21:40:16.959782+00:00"
   }
 ]
