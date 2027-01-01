@@ -169,6 +169,10 @@ def restore(repo: str, channel: str, secret_name: str) -> int:
         _report(channel, ["secret_stored=no", f"reason={exc}"])
         print(f"::warning::{exc}")
         return 1
+    except Exception as exc:  # noqa: BLE001 - the reason has to be written down
+        _report(channel, ["secret_stored=no", f"reason={type(exc).__name__}: {exc}"])
+        print(f"::warning::{exc}")
+        return 1
     _extend_retention(repo, artifact)
     _report(
         channel,
