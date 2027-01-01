@@ -129,5 +129,11 @@
     "video_id": "Ekm0K64VCpI",
     "state": "uploaded",
     "uploaded_at": "2027-01-01T15:02:34.072212+00:00"
+  },
+  {
+    "episode": "shorts_engine/examples/chat_series/standalone/otel_odasi.json",
+    "video_id": "RkBfwIsVpzo",
+    "state": "uploaded",
+    "uploaded_at": "2027-01-01T15:39:04.420302+00:00"
   }
 ]
