@@ -53,6 +53,7 @@ jobs:
         env:
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
           GH_TOKEN: ${{ github.token }}
+          GH_PAT: ${{ secrets.GH_PAT }}
         run: |
           python scripts/resolve_channel_token.py \
             --channel en-data \

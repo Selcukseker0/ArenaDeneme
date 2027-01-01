@@ -76,6 +76,7 @@ jobs:
           YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
           GH_TOKEN: ${{ github.token }}
+          GH_PAT: ${{ secrets.GH_PAT }}
 
 
       - name: Render & upload next pack

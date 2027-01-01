@@ -54,6 +54,7 @@ jobs:
         env:
           YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
           GH_TOKEN: ${{ github.token }}
+          GH_PAT: ${{ secrets.GH_PAT }}
 
 
       - name: Check every canvas drawing
