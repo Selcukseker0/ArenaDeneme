@@ -121,7 +121,9 @@ jobs:
             echo "::warning::There is no renewed token at $TOKEN."
             exit 0
           fi
-          if gh secret set "$SECRET" --repo "$REPO" --body-file "$TOKEN" 2>gh-secret-error.txt; then
+          # Older versions of the GitHub CLI have no --body-file, so the
+          # value is handed over through the standard input.
+          if cat "$TOKEN" | gh secret set "$SECRET" --repo "$REPO" 2>gh-secret-error.txt; then
             echo "Secret $SECRET now carries the renewed token."
             rm -f gh-secret-error.txt
             echo "secret_stored=yes" > "authorise_stored_${CHANNEL}.txt"
