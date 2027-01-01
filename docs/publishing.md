@@ -97,6 +97,32 @@ toplar. Her topluluktan **en cok izlenen** kopya public kalir, digerleri
 `private` yapilir (geri alinabilir). Ayrica `duplicate_report.json`
 dosyasina ne yapildigi yazilir.
 
+## Yayinlanan video herkese acik mi
+
+Yukleme yalnizca bir video kimligi verir. Video gercekten kanala
+ulasti mi, gercekten public mi ve basligi dogru mu, bunu YouTube'a
+izleyici gibi sorarak ogrenmek gerekir.
+
+API bunu cevaplayabilir, ama icerik listelemek `manage` kapsami ister.
+Canvas ve Chess kanallari bilerek yalnizca `upload` kapsamiyla calisir:
+sadece yukleyen bir kanalin daha fazla kapsam istemesi calisan bir
+token'i bozmus demektir. Bu yuzden dogrulama YouTube'un herkese acik
+tarafina sorulur — `https://www.youtube.com/oembed` — token ve kapsam
+istedigini hicbiri yok.
+
+`scripts/check_published_video.py` kanalin yukleme gecmisindeki en son
+`video_id`yi okur ve o videoyu kontrol eder. Bes kanalin isleri de
+yuklemeden sonra bu adimi calistirir. Elle calistirmak icin:
+
+```
+python scripts/check_published_video.py --history shorts_engine/canvas_upload_history.json
+```
+
+`video_performance.yml` ise kanalin tum videolarini medyana karsilastirir;
+bu icin `manage` kapsami gerekir, bu yuzden Canvas ve Chess'te
+calismaz. Bu bir bozuk token degildir: arac kanala hic verilmemis bir
+kapsami istiyor. Hata mesaji bunu acikca soyler.
+
 ## Canvas kalite kapisi
 
 Canvas kanalindaki her video bir sayfa JavaScript'tir: cizim kod ile

@@ -61,6 +61,19 @@ jobs:
             --token-path shorts_engine/token_story.json \
             --privacy public
 
+      - name: Check the published video can be seen
+        # The upload answers with a video id and nothing else. Whether
+        # the video really reached the channel, really is public and
+        # really carries its title is only known by asking YouTube the
+        # way a viewer would. The API would answer, but a channel that
+        # only ever uploads is set up with the upload scope alone on
+        # purpose, so the public side is asked instead. It needs no
+        # token and no scope.
+        if: always()
+        run: |
+          python scripts/check_published_video.py \
+            --history shorts_engine/chat_upload_history.json
+
       - name: Commit updated chat upload history
         # Always run: even if the upload step failed halfway, the history
         # file may already hold a reservation for the published video. Losing

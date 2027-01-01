@@ -33,6 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from shorts_engine.channel_registry import required_scopes
 from shorts_engine.config import load_settings
 from shorts_engine.services.youtube_client import (
     MANAGE_SCOPES,
@@ -305,6 +306,23 @@ def main(argv: list[str] | None = None) -> int:
     missing = [scope for scope in MANAGE_SCOPES if scope not in token_scopes]
     if missing:
         logger.error("The token is missing %s", ", ".join(missing))
+        # Measuring a channel means reading the list of its videos, and
+        # that needs the manage scope. A channel that only ever uploads
+        # is set up on purpose with the upload scope alone, because
+        # asking for more than the channel needs turns a working token
+        # into a broken one. So this is not a broken token: the tool
+        # asks for something the channel was never given.
+        wanted = required_scopes(args.channel)
+        if set(wanted) != set(MANAGE_SCOPES):
+            logger.error(
+                "The %r channel is set up with %s only. Measuring it would "
+                "need the manage scope as well, which this channel does "
+                "not ask for on purpose. Its videos are checked with "
+                "scripts/check_public_video.py instead, which needs no "
+                "scope at all.",
+                args.channel,
+                ", ".join(wanted) or "no scope",
+            )
         return 1
 
     service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
