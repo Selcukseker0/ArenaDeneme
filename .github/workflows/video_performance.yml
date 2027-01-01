@@ -35,31 +35,37 @@ jobs:
         run: pip install -q -r shorts_engine/requirements.txt
 
       - name: Write channel token
+        # The secret holds the token of a channel. When that token has
+        # been revoked, the renewed token of the last authorisation run
+        # is taken from its artifact, so the measurement sees the token
+        # the channel really publishes with and not the dead one.
         env:
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
           YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
           YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
           YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
+          YOUTUBE_TOKEN_CHESS: ${{ secrets.YOUTUBE_TOKEN_CHESS }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           case "${{ inputs.channel }}" in
             en-data)
-              printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+              CHANNEL=en-data
               TOKEN=shorts_engine/token_uk.json
               ;;
             tr-story)
-              printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
+              CHANNEL=tr-story
               TOKEN=shorts_engine/token_story.json
               ;;
             tr)
-              printf '%s' "$YOUTUBE_TOKEN_TR" > shorts_engine/token.json
+              CHANNEL=tr
               TOKEN=shorts_engine/token.json
               ;;
             canvas)
-              printf '%s' "$YOUTUBE_TOKEN_CANVAS" > shorts_engine/token_canvas.json
+              CHANNEL=canvas
               TOKEN=shorts_engine/token_canvas.json
               ;;
             chess)
-              printf '%s' "$YOUTUBE_TOKEN_CHESS" > shorts_engine/token_chess.json
+              CHANNEL=chess
               TOKEN=shorts_engine/token_chess.json
               ;;
             *)
@@ -67,8 +73,11 @@ jobs:
               exit 1
               ;;
           esac
+          python scripts/resolve_channel_token.py \
+            --channel "$CHANNEL" \
+            --token-path "$TOKEN"
           if [ ! -s "$TOKEN" ]; then
-            echo "::error::The token secret for channel '${{ inputs.channel }}' is empty. Check the repository secrets."
+            echo "::error::The token of channel '$CHANNEL' is empty. Check the repository secrets and the authorisation artifacts."
             exit 1
           fi
           echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
