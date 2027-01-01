@@ -1,0 +1,9 @@
+{
+  "channel": "canvas",
+  "checked": 0,
+  "error": "The token is missing https://www.googleapis.com/auth/youtube.force-ssl. The 'canvas' channel is set up with https://www.googleapis.com/auth/youtube.upload on purpose, and measuring a channel needs the manage scope as well. The video is checked with scripts/check_public_video.py instead.",
+  "token_scopes": [
+    "https://www.googleapis.com/auth/youtube.upload"
+  ],
+  "token_fingerprint": "20418ac4c25a6b2d"
+}
