@@ -2,6 +2,17 @@ name: Daily Chat Story Shorts
 
 on:
   workflow_dispatch:
+  schedule:
+    # TR Story channel: 12:00 and 18:00 TRT.
+    - cron: "0 9 * * *"  # 12:00 TRT (09:00 UTC)
+    - cron: "0 15 * * *"  # 18:00 TRT (15:00 UTC)
+
+concurrency:
+  group: daily-chat-stories
+  # A run that the schedule started replaces the one that is still
+  # going, so a channel publishes twice as many videos as it should.
+  # A run that a person started is never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'schedule' }}
 
 permissions:
   contents: write

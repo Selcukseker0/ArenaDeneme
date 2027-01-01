@@ -2,6 +2,16 @@ name: Check channel token health
 
 on:
   workflow_dispatch:
+  schedule:
+    # Weekly, Monday morning: a refresh token in an OAuth app that is still in the "testing" publishing status dies after seven days.
+    - cron: "0 8 * * 1"  # Monday 11:00 TRT (08:00 UTC)
+
+concurrency:
+  group: token-health
+  # A run that the schedule started replaces the one that is still
+  # going, so a channel publishes twice as many videos as it should.
+  # A run that a person started is never cancelled.
+  cancel-in-progress: ${{ github.event_name == 'schedule' }}
 
 permissions:
   contents: write
