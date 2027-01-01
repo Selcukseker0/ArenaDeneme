@@ -361,6 +361,7 @@ function audit(folder, seed, maxFrames) {
   const frames = Math.min(totalFrames, maxFrames || totalFrames);
 
   const framesOut = [];
+  const fingerprints = [];
   let prevShapes = [];
   let changedPrimitives = 0;
   let movedPrimitives = 0;
@@ -411,6 +412,25 @@ function audit(folder, seed, maxFrames) {
     movedPixels += framePixels;
     prevShapes = shapes;
 
+    // The fingerprint of the frame: a short number that says what the
+    // picture looked like. Two runs of the same drawing with different
+    // seeds have to leave different fingerprints behind, otherwise the
+    // second video is the first video again and nobody watches it
+    // twice. It is written for every frame, not only for the frames
+    // that carry a word, because the picture is what is compared.
+    let fingerprint = 0x811c9dc5;
+    for (const s of shapes) {
+      const px = Math.round(s.x);
+      const py = Math.round(s.y);
+      for (const part of [px, py]) {
+        fingerprint ^= part & 0xffff;
+        fingerprint = Math.imul(fingerprint, 0x01000193) >>> 0;
+        fingerprint ^= (part >> 16) & 0xffff;
+        fingerprint = Math.imul(fingerprint, 0x01000193) >>> 0;
+      }
+    }
+    fingerprints.push(fingerprint);
+
     // Only the frames that carry a word are kept, and of those only the
     // text and the colours that are on the screen. A video that draws
     // ten thousand balls a frame would otherwise write a hundred
@@ -460,6 +480,7 @@ function audit(folder, seed, maxFrames) {
     audio,
     answerContract,
     frames: framesOut,
+    fingerprints,
     motion: {
       changedPrimitivesPerSecond:
         frames > 1 ? +(changedPrimitives / (frames / fps)).toFixed(2) : 0,

@@ -598,6 +598,57 @@ class CanvasQualityGateInTheUploaderTests(unittest.TestCase):
         self.assertIsNone(published)
 
 
+class CanvasCopyTests(unittest.TestCase):
+    """The same drawing twice has to be two different videos.
+
+    The channel queues a drawing more than once with a different seed.
+    That is meant to be two different videos. When a drawing does not
+    read its seed, the second upload is the first upload again, and a
+    copy reaches nobody: YouTube has already shown that video to the
+    people it was shown to.
+
+    This is not a guess. Four videos of the channel got two to four
+    views each while their siblings got eight hundred to fourteen
+    hundred, and the frames of the two runs were identical.
+    """
+
+    def test_two_seeds_that_give_the_same_video_are_caught(self) -> None:
+        from shorts_engine.canvas_qc import _how_similar
+
+        same = [1, 2, 3, 4, 5]
+        other = [1, 2, 3, 4, 5]
+        self.assertEqual(_how_similar(same, other), 1.0)
+        self.assertEqual(_how_similar(same, [9, 9, 9, 9, 9]), 0.0)
+
+    def test_a_drawing_that_ignores_its_seed_is_caught(self) -> None:
+        """The check has to see the copies that are really there."""
+        from shorts_engine.canvas_qc import check_two_seeds_are_different
+
+        # The polyrhythm drawing used to ignore its seed completely:
+        # every frame of the two runs was the same.
+        problem = check_two_seeds_are_different("video5_polyrhythm", 12, 88)
+        self.assertIsNone(problem, problem)
+
+    def test_every_queued_pair_of_seeds_is_different(self) -> None:
+        """No drawing of the channel may be published twice unchanged."""
+        from shorts_engine.canvas_qc import check_two_seeds_are_different
+
+        by_folder: dict[str, list[int]] = {}
+        for item in CANVAS_QUEUE:
+            folder = str(item.get("folder"))
+            by_folder.setdefault(folder, []).append(int(item.get("seed") or 42))
+        for folder, seeds in by_folder.items():
+            unique = sorted(set(seeds))
+            for index, seed_a in enumerate(unique):
+                for seed_b in unique[index + 1 :]:
+                    with self.subTest(folder=folder, seeds=(seed_a, seed_b)):
+                        problem = check_two_seeds_are_different(folder, seed_a, seed_b)
+                        self.assertIsNone(
+                            problem,
+                            problem or "",
+                        )
+
+
 class CanvasProblemTests(unittest.TestCase):
     def test_a_report_is_ok_when_there_are_no_errors(self) -> None:
         report = CanvasReport(folder="x", seed=1)

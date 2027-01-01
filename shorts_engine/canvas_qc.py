@@ -108,6 +108,12 @@ TEXT_MARGIN_PX = 2.0
 MAX_TEXT_AREA_SHARE = 0.18
 MAX_TEXT_CHARS_AT_ONCE = 150
 
+# How much of one video may be the same as another video of the same
+# drawing. A drawing that is queued twice with different seeds has to
+# give two different videos; a copy of a video reaches nobody, because
+# YouTube has already shown it to the people it was shown to.
+MAX_SHARE_OF_IDENTICAL_FRAMES = 0.90
+
 # A colour written on the screen has to be one of the colours the
 # drawing itself uses, or the viewer is asked to match two things that
 # have nothing to do with each other.
@@ -476,6 +482,60 @@ def check_drawing(
     return report
 
 
+def _how_similar(first: list[int], second: list[int]) -> float:
+    """How much of one video is the other one, from 0 to 1.
+
+    Every frame of a drawing leaves a fingerprint behind: a short
+    number that says what the picture looked like at that moment. Two
+    runs of the same drawing with different seeds leave different
+    fingerprints behind, and two runs that are really the same video
+    leave the same ones. The share of frames whose fingerprints match
+    is the share of the video that is a copy.
+    """
+    if not first or not second:
+        return 0.0
+    pairs = min(len(first), len(second))
+    if pairs == 0:
+        return 0.0
+    same = sum(1 for a, b in zip(first[:pairs], second[:pairs]) if a == b)
+    return same / pairs
+
+
+def check_two_seeds_are_different(
+    folder: str,
+    seed_a: int,
+    seed_b: int,
+    timeout: float = 180.0,
+) -> str | None:
+    """The problem with publishing the same drawing twice, if there is one.
+
+    The channel queues a drawing more than once with a different seed.
+    That is meant to be two different videos, but a seed that the
+    drawing does not read gives the same video twice. The second
+    upload then reaches nobody: YouTube has already shown that video
+    to the people it was shown to, and the channel is repeating
+    itself. So the two runs are compared frame by frame.
+    """
+    try:
+        first = run_drawing(folder, seed_a, timeout=timeout)
+        second = run_drawing(folder, seed_b, timeout=timeout)
+    except Exception as exc:
+        return f"The two seeds of {folder} could not be compared: {exc}"
+
+    share = _how_similar(
+        list(first.get("fingerprints") or []),
+        list(second.get("fingerprints") or []),
+    )
+    if share >= MAX_SHARE_OF_IDENTICAL_FRAMES:
+        return (
+            f"Seed {seed_a} and seed {seed_b} of {folder} produce the same "
+            f"video: {share * 100:.0f}% of the frames are identical. The "
+            "second one is a copy of the first, and a copy reaches "
+            "nobody. The drawing has to read its seed."
+        )
+    return None
+
+
 def check_queue(
     entries: list[dict[str, Any]],
     timeout: float = 180.0,
@@ -488,6 +548,27 @@ def check_queue(
         if not folder:
             continue
         reports.append(check_drawing(folder, seed, timeout=timeout))
+
+    # The same drawing queued twice has to give two different videos.
+    by_folder: dict[str, list[int]] = {}
+    for entry in entries:
+        folder = str(entry.get("folder") or "")
+        if not folder:
+            continue
+        by_folder.setdefault(folder, []).append(int(entry.get("seed") or 42))
+    for folder, seeds in by_folder.items():
+        unique = sorted(set(seeds))
+        if len(unique) < 2:
+            continue
+        for index, seed_a in enumerate(unique):
+            for seed_b in unique[index + 1 :]:
+                problem = check_two_seeds_are_different(
+                    folder, seed_a, seed_b, timeout=timeout
+                )
+                if problem:
+                    report = CanvasReport(folder=folder, seed=seed_b)
+                    report.problems.append(CanvasProblem("error", problem))
+                    reports.append(report)
     return reports
 
 
