@@ -1,0 +1,18 @@
+{
+  "en-data": {
+    "source": "secret"
+  },
+  "tr": {
+    "source": "secret"
+  },
+  "tr-story": {
+    "source": "secret"
+  },
+  "canvas": {
+    "source": "artifact",
+    "detail": "The token of the secret is dead; the renewed token of run 53159178620 is used."
+  },
+  "chess": {
+    "source": "secret"
+  }
+}
