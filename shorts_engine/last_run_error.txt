@@ -1,0 +1,46 @@
+# command: python -m shorts_engine.auto_canvas_upload --queue chess --token-path shorts_engine/token_chess.json --privacy public
+# exit code: 1
+
+2027-01-01 18:02:00,538 | INFO    | Quality gate: video18_acilis_fikirleri (seed 7): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:00,539 | ERROR   | video18_acilis_fikirleri (seed=7) did not pass the quality gate and is not published.
+2027-01-01 18:02:01,038 | INFO    | Quality gate: video18_acilis_fikirleri (seed 999): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:01,038 | ERROR   | video18_acilis_fikirleri (seed=999) did not pass the quality gate and is not published.
+2027-01-01 18:02:01,526 | INFO    | Quality gate: video18_acilis_fikirleri (seed 31): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:01,527 | ERROR   | video18_acilis_fikirleri (seed=31) did not pass the quality gate and is not published.
+2027-01-01 18:02:02,002 | INFO    | Quality gate: video18_acilis_fikirleri (seed 2718): 1 error(s)
+  [error] There are 196 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:02,002 | ERROR   | video18_acilis_fikirleri (seed=2718) did not pass the quality gate and is not published.
+2027-01-01 18:02:02,497 | INFO    | Quality gate: video18_acilis_fikirleri (seed 12): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:02,497 | ERROR   | video18_acilis_fikirleri (seed=12) did not pass the quality gate and is not published.
+2027-01-01 18:02:02,993 | INFO    | Quality gate: video18_acilis_fikirleri (seed 88): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:02,993 | ERROR   | video18_acilis_fikirleri (seed=88) did not pass the quality gate and is not published.
+2027-01-01 18:02:03,480 | INFO    | Quality gate: video18_acilis_fikirleri (seed 512): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:03,480 | ERROR   | video18_acilis_fikirleri (seed=512) did not pass the quality gate and is not published.
+2027-01-01 18:02:03,991 | INFO    | Quality gate: video18_acilis_fikirleri (seed 1024): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:03,991 | ERROR   | video18_acilis_fikirleri (seed=1024) did not pass the quality gate and is not published.
+2027-01-01 18:02:04,482 | INFO    | Quality gate: video18_acilis_fikirleri (seed 29): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:04,482 | ERROR   | video18_acilis_fikirleri (seed=29) did not pass the quality gate and is not published.
+2027-01-01 18:02:04,967 | INFO    | Quality gate: video18_acilis_fikirleri (seed 61): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:04,968 | ERROR   | video18_acilis_fikirleri (seed=61) did not pass the quality gate and is not published.
+2027-01-01 18:02:05,450 | INFO    | Quality gate: video18_acilis_fikirleri (seed 500): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:05,450 | ERROR   | video18_acilis_fikirleri (seed=500) did not pass the quality gate and is not published.
+2027-01-01 18:02:05,935 | INFO    | Quality gate: video18_acilis_fikirleri (seed 73): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:05,935 | ERROR   | video18_acilis_fikirleri (seed=73) did not pass the quality gate and is not published.
+2027-01-01 18:02:06,419 | INFO    | Quality gate: video18_acilis_fikirleri (seed 11): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:06,420 | ERROR   | video18_acilis_fikirleri (seed=11) did not pass the quality gate and is not published.
+2027-01-01 18:02:06,904 | INFO    | Quality gate: video18_acilis_fikirleri (seed 17): 1 error(s)
+  [error] There are 202 characters of text on the screen at once. This is a page of words, not an animation to watch.
+2027-01-01 18:02:06,904 | ERROR   | video18_acilis_fikirleri (seed=17) did not pass the quality gate and is not published.
+2027-01-01 18:02:06,904 | ERROR   | Every drawing in the chess queue was read and none passed the quality gate: video18_acilis_fikirleri (seed=7), video18_acilis_fikirleri (seed=999), video18_acilis_fikirleri (seed=31), video18_acilis_fikirleri (seed=2718), video18_acilis_fikirleri (seed=12), video18_acilis_fikirleri (seed=88), video18_acilis_fikirleri (seed=512), video18_acilis_fikirleri (seed=1024), video18_acilis_fikirleri (seed=29), video18_acilis_fikirleri (seed=61), video18_acilis_fikirleri (seed=500), video18_acilis_fikirleri (seed=73), video18_acilis_fikirleri (seed=11), video18_acilis_fikirleri (seed=17)
