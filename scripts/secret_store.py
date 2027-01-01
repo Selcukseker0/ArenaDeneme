@@ -140,7 +140,7 @@ def artifact_token(repo: str, artifact: dict) -> str:
         return bundle.read(name).decode("utf-8")
 
 
-def extend_retention(repo: str, artifact: dict, days: int = 90) -> None:
+def extend_retention(repo: str, artifact: dict, days: int = 90) -> str:
     """Keep the artifact around, so the token can be restored later on.
 
     The renewed token of a channel lives in this artifact. When it expires,
@@ -149,7 +149,8 @@ def extend_retention(repo: str, artifact: dict, days: int = 90) -> None:
 
     Changing the retention needs the write right on the actions. A token
     without that right keeps the artifact as it is; the artifact then
-    keeps its own retention, which is enough to publish with.
+    keeps its own retention, which is enough to publish with. The reason
+    is returned so it can be written down.
     """
     try:
         response = requests.patch(
@@ -160,12 +161,12 @@ def extend_retention(repo: str, artifact: dict, days: int = 90) -> None:
         )
     except Exception as exc:  # noqa: BLE001 - the upload must not fail over it
         print(f"::warning::The retention of the artifact stays as it is: {exc}")
-        return
+        return f"error: {exc}"
     if response.status_code >= 400:
-        print(
-            "::warning::The retention of the artifact stays as it is: "
-            f"{response.text[:200]}"
-        )
+        reason = f"http {response.status_code}: {response.text[:200]}"
+        print(f"::warning::The retention of the artifact stays as it is: {reason}")
+        return reason
+    return "ok"
 
 
 def extend_all_retention(repo: str, days: int = 90) -> list[str]:
@@ -192,8 +193,8 @@ def extend_all_retention(repo: str, days: int = 90) -> list[str]:
             continue
         if artifact.get("expired"):
             continue
-        extend_retention(repo, artifact, days)
-        kept.append(f"{artifact.get('name')}={artifact.get('id')}")
+        reason = extend_retention(repo, artifact, days)
+        kept.append(f"{artifact.get('name')}={artifact.get('id')} ({reason})")
     return kept
 
 

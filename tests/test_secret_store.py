@@ -211,15 +211,17 @@ class SecretStoreTests(unittest.TestCase):
         """The renewed token outlives the secret."""
         with mock.patch.object(self.module.requests, "patch") as patch:
             patch.return_value.status_code = 200
-            self.module.extend_retention("owner/repo", {"id": 7}, 90)
+            reason = self.module.extend_retention("owner/repo", {"id": 7}, 90)
         self.assertEqual(patch.call_args.kwargs["json"]["retention_days"], 90)
+        self.assertEqual(reason, "ok")
 
     def test_a_refused_retention_is_only_a_warning(self) -> None:
         """A refusal must not stop the run."""
         with mock.patch.object(self.module.requests, "patch") as patch:
             patch.return_value.status_code = 403
             patch.return_value.text = "forbidden"
-            self.module.extend_retention("owner/repo", {"id": 7}, 90)
+            reason = self.module.extend_retention("owner/repo", {"id": 7}, 90)
+        self.assertIn("403", reason)
 
     def test_every_token_artifact_is_kept(self) -> None:
         """The artifacts that hold a token are kept."""
@@ -233,11 +235,13 @@ class SecretStoreTests(unittest.TestCase):
 
         with mock.patch.object(self.module, "_get") as get:
             get.return_value.json.return_value = listing
-            with mock.patch.object(self.module, "extend_retention") as keep:
+            with mock.patch.object(
+                self.module, "extend_retention", return_value="ok"
+            ) as keep:
                 kept = self.module.extend_all_retention("owner/repo", 90)
 
         keep.assert_called_once()
-        self.assertEqual(kept, ["youtube-token-canvas=20"])
+        self.assertEqual(kept, ["youtube-token-canvas=20 (ok)"])
 
     def test_a_list_that_is_refused_is_only_a_warning(self) -> None:
         """Without the right to list the artifacts, the run goes on."""
