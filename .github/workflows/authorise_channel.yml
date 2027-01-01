@@ -123,19 +123,13 @@ jobs:
             echo "::warning::There is no renewed token at $TOKEN."
             exit 0
           fi
-          # Older versions of the GitHub CLI have no --body-file, so the
-          # value is handed over through the standard input.
-          if cat "$TOKEN" | gh secret set "$SECRET" --repo "$REPO" 2>gh-secret-error.txt; then
+          # The GitHub CLI of the runner can be too old for the flags the
+          # secret needs, so the value is written through the API instead.
+          if python scripts/secret_store.py set --repo "$REPO" \
+              --name "$SECRET" --value-file "$TOKEN"; then
             echo "Secret $SECRET now carries the renewed token."
-            rm -f gh-secret-error.txt
-            echo "secret_stored=yes" > "authorise_stored_${CHANNEL}.txt"
           else
             echo "::warning::Could not write the secret $SECRET."
-            {
-              echo "secret_stored=no"
-              echo "reason=$(tr '\n' ' ' < gh-secret-error.txt)"
-            } > "authorise_stored_${CHANNEL}.txt"
-            rm -f gh-secret-error.txt
           fi
 
       # A token that was renewed in an earlier run still waits in that
@@ -145,52 +139,16 @@ jobs:
       - name: Fetch the renewed token of an earlier run
         if: ${{ inputs.code == '' && always() }}
         env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
+          GH_PAT: ${{ secrets.GH_PAT }}
           REPO: ${{ github.repository }}
           CHANNEL: ${{ inputs.channel }}
         run: |
           set -uo pipefail
-          if [ -z "${GH_TOKEN:-}" ]; then
+          if [ -z "${GH_PAT:-}" ]; then
             echo "There is no token with the rights to read the secrets."
             exit 0
           fi
-          RUN=""
-          for id in $(gh run list --workflow authorise_channel.yml --limit 10 \
-                      --json databaseId,conclusion -q '.[] | select(.conclusion=="success") | .databaseId'); do
-            if gh run download "$id" -n "youtube-token-${CHANNEL}" -D /tmp/found-token 2>/dev/null; then
-              RUN="$id"
-              break
-            fi
-            rm -rf /tmp/found-token
-          done
-          if [ -z "$RUN" ]; then
-            echo "No run holds a renewed token for $CHANNEL."
-            exit 0
-          fi
-          TOKEN=$(ls /tmp/found-token/token*.json 2>/dev/null | head -1)
-          if [ -z "$TOKEN" ]; then
-            echo "The artifact of run $RUN holds no token."
-            exit 0
-          fi
-          case "$CHANNEL" in
-            en-data) SECRET=YOUTUBE_TOKEN_EN ;;
-            tr) SECRET=YOUTUBE_TOKEN_TR ;;
-            tr-story) SECRET=YOUTUBE_TOKEN_STORY ;;
-            canvas) SECRET=YOUTUBE_TOKEN_CANVAS ;;
-            chess) SECRET=YOUTUBE_TOKEN_CHESS ;;
-          esac
-          if cat "$TOKEN" | gh secret set "$SECRET" --repo "$REPO" 2>/tmp/secret-error.txt; then
-            echo "Secret $SECRET now carries the token of run $RUN."
-            echo "secret_stored=yes" > "authorise_stored_${CHANNEL}.txt"
-            echo "source_run=$RUN" >> "authorise_stored_${CHANNEL}.txt"
-          else
-            echo "::warning::Could not write the secret $SECRET."
-            {
-              echo "secret_stored=no"
-              echo "reason=$(tr '\n' ' ' < /tmp/secret-error.txt)"
-            } > "authorise_stored_${CHANNEL}.txt"
-          fi
-          rm -rf /tmp/found-token
+          python scripts/secret_store.py restore --repo "$REPO" --channel "$CHANNEL"
 
       - name: Hand the renewed token back
         if: ${{ inputs.code != '' && always() }}

@@ -16,6 +16,9 @@ concurrency:
 
 permissions:
   contents: write
+  # The renewed token of a channel is kept in the artifact of the run
+  # that renewed it. Reading it back needs the read right on the actions.
+  actions: read
 
 jobs:
   upload:
@@ -44,10 +47,16 @@ jobs:
           cd canvas_shorts && npm install --silent puppeteer
 
       - name: Write EN YouTube credentials
+        # The secret holds the token of the channel. When that token has
+        # been revoked, the renewed token of the last authorisation run is
+        # taken from its artifact, so the channel keeps publishing.
         env:
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          printf '%s' "$YOUTUBE_TOKEN_EN" > shorts_engine/token_uk.json
+          python scripts/resolve_channel_token.py \
+            --channel en-data \
+            --token-path shorts_engine/token_uk.json
 
       - name: Render, voice & upload next Veri Short
         env:

@@ -16,6 +16,9 @@ concurrency:
 
 permissions:
   contents: write
+  # The renewed token of a channel is kept in the artifact of the run
+  # that renewed it. Reading it back needs the read right on the actions.
+  actions: read
 
 jobs:
   upload_story:
@@ -36,9 +39,16 @@ jobs:
           pip install -r shorts_engine/requirements.txt
 
       - name: Write story channel token
-        run: printf '%s' "$YOUTUBE_TOKEN_STORY" > shorts_engine/token_story.json
+        # The secret holds the token of the channel. When that token has
+        # been revoked, the renewed token of the last authorisation run is
+        # taken from its artifact, so the channel keeps publishing.
+        run: |
+          python scripts/resolve_channel_token.py \
+            --channel tr-story \
+            --token-path shorts_engine/token_story.json
         env:
           YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+          GH_TOKEN: ${{ github.token }}
 
       - name: Render & upload next episode
         env:

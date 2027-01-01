@@ -62,6 +62,23 @@ CHANNELS: dict[str, str] = {
 }
 
 
+def _token_sources() -> dict[str, dict[str, str]]:
+    """Where the token of every channel came from.
+
+    A channel whose secret is dead can still publish with the token of an
+    earlier authorisation run. The report has to say that, otherwise a
+    secret that needs to be written anew looks healthy.
+    """
+    path = Path("shorts_engine/token_sources.json")
+    if not path.exists():
+        return {}
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+
 def check_channel(name: str, token_path: Path) -> dict[str, Any]:
     """Check one channel's token and describe what it can do."""
     record: dict[str, Any] = {
@@ -72,6 +89,11 @@ def check_channel(name: str, token_path: Path) -> dict[str, Any]:
         "fingerprint": "-",
         "detail": "",
     }
+    source = _token_sources().get(name)
+    if isinstance(source, dict):
+        record["token_source"] = source.get("source", "unknown")
+        if source.get("detail"):
+            record["token_source_detail"] = source["detail"]
     if not token_path.is_file():
         record["status"] = "missing"
         record["detail"] = f"No token file at {token_path}."

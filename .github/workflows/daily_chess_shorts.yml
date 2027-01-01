@@ -16,6 +16,9 @@ concurrency:
 
 permissions:
   contents: write
+  # The renewed token of a channel is kept in the artifact of the run
+  # that renewed it. Reading it back needs the read right on the actions.
+  actions: read
 
 jobs:
   upload_chess:
@@ -41,9 +44,16 @@ jobs:
           npm install --no-save puppeteer
 
       - name: Write chess channel token
-        run: printf '%s' "$YOUTUBE_TOKEN_CHESS" > shorts_engine/token_chess.json
+        # The secret holds the token of the channel. When that token has
+        # been revoked, the renewed token of the last authorisation run is
+        # taken from its artifact, so the channel keeps publishing.
+        run: |
+          python scripts/resolve_channel_token.py \
+            --channel chess \
+            --token-path shorts_engine/token_chess.json
         env:
           YOUTUBE_TOKEN_CHESS: ${{ secrets.YOUTUBE_TOKEN_CHESS }}
+          GH_TOKEN: ${{ github.token }}
 
       - name: Render & upload next chess lesson
         env:
