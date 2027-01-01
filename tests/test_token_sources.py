@@ -46,7 +46,7 @@ class TokenSourceTests(unittest.TestCase):
 
     def test_the_source_of_a_channel_is_read(self) -> None:
         """The record of the source is read as it was written."""
-        path = Path("shorts_engine/token_sources.json")
+        path = Path("shorts_engine/channel_token_sources.json")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
             json.dumps(
@@ -64,14 +64,14 @@ class TokenSourceTests(unittest.TestCase):
 
     def test_a_broken_record_is_ignored(self) -> None:
         """A record that cannot be read does not break the check."""
-        path = Path("shorts_engine/token_sources.json")
+        path = Path("shorts_engine/channel_token_sources.json")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("not json", encoding="utf-8")
         self.assertEqual(self.module._token_sources(), {})
 
     def test_the_report_names_the_source(self) -> None:
         """The record of a channel carries its source."""
-        path = Path("shorts_engine/token_sources.json")
+        path = Path("shorts_engine/channel_token_sources.json")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
             json.dumps({"canvas": {"source": "artifact", "detail": "from run 42"}}),
