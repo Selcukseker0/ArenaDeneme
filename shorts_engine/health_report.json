@@ -51,15 +51,23 @@
     {
       "channel": "canvas",
       "token_path": "shorts_engine/token_canvas.json",
-      "status": "ok",
+      "status": "revoked",
       "scopes": [
         "https://www.googleapis.com/auth/youtube.upload"
       ],
       "fingerprint": "20418ac4c25a6b2d",
-      "detail": "The token refreshes and carries the scopes this channel needs (upload only). It cannot list, hide or retitle videos, and its channel identity cannot be verified.",
+      "detail": "The refresh token for this channel has expired or been revoked (('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). Re-authorise the channel and publish the new token:\n  python -m shorts_engine.auth_setup --channel <channel>\n  python -m shorts_engine.auth_setup --publish --channel <channel>",
       "required_scopes": [
         "https://www.googleapis.com/auth/youtube.upload"
       ]
+    },
+    {
+      "channel": "chess",
+      "token_path": "shorts_engine/token_chess.json",
+      "status": "broken",
+      "scopes": [],
+      "fingerprint": "-",
+      "detail": "The token file is not valid JSON: Expecting value: line 1 column 1 (char 0)"
     }
   ]
 }
