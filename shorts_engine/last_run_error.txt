@@ -1,0 +1,81 @@
+# command: python scripts/check_tokens.py
+# exit code: 1
+
+{
+  "channels": [
+    {
+      "channel": "en-data",
+      "token_path": "shorts_engine/token_uk.json",
+      "status": "ok",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+        "https://www.googleapis.com/auth/youtube.upload"
+      ],
+      "fingerprint": "f65cafe3514244cd",
+      "detail": "The token refreshes and carries the manage scope.",
+      "required_scopes": [
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "actual_channel": "quizengfoot"
+    },
+    {
+      "channel": "tr",
+      "token_path": "shorts_engine/token.json",
+      "status": "ok",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+        "https://www.googleapis.com/auth/youtube.upload"
+      ],
+      "fingerprint": "8e552f9f48fc9d3f",
+      "detail": "The token refreshes and carries the manage scope.",
+      "required_scopes": [
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "actual_channel": "selcukseker1471"
+    },
+    {
+      "channel": "tr-story",
+      "token_path": "shorts_engine/token_story.json",
+      "status": "ok",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "fingerprint": "34c9399e1769e60f",
+      "detail": "The token refreshes and carries the manage scope.",
+      "required_scopes": [
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube.force-ssl"
+      ],
+      "actual_channel": "selcukseker4503"
+    },
+    {
+      "channel": "canvas",
+      "token_path": "shorts_engine/token_canvas.json",
+      "status": "revoked",
+      "scopes": [
+        "https://www.googleapis.com/auth/youtube.upload"
+      ],
+      "fingerprint": "20418ac4c25a6b2d",
+      "detail": "The refresh token for this channel has expired or been revoked (('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). Re-authorise the channel and publish the new token:\n  python -m shorts_engine.auth_setup --channel <channel>\n  python -m shorts_engine.auth_setup --publish --channel <channel>",
+      "required_scopes": [
+        "https://www.googleapis.com/auth/youtube.upload"
+      ]
+    },
+    {
+      "channel": "chess",
+      "token_path": "shorts_engine/token_chess.json",
+      "status": "broken",
+      "scopes": [],
+      "fingerprint": "-",
+      "detail": "The token file is not valid JSON: Expecting value: line 1 column 1 (char 0)"
+    }
+  ]
+}
+
+!! canvas: revoked - The refresh token for this channel has expired or been revoked (('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})). Re-authorise the channel and publish the new token:
+  python -m shorts_engine.auth_setup --channel <channel>
+  python -m shorts_engine.auth_setup --publish --channel <channel>
+!! chess: broken - The token file is not valid JSON: Expecting value: line 1 column 1 (char 0)
