@@ -1,5 +1,8 @@
-Step 1 of 2: open this URL, approve the request, then copy the
-'code' parameter from the address bar and run this workflow again
-with that code.
+Granted scopes: https://www.googleapis.com/auth/youtube.force-ssl, https://www.googleapis.com/auth/youtube.upload
+Renewed token written to shorts_engine/token_canvas.json
+Token fingerprint: -
+Token belongs to channel: CanvasVideos (UCPl57gdhviMCLgALIdmoMAw)
+::warning::YOUTUBE_TOKEN_CANVAS was not updated (the workflow token cannot manage secrets). The token is attached to this run as an artifact; update the secret with it if you want the next cleanup to run without a new approval.
 
-https://accounts.google.com/o/oauth2/v2/auth?client_id=244508819881-4lf0e8rpha8ikhsosqlc8gsk2d41q80p.apps.googleusercontent.com&redirect_uri=http%3A%2F%2Flocalhost%3A8765&response_type=code&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube.upload+https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fyoutube.force-ssl&access_type=offline&prompt=consent&include_granted_scopes=false
+Next: publish the artifact to the secret
+  python -m shorts_engine.auth_setup --publish --channel canvas --publish-dir <artifact klasörü>
