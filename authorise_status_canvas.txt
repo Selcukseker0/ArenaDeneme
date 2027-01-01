@@ -1,9 +1,4 @@
 channel=canvas
 secret=YOUTUBE_TOKEN_CANVAS
-fingerprint=-
-actual_channel=CanvasVideos (UCPl57gdhviMCLgALIdmoMAw)
-scopes=https://www.googleapis.com/auth/youtube.force-ssl,https://www.googleapis.com/auth/youtube.upload
-secret_updated=no
-refresh_token=present
-secret_error=
-next=download the artifact and publish it, if secret_updated=no
+state=consent-url-issued
+next=open the URL, approve, then re-run with the code
