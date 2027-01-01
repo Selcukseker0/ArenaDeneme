@@ -591,8 +591,16 @@ class UploadGuardTests(unittest.TestCase):
         scopes = query["scope"][0].split()
         self.assertIn(UPLOAD_SCOPE, scopes)
         self.assertIn(MANAGE_SCOPE, scopes)
-        # One approval has to upgrade the grant the account already has.
-        self.assertEqual(query["include_granted_scopes"][0], "true")
+        # The grant of a revoked token is not extended: the channel needs a
+        # grant of its own, otherwise the old refresh token comes back.
+        self.assertEqual(query["include_granted_scopes"][0], "false")
+        # A grant can still be extended on request.
+        widened = urllib.parse.parse_qs(
+            urllib.parse.urlparse(
+                consent_url("client-id-123", extend_grant=True)
+            ).query
+        )
+        self.assertEqual(widened["include_granted_scopes"][0], "true")
         self.assertEqual(query["prompt"][0], "consent")
         self.assertEqual(query["response_type"][0], "code")
 

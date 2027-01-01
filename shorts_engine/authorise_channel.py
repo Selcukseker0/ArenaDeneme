@@ -66,12 +66,19 @@ SECRET_ENV = {
 _CODE_RE = re.compile(r"code=[\"'\[]?([0-9A-Za-z._~%\-/]+)")
 
 
-def consent_url(client_id: str, redirect_uri: str = REDIRECT_URI) -> str:
+def consent_url(
+    client_id: str,
+    redirect_uri: str = REDIRECT_URI,
+    extend_grant: bool = False,
+) -> str:
     """Build the Google consent URL that asks for both scopes.
 
     ``include_granted_scopes`` lets Google add the new scope to the grant
     the account already has, so one approval covers every channel the same
-    account owns.
+    account owns. It also keeps the old grant, and with it the old refresh
+    token: a grant that was revoked comes back revoked, and the token dies
+    in an hour. A channel that needs a working token therefore asks for a
+    grant of its own, which means one approval per channel.
     """
     params = {
         "client_id": client_id,
@@ -80,7 +87,7 @@ def consent_url(client_id: str, redirect_uri: str = REDIRECT_URI) -> str:
         "scope": " ".join(SCOPES),
         "access_type": "offline",
         "prompt": "consent",
-        "include_granted_scopes": "true",
+        "include_granted_scopes": "true" if extend_grant else "false",
     }
     return f"{AUTH_URI}?{urllib.parse.urlencode(params)}"
 
