@@ -1,0 +1,81 @@
+# Yayın akışı
+
+Her kanal, kendi saatinde YouTube'a video yükleyen bir GitHub Actions
+işidir. Zamanlama repoda durur; dış bir servise bağlı değildir.
+
+## Saatler
+
+| Kanal | İş | Saatler (Türkiye) | UTC |
+|---|---|---|---|
+| Orbit Quiz | `daily_shorts.yml` | 10:00, 16:00 | 07:00, 13:00 |
+| EN Data | `daily_data_shorts.yml` | 11:00, 17:00 | 08:00, 14:00 |
+| TR Story | `daily_chat_stories.yml` | 12:00, 18:00 | 09:00, 15:00 |
+| Canvas | `daily_canvas_shorts.yml` | 14:00, 20:00 | 11:00, 17:00 |
+| Chess | `daily_chess_shorts.yml` | 15:00, 21:00 | 12:00, 18:00 |
+| Token sağlığı | `token_health.yml` | Pazartesi 11:00 | 08:00 |
+
+Zamanlama `schedule:` bloğunda yazılıdır; her iş aynı zamanda elle
+de başlatılabilir (`workflow_dispatch`).
+
+Bir kanalın iki işi aynı anda çalışmaz: her iş kendi `concurrency`
+grubundadır. Zamanlayıcının başlattığı bir iş, hâlâ süren işin yerine
+geçer; elle başlatılan bir iş hiçbir zaman iptal edilmez.
+
+## Aynı videonun iki kez yüklenmemesi
+
+Bir kanalın iki işi aynı anda başlarsa ikisi de aynı konuyu seçebilir.
+Bunu üç önlem engeller:
+
+1. **`concurrency`** — aynı kanalın iki işi aynı anda çalışmaz.
+2. **Push birleştirme** (`scripts/push_history.py`) — iki iş aynı anda
+   gecmisi guncelleyerse kayitlar birlestirilir, hicbiri kaybolmaz.
+   Gecmis dosyasi eklenmeden once, dala ait kayitlar okunur.
+3. **Uzak gecmis okunur** — yukleyici, secimden once branch'teki
+   gecmisi de okur. Baska bir isin ayirdigi kayit gorulur, boylece ayni
+   konu secilmez.
+
+## Yayin gecmisi
+
+Her kanalin gecmisi `shorts_engine/` altindadir:
+
+| Kanal | Dosya |
+|---|---|
+| Orbit Quiz | `upload_history.json` |
+| EN Data | `data_upload_history.json` |
+| TR Story | `chat_upload_history.json` |
+| Canvas | `canvas_upload_history.json` |
+| Chess | `chess_upload_history.json` |
+
+Kayitlar once `planned` (rezervasyon) olarak yazilir, yukleme bitince
+video kimligiyle `uploaded` olur. Bir yukleme basarisiz olursa
+rezervasyon kaldirilir, boylece konu daha sonra yeniden denenebilir.
+
+## Token yenileme
+
+Bir kanalin OAuth token'i iptal edildiyse (`invalid_grant`) yukleme
+basarisiz olur. `authorise_channel.yml` is akisi bunu cozer:
+
+1. Is, `channel` ve `code` olmadan calistirilir; onay adresi
+   `authorise_url_<kanal>.txt` dosyasina yazilir.
+2. Adres acilir, kanal secilir, onaylanir; adres cubugundaki `code`
+   degeri alinir.
+3. Is, `code` ile yeniden calistirilir; token yenilenir ve secret'a
+   yazilir.
+
+Token'i yazmak icin repository secret'larini yazabilen bir token
+gerekir (`GH_PAT` secret'i). Yoksa yenilenen token isin artifact'i
+olarak birakilir; bir sonraki calistirmada artifact'tan alinip
+secret'a yazilir.
+
+Her kanal kendi onayini alir: `include_granted_scopes` kullanilmaz,
+cunku eski onayi genisletmek iptal edilmis bir tokeni geri getirir.
+
+Tokenin sagligi `token_health.yml` ile haftada bir denetlenir; sonuc
+`shorts_engine/health_report.json` dosyasina yazilir.
+
+## Tekrarlanan videolar
+
+Ayni icerik iki kez yuklendiyse `cleanup_duplicates.yml` toplulugu
+toplar. Her topluluktan **en cok izlenen** kopya public kalir, digerleri
+`private` yapilir (geri alinabilir). Ayrica `duplicate_report.json`
+dosyasina ne yapildigi yazilir.
