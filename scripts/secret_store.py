@@ -103,18 +103,26 @@ def store(repo: str, name: str, value: str) -> None:
 
 
 def newest_artifact(repo: str, channel: str) -> dict:
-    """The newest artifact that holds the renewed token of a channel."""
+    """The newest artifact that holds the renewed token of a channel.
+
+    Every artifact of the repository is looked at, not only the ones of
+    the authorisation workflow: a token that was uploaded by an upload run
+    is just as good as one that was uploaded by an authorisation run.
+    """
     wanted = f"youtube-token-{channel}"
-    runs = _get(
-        f"/repos/{repo}/actions/workflows/{WORKFLOW}/runs",
-        params={"per_page": 30, "status": "success"},
+    artifacts = _get(
+        f"/repos/{repo}/actions/artifacts",
+        params={"per_page": 100},
     ).json()
-    for run in runs.get("workflow_runs", []):
-        listing = _get(f"/repos/{repo}/actions/runs/{run['id']}/artifacts").json()
-        for artifact in listing.get("artifacts", []):
-            if artifact.get("name") == wanted and not artifact.get("expired"):
-                return artifact
-    raise SystemExit(f"No run holds a renewed token for {channel}.")
+    found = [
+        artifact
+        for artifact in artifacts.get("artifacts", [])
+        if artifact.get("name") == wanted and not artifact.get("expired")
+    ]
+    if not found:
+        raise SystemExit(f"No run holds a renewed token for {channel}.")
+    found.sort(key=lambda artifact: str(artifact.get("created_at") or ""), reverse=True)
+    return found[0]
 
 
 def artifact_token(repo: str, artifact: dict) -> str:
@@ -198,6 +206,47 @@ def extend_all_retention(repo: str, days: int = 90) -> list[str]:
     return kept
 
 
+def delete_artifact(repo: str, artifact_id: int) -> str:
+    """Delete an artifact, so the repository does not fill up with them."""
+    try:
+        response = requests.delete(
+            f"{API}/repos/{repo}/actions/artifacts/{artifact_id}",
+            headers=_headers(),
+            timeout=60,
+        )
+    except Exception as exc:  # noqa: BLE001 - the upload must not fail over it
+        print(f"::warning::The old artifact stays: {exc}")
+        return f"error: {exc}"
+    if response.status_code >= 400:
+        reason = f"http {response.status_code}: {response.text[:200]}"
+        print(f"::warning::The old artifact stays: {reason}")
+        return reason
+    return "ok"
+
+
+def refresh_artifact(repo: str, channel: str, token_path: Path) -> str:
+    """Make sure the channel has one token artifact that lives long.
+
+    The artifact holds the renewed token of the channel. It is written to
+    the given file so that the workflow can upload it again with a long
+    life. The id of the old artifact is written next to it, so that the
+    workflow can delete it afterwards.
+    """
+    try:
+        artifact = newest_artifact(repo, channel)
+        value = artifact_token(repo, artifact)
+    except SystemExit as exc:
+        print(f"::warning::{exc}")
+        return f"none: {exc}"
+    token_path.parent.mkdir(parents=True, exist_ok=True)
+    token_path.write_text(value, encoding="utf-8")
+    Path(f"artifact_old_{channel}.txt").write_text(
+        f"{artifact['id']}\n", encoding="utf-8"
+    )
+    print(f"The token of {channel} is ready for a new artifact.")
+    return str(artifact["id"])
+
+
 def _report(channel: str, lines: list[str]) -> None:
     """Record the outcome in a file the workflow commits to the repository."""
     Path(f"authorise_stored_{channel}.txt").write_text(
@@ -265,6 +314,11 @@ def main(argv: list[str] | None = None) -> int:
     keeper.add_argument("--repo", default=argparse.SUPPRESS)
     keeper.add_argument("--days", type=int, default=90, help="how long they are kept")
 
+    refresher = sub.add_parser("refresh", help="prepare the token for a new artifact")
+    refresher.add_argument("--repo", default=argparse.SUPPRESS)
+    refresher.add_argument("--channel", required=True, help="channel to refresh")
+    refresher.add_argument("--token-path", required=True, help="file the token is written to")
+
     args = parser.parse_args(argv)
     # The option is accepted before and after the command; the one that
     # was given last is the one that counts.
@@ -284,6 +338,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "keep":
         kept = extend_all_retention(args.repo, args.days)
         print(f"{len(kept)} token artifact(s) are kept for {args.days} days.")
+        return 0
+
+    if args.command == "refresh":
+        result = refresh_artifact(args.repo, args.channel, Path(args.token_path))
+        print(result)
         return 0
 
     secret_name = args.name

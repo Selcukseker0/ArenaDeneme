@@ -283,6 +283,52 @@ class SecretStoreTests(unittest.TestCase):
             self.module.main(["keep"])
         self.assertIn("No repository", str(caught.exception))
 
+    def test_the_token_is_written_for_a_new_artifact(self) -> None:
+        """The token of the artifact is written where the workflow reads it."""
+        token = json.dumps({"token": "abc"})
+        artifact = {"id": 42, "name": "youtube-token-canvas"}
+
+        with mock.patch.object(self.module, "newest_artifact", return_value=artifact):
+            with mock.patch.object(self.module, "artifact_token", return_value=token):
+                result = self.module.refresh_artifact(
+                    "owner/repo", "canvas", self.cwd / "token_canvas.json"
+                )
+
+        self.assertEqual(result, "42")
+        self.assertEqual(
+            json.loads((self.cwd / "token_canvas.json").read_text(encoding="utf-8"))["token"],
+            "abc",
+        )
+        old = (self.cwd / "artifact_old_canvas.txt").read_text(encoding="utf-8").strip()
+        self.assertEqual(old, "42")
+
+    def test_a_missing_token_leaves_no_artifact_to_remove(self) -> None:
+        """Without a token there is nothing to upload or to remove."""
+        with mock.patch.object(
+            self.module, "newest_artifact", side_effect=SystemExit("no artifact")
+        ):
+            result = self.module.refresh_artifact(
+                "owner/repo", "canvas", self.cwd / "token_canvas.json"
+            )
+        self.assertIn("none", result)
+        self.assertFalse((self.cwd / "artifact_old_canvas.txt").exists())
+
+    def test_an_old_artifact_is_removed(self) -> None:
+        """The old artifact does not pile up in the repository."""
+        with mock.patch.object(self.module.requests, "delete") as delete:
+            delete.return_value.status_code = 204
+            reason = self.module.delete_artifact("owner/repo", 42)
+        self.assertEqual(reason, "ok")
+        self.assertIn("/actions/artifacts/42", delete.call_args.args[0])
+
+    def test_an_artifact_that_cannot_be_removed_stays(self) -> None:
+        """A refusal does not stop the run."""
+        with mock.patch.object(self.module.requests, "delete") as delete:
+            delete.return_value.status_code = 403
+            delete.return_value.text = "forbidden"
+            reason = self.module.delete_artifact("owner/repo", 42)
+        self.assertIn("403", reason)
+
 
 if __name__ == "__main__":
     unittest.main()
