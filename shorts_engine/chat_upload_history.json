@@ -123,5 +123,11 @@
     "video_id": "K81EIRUDd4Y",
     "state": "uploaded",
     "uploaded_at": "2027-01-01T14:47:36.949428+00:00"
+  },
+  {
+    "episode": "shorts_engine/examples/chat_series/standalone/eski_telefon.json",
+    "video_id": "Ekm0K64VCpI",
+    "state": "uploaded",
+    "uploaded_at": "2027-01-01T15:02:34.072212+00:00"
   }
 ]
