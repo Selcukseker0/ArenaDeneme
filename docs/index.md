@@ -48,6 +48,7 @@ Verilerin nasıl işlendiği: [Gizlilik Politikası](privacy.html).
 
 ## Belge
 
+- [Yayın akışı ve zamanlama](publishing.md)
 - [Aynı Shorts kopyalarını temizleme](duplicate-cleanup.md)
 
 ## Lisans
