@@ -1,5 +1,5 @@
 {
-  "status": "dry-run",
+  "status": "ok",
   "uploads": 35,
   "token_scopes": [
     "https://www.googleapis.com/auth/youtube.force-ssl",
@@ -7,28 +7,16 @@
   ],
   "token_fingerprint": "f65cafe3514244cd",
   "token_value_shape": {},
-  "duplicates": {
-    "cta:86 billion neurons, not 100 billion — and they counted them by turning brains into soup!": [
-      "BaRLB2QkX7Q",
-      "2CK4dTfWFHM",
-      "-qwXmtHE508"
-    ],
-    "cta:1 gram per bill adds up fast — 99 eiffel towers heavy and 109,000 km tall!": [
-      "6v96j_AwtSU",
-      "2xzDAQaSlL4",
-      "UE9gcPVoNiI",
-      "6j85UoWNcsA",
-      "UCVxGLtIAUU",
-      "7qAA20N_Uls",
-      "2rbS-CQgfRk"
-    ],
-    "cta:comment your score out of 3!": [
-      "KzuDvfEl6nk",
-      "mtyOMe60OM8"
-    ],
-    "cta:how many did you get? comment below!": [
-      "FRgtB-uuJ_s",
-      "-Q5lCssAIL8"
-    ]
-  }
+  "action": "private",
+  "kept": {
+    "cta:86 billion neurons, not 100 billion — and they counted them by turning brains into soup!": "-qwXmtHE508",
+    "cta:1 gram per bill adds up fast — 99 eiffel towers heavy and 109,000 km tall!": "2rbS-CQgfRk",
+    "cta:comment your score out of 3!": "mtyOMe60OM8",
+    "cta:how many did you get? comment below!": "FRgtB-uuJ_s"
+  },
+  "changed": [
+    "BaRLB2QkX7Q",
+    "2CK4dTfWFHM"
+  ],
+  "history_updated": []
 }
