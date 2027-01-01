@@ -180,12 +180,16 @@ def extend_all_retention(repo: str, days: int = 90) -> list[str]:
     try:
         artifacts = _get(
             f"/repos/{repo}/actions/artifacts",
-            params={"per_page": 100, "name": "youtube-token-"},
+            params={"per_page": 100},
         ).json()
     except SystemExit as exc:
         print(f"::warning::The artifacts could not be listed: {exc}")
         return kept
     for artifact in artifacts.get("artifacts", []):
+        # The filter of the API matches a name exactly, so the token
+        # artifacts are picked out here.
+        if not str(artifact.get("name", "")).startswith("youtube-token-"):
+            continue
         if artifact.get("expired"):
             continue
         extend_retention(repo, artifact, days)

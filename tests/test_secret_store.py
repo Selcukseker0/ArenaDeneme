@@ -227,6 +227,7 @@ class SecretStoreTests(unittest.TestCase):
             "artifacts": [
                 {"id": 20, "name": "youtube-token-canvas", "expired": False},
                 {"id": 30, "name": "youtube-token-chess", "expired": True},
+                {"id": 40, "name": "github-pages", "expired": False},
             ]
         }
 
@@ -237,6 +238,12 @@ class SecretStoreTests(unittest.TestCase):
 
         keep.assert_called_once()
         self.assertEqual(kept, ["youtube-token-canvas=20"])
+
+    def test_a_list_that_is_refused_is_only_a_warning(self) -> None:
+        """Without the right to list the artifacts, the run goes on."""
+        with mock.patch.object(self.module, "_get", side_effect=SystemExit("403")):
+            kept = self.module.extend_all_retention("owner/repo", 90)
+        self.assertEqual(kept, [])
 
     def test_the_repository_is_understood_after_the_command(self) -> None:
         """The command may be followed by the repository."""
