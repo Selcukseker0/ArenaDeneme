@@ -1,0 +1,60 @@
+{
+  "channel": "chess",
+  "checked": 7,
+  "max_views": 5,
+  "min_age_days": 2.0,
+  "applied": false,
+  "unwatched": [],
+  "hidden": [],
+  "inventory": [
+    {
+      "id": "3p7540QSJ6A",
+      "title": "AÇILIŞ FİKİRİ! Vezir, Fil, Rok #shorts",
+      "views": 10,
+      "age_days": 1.5,
+      "privacy": "public"
+    },
+    {
+      "id": "P26nYO28Xuo",
+      "title": "AÇILIŞ FİKİRİ! Kale + At + Merkez #shorts",
+      "views": 32,
+      "age_days": 1.5,
+      "privacy": "public"
+    },
+    {
+      "id": "dtAhVcx16tY",
+      "title": "AÇILIŞ FİKİRİ! 3 Kural, 3 Hamle #shorts",
+      "views": 51,
+      "age_days": 1.6,
+      "privacy": "public"
+    },
+    {
+      "id": "v6HAnejv224",
+      "title": "ŞAH MAT BUL! 3 Soru, 3 Hamle #shorts",
+      "views": 95,
+      "age_days": 1.6,
+      "privacy": "public"
+    },
+    {
+      "id": "qelxg0ySrl0",
+      "title": "AÇILIŞ FİKİRİ! Merkez + Kale + At #shorts",
+      "views": 220,
+      "age_days": 0.8,
+      "privacy": "public"
+    },
+    {
+      "id": "E_0Rh_r_tS4",
+      "title": "AÇILIŞ FİKİRİ! Merkez + Fil + Vezir #shorts",
+      "views": 289,
+      "age_days": 0.8,
+      "privacy": "public"
+    },
+    {
+      "id": "cuX2DfveRSU",
+      "title": "AÇILIŞ FİKİRİ! At + Vezir + Fil #shorts",
+      "views": 1005,
+      "age_days": 1.0,
+      "privacy": "public"
+    }
+  ]
+}
