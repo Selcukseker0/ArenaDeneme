@@ -3,47 +3,10 @@
   "checked": 36,
   "max_views": 5,
   "min_age_days": 2.0,
-  "applied": true,
-  "unwatched": [
-    {
-      "id": "xTMbmx47q1Y",
-      "title": "13. kattan sonra bir kat daha varmış #shorts",
-      "views": 2,
-      "age_days": 4.8
-    },
-    {
-      "id": "Z6GWpQjtkLo",
-      "title": "Metroda kameradaki ben başka biri miydim? #shorts",
-      "views": 2,
-      "age_days": 6.8
-    },
-    {
-      "id": "nypVMK9B0jI",
-      "title": "Kapıda anahtar bırakan biri… artık benim sorum #shorts",
-      "views": 4,
-      "age_days": 8.0
-    },
-    {
-      "id": "goprhwUYSZQ",
-      "title": "Bana anahtarı olan biri yukarıdaydı #shorts",
-      "views": 2,
-      "age_days": 8.1
-    }
-  ],
-  "hidden": [
-    "xTMbmx47q1Y",
-    "Z6GWpQjtkLo",
-    "nypVMK9B0jI",
-    "goprhwUYSZQ"
-  ],
+  "applied": false,
+  "unwatched": [],
+  "hidden": [],
   "inventory": [
-    {
-      "id": "eL1yOLkr8Zw",
-      "title": "Kameranın kaydı 4. katta beni gösteriyordu #shorts",
-      "views": 0,
-      "age_days": 0.1,
-      "privacy": "public"
-    },
     {
       "id": "Qrm94Il5AcI",
       "title": "Apartman kamarasında biri beni izliyordu #shorts",
@@ -56,28 +19,28 @@
       "title": "13. kattan sonra bir kat daha varmış #shorts",
       "views": 2,
       "age_days": 4.8,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "Z6GWpQjtkLo",
       "title": "Metroda kameradaki ben başka biri miydim? #shorts",
       "views": 2,
       "age_days": 6.8,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "goprhwUYSZQ",
       "title": "Bana anahtarı olan biri yukarıdaydı #shorts",
       "views": 2,
       "age_days": 8.1,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "nypVMK9B0jI",
       "title": "Kapıda anahtar bırakan biri… artık benim sorum #shorts",
       "views": 4,
       "age_days": 8.0,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "xJbiSGYNJos",
@@ -147,6 +110,13 @@
       "title": "Taşınma günü yönetici yazdı: 'Çanta 2019'dan beri senin' #shorts",
       "views": 40,
       "age_days": 1.8,
+      "privacy": "public"
+    },
+    {
+      "id": "eL1yOLkr8Zw",
+      "title": "Kameranın kaydı 4. katta beni gösteriyordu #shorts",
+      "views": 42,
+      "age_days": 0.1,
       "privacy": "public"
     },
     {
@@ -223,7 +193,7 @@
       "id": "K81EIRUDd4Y",
       "title": "İkinci el masanın çekmecesinde günlüğüm vardı #shorts",
       "views": 95,
-      "age_days": 0.8,
+      "age_days": 0.9,
       "privacy": "public"
     },
     {
