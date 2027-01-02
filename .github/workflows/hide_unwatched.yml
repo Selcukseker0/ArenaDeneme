@@ -1,0 +1,95 @@
+name: Hide the videos nobody watched
+
+# A channel keeps videos that nobody opened: a broken drawing, or the
+# same video as the one before it. Such a video takes up a place on
+# the channel and tells a viewer that the channel is not worth
+# watching. They are hidden, not deleted: `private` can be undone.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to clean (en-data / tr / tr-story / canvas / chess)"
+        required: true
+        default: "canvas"
+      max_views:
+        description: "Videos with this many views or fewer count as unwatched"
+        required: false
+        default: "5"
+      min_age_days:
+        description: "Videos younger than this many days are left alone"
+        required: false
+        default: "2"
+      apply:
+        description: "Hide them for real (without this, only a report is written)"
+        type: boolean
+        default: false
+  schedule:
+    # Every morning, before the channels publish.
+    - cron: "23 6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  hide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        run: pip install -q -r shorts_engine/requirements.txt
+
+      - name: Write channel token
+        env:
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
+          YOUTUBE_TOKEN_STORY: ${{ secrets.YOUTUBE_TOKEN_STORY }}
+          YOUTUBE_TOKEN_CANVAS: ${{ secrets.YOUTUBE_TOKEN_CANVAS }}
+          YOUTUBE_TOKEN_CHESS: ${{ secrets.YOUTUBE_TOKEN_CHESS }}
+          GH_TOKEN: ${{ github.token }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          case "${{ inputs.channel }}" in
+            en-data)  CHANNEL=en-data;  TOKEN=shorts_engine/token_uk.json ;;
+            tr-story) CHANNEL=tr-story; TOKEN=shorts_engine/token_story.json ;;
+            tr)       CHANNEL=tr;       TOKEN=shorts_engine/token.json ;;
+            canvas)   CHANNEL=canvas;   TOKEN=shorts_engine/token_canvas.json ;;
+            chess)    CHANNEL=chess;    TOKEN=shorts_engine/token_chess.json ;;
+            *)
+              echo "::error::Unknown channel '${{ inputs.channel }}'."
+              exit 1
+              ;;
+          esac
+          python scripts/resolve_channel_token.py --channel "$CHANNEL" --token-path "$TOKEN"
+          echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
+      - name: Hide the unwatched videos
+        env:
+          APPLY: ${{ inputs.apply && 'yes' || 'no' }}
+        run: |
+          ARGS=""
+          if [ "$APPLY" = "yes" ]; then ARGS="--apply"; fi
+          python -m shorts_engine.hide_unwatched \
+            --token-path "$TOKEN" \
+            --channel "${{ inputs.channel }}" \
+            --max-views "${{ inputs.max_views }}" \
+            --min-age-days "${{ inputs.min_age_days }}" \
+            $ARGS
+
+      - name: Commit the report
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add shorts_engine/unwatched_report.json
+          python scripts/push_history.py \
+            --message "chore: record the unwatched video report [skip ci]" \
+            --file shorts_engine/unwatched_report.json
