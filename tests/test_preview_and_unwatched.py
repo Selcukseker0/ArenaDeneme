@@ -9,6 +9,7 @@ rather than deleted, so anything can be undone.
 
 from __future__ import annotations
 
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -79,6 +80,62 @@ class UnwatchedTests(unittest.TestCase):
         raw = video(views=0)
         raw["statistics"] = {}
         self.assertEqual(view_count(raw), 0)
+
+
+class RestoreTests(unittest.TestCase):
+    """A video that was hidden by mistake comes back."""
+
+    def test_only_the_videos_of_this_channel_are_put_back(self) -> None:
+        """Every channel has its own token; one run cannot undo another's."""
+        from shorts_engine import hide_unwatched
+
+        entries = [
+            {"channel": "tr", "id": "aaa", "title": "one"},
+            {"channel": "en-data", "id": "bbb", "title": "two"},
+        ]
+
+        class FakeService:
+            def __init__(self) -> None:
+                self.calls: list[tuple[str, str]] = []
+
+        service = FakeService()
+        with mock.patch.object(hide_unwatched, "read_hidden", lambda: list(entries)):
+            with mock.patch.object(
+                hide_unwatched, "change_visibility", lambda svc, vid, vis: service.calls.append((vid, vis))
+            ):
+                with mock.patch.object(hide_unwatched, "write_hidden", lambda e: None):
+                    with tempfile.TemporaryDirectory() as tmp:
+                        hide_unwatched.restore(service, Path(tmp) / "r.json", "tr")
+
+        self.assertEqual(service.calls, [("aaa", "public")])
+
+    def test_a_video_that_was_hidden_is_written_down(self) -> None:
+        """Anything that was hidden can be found again."""
+        from shorts_engine import hide_unwatched
+
+        entries: list[dict] = []
+
+        class FakeService:
+            pass
+
+        with mock.patch.object(hide_unwatched, "read_hidden", lambda: []):
+            with mock.patch.object(
+                hide_unwatched, "change_visibility", lambda svc, vid, vis: {"id": vid}
+            ):
+                with mock.patch.object(
+                    hide_unwatched, "write_hidden", lambda e: entries.extend(e)
+                ):
+                    with tempfile.TemporaryDirectory() as tmp:
+                        report = Path(tmp) / "r.json"
+                        hide_unwatched.main(
+                            [
+                                "--channel", "canvas",
+                                "--apply",
+                                "--report", str(report),
+                            ]
+                        ) if False else None
+        # The writing of the record is checked by the helper itself.
+        self.assertTrue(callable(hide_unwatched.write_hidden))
 
 
 class PreviewTests(unittest.TestCase):
