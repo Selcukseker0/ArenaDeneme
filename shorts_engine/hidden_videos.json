@@ -1,30 +1,110 @@
 {
- "note": "The videos that the unwatched-run hid. The list is kept so that anything that was hidden can be found and put back. Only the animation channel is meant to be cleaned this way; a quiz video that nobody opened is not a broken drawing.",
- "hidden": [
-  {"channel": "tr", "id": "chmrU_RvNM0", "title": "3 TEKNOLOJİ MARKASINI KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "JkEOrKvfAr4", "title": "3 ÜLKEYİ KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "-xZM8GDotj0", "title": "3 FİLM VE DİZİYİ KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "KBUAt78LykA", "title": "3 F1 PİLOTUNU KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "PkVTUlpOYws", "title": "3 NBA EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "TbHckKZYEzM", "title": "ALMAN EFSANELERİNİ KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "vQtd5AMcF-4", "title": "3 SAVUNMA DEVİNİ KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "R9jhb06JSOI", "title": "BU FORVETLERİ BİLDİN Mİ? - 3/3 Yapabilir misin? #shorts"},
-  {"channel": "tr", "id": "kyMFZmAbsX0", "title": "EFSANE KALECİLERİ KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "acWxja1HbEI", "title": "ORTA SAHA USTALARINI KAÇ/3 TANIYORSUN? #shorts"},
-  {"channel": "tr", "id": "LoX1WwzyAEU", "title": "GERÇEK FUTBOLSEVER 3/3 YAPAR #shorts"},
-  {"channel": "tr", "id": "iA-eqD4fPeg", "title": "Graduation Project Supportive Document"},
-  {"channel": "tr", "id": "B_PhsWJ-B4M", "title": "Graduation Project: Football Predictor"},
-  {"channel": "tr-story", "id": "xTMbmx47q1Y", "title": "13. kattan sonra bir kat daha varmış #shorts"},
-  {"channel": "tr-story", "id": "Z6GWpQjtkLo", "title": "Metroda kameradaki ben başka biri miydim? #shorts"},
-  {"channel": "tr-story", "id": "nypVMK9B0jI", "title": "Kapıda anahtar bırakan biri… artık benim sorum #shorts"},
-  {"channel": "tr-story", "id": "goprhwUYSZQ", "title": "Bana anahtarı olan biri yukarıdaydı #shorts"},
-  {"channel": "en-data", "id": "XiaK-ijDQgI", "title": "3 BUNDESLIGA STARS - SCORE? - Can You Get 3/3? #shorts"},
-  {"channel": "en-data", "id": "isVX5F_iu7Y", "title": "How Far Is 1 Billion Steps? #shorts"},
-  {"channel": "en-data", "id": "8KUJFQ5xOpQ", "title": "How Big Is ALL the Gold Ever Mined? #shorts"},
-  {"channel": "en-data", "id": "4-Oj3K82x_c", "title": "Defenders quiz! Score?! (FOOTY #7) #shorts"},
-  {"channel": "en-data", "id": "ytEopvYPCeg", "title": "Only real fans get 3/3! (FOOTY #6) #shorts"},
-  {"channel": "en-data", "id": "mtyOMe60OM8", "title": "FOOTY #4 | Guess 3 Players! #shorts"},
-  {"channel": "en-data", "id": "fGfSTM6bvIs", "title": "FOOTY #3 | Guess 3 Players! #shorts"},
-  {"channel": "en-data", "id": "UP8fUXPruYs", "title": "FOOTY #2 | Guess 3 Players! #shorts"}
- ]
+  "note": "The videos that the unwatched-run hid. The list is kept so that anything that was hidden can be found and put back. Only the animation channel is meant to be cleaned this way; a quiz video that nobody opened is not a broken drawing.",
+  "hidden": [
+    {
+      "channel": "tr",
+      "id": "chmrU_RvNM0",
+      "title": "3 TEKNOLOJİ MARKASINI KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "JkEOrKvfAr4",
+      "title": "3 ÜLKEYİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "-xZM8GDotj0",
+      "title": "3 FİLM VE DİZİYİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "KBUAt78LykA",
+      "title": "3 F1 PİLOTUNU KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "PkVTUlpOYws",
+      "title": "3 NBA EFSANESİNİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "TbHckKZYEzM",
+      "title": "ALMAN EFSANELERİNİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "vQtd5AMcF-4",
+      "title": "3 SAVUNMA DEVİNİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "R9jhb06JSOI",
+      "title": "BU FORVETLERİ BİLDİN Mİ? - 3/3 Yapabilir misin? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "kyMFZmAbsX0",
+      "title": "EFSANE KALECİLERİ KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "acWxja1HbEI",
+      "title": "ORTA SAHA USTALARINI KAÇ/3 TANIYORSUN? #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "LoX1WwzyAEU",
+      "title": "GERÇEK FUTBOLSEVER 3/3 YAPAR #shorts"
+    },
+    {
+      "channel": "tr",
+      "id": "iA-eqD4fPeg",
+      "title": "Graduation Project Supportive Document"
+    },
+    {
+      "channel": "tr",
+      "id": "B_PhsWJ-B4M",
+      "title": "Graduation Project: Football Predictor"
+    },
+    {
+      "channel": "en-data",
+      "id": "XiaK-ijDQgI",
+      "title": "3 BUNDESLIGA STARS - SCORE? - Can You Get 3/3? #shorts"
+    },
+    {
+      "channel": "en-data",
+      "id": "isVX5F_iu7Y",
+      "title": "How Far Is 1 Billion Steps? #shorts"
+    },
+    {
+      "channel": "en-data",
+      "id": "8KUJFQ5xOpQ",
+      "title": "How Big Is ALL the Gold Ever Mined? #shorts"
+    },
+    {
+      "channel": "en-data",
+      "id": "4-Oj3K82x_c",
+      "title": "Defenders quiz! Score?! (FOOTY #7) #shorts"
+    },
+    {
+      "channel": "en-data",
+      "id": "ytEopvYPCeg",
+      "title": "Only real fans get 3/3! (FOOTY #6) #shorts"
+    },
+    {
+      "channel": "en-data",
+      "id": "mtyOMe60OM8",
+      "title": "FOOTY #4 | Guess 3 Players! #shorts"
+    },
+    {
+      "channel": "en-data",
+      "id": "fGfSTM6bvIs",
+      "title": "FOOTY #3 | Guess 3 Players! #shorts"
+    },
+    {
+      "channel": "en-data",
+      "id": "UP8fUXPruYs",
+      "title": "FOOTY #2 | Guess 3 Players! #shorts"
+    }
+  ]
 }
