@@ -3,7 +3,7 @@
   "checked": 30,
   "max_views": 5,
   "min_age_days": 2.0,
-  "applied": false,
+  "applied": true,
   "unwatched": [
     {
       "id": "chmrU_RvNM0",
@@ -84,7 +84,21 @@
       "age_days": 210.9
     }
   ],
-  "hidden": [],
+  "hidden": [
+    "chmrU_RvNM0",
+    "JkEOrKvfAr4",
+    "-xZM8GDotj0",
+    "KBUAt78LykA",
+    "PkVTUlpOYws",
+    "TbHckKZYEzM",
+    "vQtd5AMcF-4",
+    "R9jhb06JSOI",
+    "kyMFZmAbsX0",
+    "acWxja1HbEI",
+    "LoX1WwzyAEU",
+    "iA-eqD4fPeg",
+    "B_PhsWJ-B4M"
+  ],
   "inventory": [
     {
       "id": "E3_o-DIzKCs",
