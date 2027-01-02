@@ -17,6 +17,29 @@ olur. İçinde `<kanal>.mp4` vardır. Bu dosya, yayınlanacak videoyla
 
 Artifacts 14 gün saklanır.
 
+### Videoları bilgisayarına indirmek
+
+```bash
+python scripts/fetch_previews.py
+```
+
+Her kanalın en son önizlemesini bulur ve `previews/<kanal>/<kanal>.mp4`
+adresine indirir. `previews/` klasörünü açıp videoyu oynatabilirsiniz.
+
+```bash
+python scripts/fetch_previews.py --channel canvas        # sadece bir kanal
+python scripts/fetch_previews.py --out-dir C:/videolar   # başka bir klasör
+```
+
+Tek tek indirmek isterseniz:
+
+```bash
+gh run download <run-id> --name preview-canvas --dir previews/canvas
+```
+
+Tarayıcıdan indirdiyseniz dosya `preview-<kanal>.zip` olarak Downloads
+klasörüne iner; açınca içinden `<kanal>.mp4` çıkar.
+
 ### Elle çalıştırmak
 
 ```bash
