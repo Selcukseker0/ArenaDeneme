@@ -35,3 +35,6 @@ canvas_shorts/*/*.mp4
 
 # Arena oturum durumu (lokal, repoya girmez)
 .arena/
+
+# Onizleme videolari
+previews/
