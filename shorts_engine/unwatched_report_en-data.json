@@ -3,67 +3,9 @@
   "checked": 37,
   "max_views": 5,
   "min_age_days": 2.0,
-  "applied": true,
-  "unwatched": [
-    {
-      "id": "XiaK-ijDQgI",
-      "title": "3 BUNDESLIGA STARS - SCORE? - Can You Get 3/3? #shorts",
-      "views": 0,
-      "age_days": 2.9
-    },
-    {
-      "id": "isVX5F_iu7Y",
-      "title": "How Far Is 1 Billion Steps? #shorts",
-      "views": 1,
-      "age_days": 3.7
-    },
-    {
-      "id": "8KUJFQ5xOpQ",
-      "title": "How Big Is ALL the Gold Ever Mined? #shorts",
-      "views": 0,
-      "age_days": 3.7
-    },
-    {
-      "id": "4-Oj3K82x_c",
-      "title": "Defenders quiz! Score?! (FOOTY #7) #shorts",
-      "views": 2,
-      "age_days": 7.1
-    },
-    {
-      "id": "ytEopvYPCeg",
-      "title": "Only real fans get 3/3! (FOOTY #6) #shorts",
-      "views": 2,
-      "age_days": 7.9
-    },
-    {
-      "id": "mtyOMe60OM8",
-      "title": "FOOTY #4 | Guess 3 Players! #shorts",
-      "views": 4,
-      "age_days": 8.8
-    },
-    {
-      "id": "fGfSTM6bvIs",
-      "title": "FOOTY #3 | Guess 3 Players! #shorts",
-      "views": 1,
-      "age_days": 8.9
-    },
-    {
-      "id": "UP8fUXPruYs",
-      "title": "FOOTY #2 | Guess 3 Players! #shorts",
-      "views": 4,
-      "age_days": 9.5
-    }
-  ],
-  "hidden": [
-    "XiaK-ijDQgI",
-    "isVX5F_iu7Y",
-    "8KUJFQ5xOpQ",
-    "4-Oj3K82x_c",
-    "ytEopvYPCeg",
-    "mtyOMe60OM8",
-    "fGfSTM6bvIs",
-    "UP8fUXPruYs"
-  ],
+  "applied": false,
+  "unwatched": [],
+  "hidden": [],
   "inventory": [
     {
       "id": "VbZYcbuXSLE",
@@ -112,14 +54,14 @@
       "title": "3 BUNDESLIGA STARS - SCORE? - Can You Get 3/3? #shorts",
       "views": 0,
       "age_days": 2.9,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "8KUJFQ5xOpQ",
       "title": "How Big Is ALL the Gold Ever Mined? #shorts",
       "views": 0,
       "age_days": 3.7,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "6v96j_AwtSU",
@@ -168,7 +110,7 @@
       "title": "How Far Is 1 Billion Steps? #shorts",
       "views": 1,
       "age_days": 3.7,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "UCVxGLtIAUU",
@@ -182,13 +124,13 @@
       "title": "FOOTY #3 | Guess 3 Players! #shorts",
       "views": 1,
       "age_days": 8.9,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "W4tkLGiOMWA",
       "title": "How Many Ants Live on Earth? #shorts",
       "views": 2,
-      "age_days": 1.8,
+      "age_days": 1.9,
       "privacy": "public"
     },
     {
@@ -196,14 +138,14 @@
       "title": "Defenders quiz! Score?! (FOOTY #7) #shorts",
       "views": 2,
       "age_days": 7.1,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "ytEopvYPCeg",
       "title": "Only real fans get 3/3! (FOOTY #6) #shorts",
       "views": 2,
       "age_days": 7.9,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "KzuDvfEl6nk",
@@ -224,14 +166,14 @@
       "title": "FOOTY #4 | Guess 3 Players! #shorts",
       "views": 4,
       "age_days": 8.8,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "UP8fUXPruYs",
       "title": "FOOTY #2 | Guess 3 Players! #shorts",
       "views": 4,
       "age_days": 9.5,
-      "privacy": "public"
+      "privacy": "private"
     },
     {
       "id": "-Q5lCssAIL8",
@@ -278,8 +220,8 @@
     {
       "id": "ygeKEWHGByU",
       "title": "How Hot Is a Single Bolt of Lightning? #shorts",
-      "views": 69,
-      "age_days": 1.8,
+      "views": 71,
+      "age_days": 1.9,
       "privacy": "public"
     },
     {
