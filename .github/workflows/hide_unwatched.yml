@@ -106,16 +106,38 @@ jobs:
             exit 0
           fi
 
-          ARGS=""
-          if [ "$APPLY" = "yes" ]; then ARGS="--apply"; fi
           # The scheduled run hides the videos of the animation
           # channel. A run that a person started only writes the
           # report, unless that person asked for the hiding as well.
-          if [ "${{ github.event_name }}" = "schedule" ]; then ARGS="--apply"; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then APPLY="yes"; fi
+
+          if [ "$APPLY" = "yes" ]; then
+            # Only the animation channel is cleaned. A quiz video that
+            # nobody opened is not a broken video.
+            python -m shorts_engine.hide_unwatched \
+              --token-path shorts_engine/token_canvas.json --channel canvas \
+              --max-views "$MAX_VIEWS" --min-age-days "$MIN_AGE" --apply \
+              --report shorts_engine/unwatched_report_canvas.json
+            exit 0
+          fi
+
+          # A run that only reports writes the report of the channel
+          # that was asked about.
+          case "${{ inputs.channel }}" in
+            en-data)  TOKEN=shorts_engine/token_uk.json ;;
+            tr-story) TOKEN=shorts_engine/token_story.json ;;
+            tr)       TOKEN=shorts_engine/token.json ;;
+            canvas)   TOKEN=shorts_engine/token_canvas.json ;;
+            chess)    TOKEN=shorts_engine/token_chess.json ;;
+            *)
+              echo "::error::Unknown channel '${{ inputs.channel }}'."
+              exit 1
+              ;;
+          esac
           python -m shorts_engine.hide_unwatched \
-            --token-path shorts_engine/token_canvas.json --channel canvas \
-            --max-views "$MAX_VIEWS" --min-age-days "$MIN_AGE" $ARGS \
-            --report shorts_engine/unwatched_report_canvas.json
+            --token-path "$TOKEN" --channel "${{ inputs.channel }}" \
+            --max-views "$MAX_VIEWS" --min-age-days "$MIN_AGE" \
+            --report "shorts_engine/unwatched_report_${{ inputs.channel }}.json"
 
       - name: Commit the reports
         if: always()
