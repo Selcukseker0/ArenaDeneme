@@ -126,10 +126,18 @@ jobs:
           # fails on a file that is not there, so the files are added
           # one by one and a missing one is passed over.
           for report in shorts_engine/unwatched_report_canvas.json \
+                        shorts_engine/unwatched_report_chess.json \
+                        shorts_engine/unwatched_report_tr.json \
+                        shorts_engine/unwatched_report_tr-story.json \
+                        shorts_engine/unwatched_report_en-data.json \
                         shorts_engine/hidden_videos.json; do
             git add "$report" 2>/dev/null || true
           done
           python scripts/push_history.py \
             --message "chore: record the unwatched video report [skip ci]" \
             --file shorts_engine/unwatched_report_canvas.json \
+            --file shorts_engine/unwatched_report_chess.json \
+            --file shorts_engine/unwatched_report_tr.json \
+            --file shorts_engine/unwatched_report_tr-story.json \
+            --file shorts_engine/unwatched_report_en-data.json \
             --file shorts_engine/hidden_videos.json
