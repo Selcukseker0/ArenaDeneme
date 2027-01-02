@@ -1,61 +1,61 @@
 {
-  "pack": "shorts_engine/examples/packs/en/en_football_14_worldcup.json",
-  "video": "shorts_engine/output/auto_en_en_football_14_worldcup.mp4",
-  "summary": "auto_en_en_football_14_worldcup.mp4: 38.6s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
-  "duration_s": 38.64,
+  "pack": "shorts_engine/examples/packs/en/en_football_18_playmakers.json",
+  "video": "shorts_engine/output/auto_en_en_football_18_playmakers.mp4",
+  "summary": "auto_en_en_football_18_playmakers.mp4: 33.1s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 33.07,
   "width": 1080,
   "height": 1920,
   "fps": 30.0,
   "narrated": true,
-  "mean_volume_db": -22.0,
+  "mean_volume_db": -21.4,
   "voice_lines": [
     {
       "kind": "hook",
       "start_s": 0.0,
-      "duration_s": 1.68,
-      "text": "3 World Cup Heroes - Score"
+      "duration_s": 3.0,
+      "text": "Three playmakers. How many did you get"
     },
     {
       "kind": "question",
-      "start_s": 1.8,
-      "duration_s": 1.8,
-      "text": "2010 World Cup winner"
+      "start_s": 3.12,
+      "duration_s": 2.34,
+      "text": "The pass master of Manchester City's treble"
     },
     {
       "kind": "answer",
-      "start_s": 7.25,
-      "duration_s": 5.75,
-      "text": "David Villa. Spain, Striker. Spain's all-time top goalscorer"
+      "start_s": 6.95,
+      "duration_s": 3.46,
+      "text": "Kevin De Bruyne. Manchester City's playmaker"
     },
     {
       "kind": "question",
-      "start_s": 13.25,
-      "duration_s": 1.0,
-      "text": "Uruguayan legend"
+      "start_s": 11.4,
+      "duration_s": 3.46,
+      "text": "Liverpool's captain and 2019 Uefa Player of the Year"
     },
     {
       "kind": "answer",
-      "start_s": 18.24,
-      "duration_s": 6.26,
-      "text": "Diego Forlán. Uruguay, Striker. 2010 World Cup Golden Ball"
+      "start_s": 16.6,
+      "duration_s": 3.17,
+      "text": "Virgil van Dijk. Liverpool's captain"
     },
     {
       "kind": "question",
-      "start_s": 24.75,
-      "duration_s": 2.1,
-      "text": "2014 final goalscorer"
+      "start_s": 21.05,
+      "duration_s": 2.41,
+      "text": "The Catalan midfielder of Barcelona's treble"
     },
     {
       "kind": "answer",
-      "start_s": 31.4,
-      "duration_s": 3.29,
-      "text": "Mario Götze. Germany, Midfielder"
+      "start_s": 26.25,
+      "duration_s": 4.11,
+      "text": "Sergio Busquets. Barcelona's defensive midfielder"
     },
     {
       "kind": "cta",
-      "start_s": 34.81,
-      "duration_s": 2.58,
-      "text": "World Cup heroes! Score"
+      "start_s": 30.48,
+      "duration_s": 1.48,
+      "text": "Drop your score in the comments"
     }
   ],
   "problems": []
