@@ -1,45 +1,4 @@
 {
   "note": "The videos that the unwatched-run hid. The list is kept so that anything that was hidden can be found and put back. Only the animation channel is meant to be cleaned this way; a quiz video that nobody opened is not a broken drawing.",
-  "hidden": [
-    {
-      "channel": "en-data",
-      "id": "XiaK-ijDQgI",
-      "title": "3 BUNDESLIGA STARS - SCORE? - Can You Get 3/3? #shorts"
-    },
-    {
-      "channel": "en-data",
-      "id": "isVX5F_iu7Y",
-      "title": "How Far Is 1 Billion Steps? #shorts"
-    },
-    {
-      "channel": "en-data",
-      "id": "8KUJFQ5xOpQ",
-      "title": "How Big Is ALL the Gold Ever Mined? #shorts"
-    },
-    {
-      "channel": "en-data",
-      "id": "4-Oj3K82x_c",
-      "title": "Defenders quiz! Score?! (FOOTY #7) #shorts"
-    },
-    {
-      "channel": "en-data",
-      "id": "ytEopvYPCeg",
-      "title": "Only real fans get 3/3! (FOOTY #6) #shorts"
-    },
-    {
-      "channel": "en-data",
-      "id": "mtyOMe60OM8",
-      "title": "FOOTY #4 | Guess 3 Players! #shorts"
-    },
-    {
-      "channel": "en-data",
-      "id": "fGfSTM6bvIs",
-      "title": "FOOTY #3 | Guess 3 Players! #shorts"
-    },
-    {
-      "channel": "en-data",
-      "id": "UP8fUXPruYs",
-      "title": "FOOTY #2 | Guess 3 Players! #shorts"
-    }
-  ]
+  "hidden": []
 }
