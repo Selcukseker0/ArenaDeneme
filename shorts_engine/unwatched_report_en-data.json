@@ -3,7 +3,7 @@
   "checked": 37,
   "max_views": 5,
   "min_age_days": 2.0,
-  "applied": false,
+  "applied": true,
   "unwatched": [
     {
       "id": "XiaK-ijDQgI",
@@ -54,7 +54,16 @@
       "age_days": 9.5
     }
   ],
-  "hidden": [],
+  "hidden": [
+    "XiaK-ijDQgI",
+    "isVX5F_iu7Y",
+    "8KUJFQ5xOpQ",
+    "4-Oj3K82x_c",
+    "ytEopvYPCeg",
+    "mtyOMe60OM8",
+    "fGfSTM6bvIs",
+    "UP8fUXPruYs"
+  ],
   "inventory": [
     {
       "id": "VbZYcbuXSLE",
@@ -269,7 +278,7 @@
     {
       "id": "ygeKEWHGByU",
       "title": "How Hot Is a Single Bolt of Lightning? #shorts",
-      "views": 71,
+      "views": 69,
       "age_days": 1.8,
       "privacy": "public"
     },
