@@ -353,7 +353,9 @@ def main(argv: list[str] | None = None) -> int:
     item = None
     rejected: list[str] = []
     for candidate in _candidates(known, queue, allowed_kinds):
-        report = check_drawing(candidate["folder"], candidate["seed"])
+        report = check_drawing(
+            candidate["folder"], candidate["seed"], kind=str(candidate.get("kind") or "")
+        )
         logger.info("Quality gate: %s", report.summary())
         if report.ok:
             item = candidate
