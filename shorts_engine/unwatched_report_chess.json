@@ -3,7 +3,7 @@
   "checked": 7,
   "max_views": 5,
   "min_age_days": 2.0,
-  "applied": false,
+  "applied": true,
   "unwatched": [],
   "hidden": [],
   "inventory": [
@@ -31,21 +31,21 @@
     {
       "id": "v6HAnejv224",
       "title": "ŞAH MAT BUL! 3 Soru, 3 Hamle #shorts",
-      "views": 95,
+      "views": 96,
       "age_days": 1.6,
       "privacy": "public"
     },
     {
       "id": "qelxg0ySrl0",
       "title": "AÇILIŞ FİKİRİ! Merkez + Kale + At #shorts",
-      "views": 220,
+      "views": 241,
       "age_days": 0.8,
       "privacy": "public"
     },
     {
       "id": "E_0Rh_r_tS4",
       "title": "AÇILIŞ FİKİRİ! Merkez + Fil + Vezir #shorts",
-      "views": 289,
+      "views": 327,
       "age_days": 0.8,
       "privacy": "public"
     },

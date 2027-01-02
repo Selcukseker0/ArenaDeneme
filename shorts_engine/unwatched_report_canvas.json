@@ -3,7 +3,7 @@
   "checked": 27,
   "max_views": 5,
   "min_age_days": 2.0,
-  "applied": false,
+  "applied": true,
   "unwatched": [],
   "hidden": [],
   "inventory": [
@@ -67,14 +67,14 @@
       "id": "MrRarrU0W0E",
       "title": "Top Her Çarpmada Büyürse Ne Olur? #shorts",
       "views": 2,
-      "age_days": 2.7,
+      "age_days": 2.8,
       "privacy": "private"
     },
     {
       "id": "0Uj3E2fcAuM",
       "title": "İmkansız Halka Kaçışı (Seed #404) #shorts",
       "views": 2,
-      "age_days": 3.7,
+      "age_days": 3.8,
       "privacy": "private"
     },
     {
@@ -108,7 +108,7 @@
     {
       "id": "ujhA_KcEI78",
       "title": "Ters Döndürücü: En Son Kim Düşer? #shorts",
-      "views": 229,
+      "views": 230,
       "age_days": 0.8,
       "privacy": "public"
     },
@@ -144,7 +144,7 @@
       "id": "oP84ah_DGVI",
       "title": "Renkli Kum Fiziği (ASMR) #shorts",
       "views": 1155,
-      "age_days": 5.7,
+      "age_days": 5.8,
       "privacy": "public"
     },
     {
@@ -172,14 +172,14 @@
       "id": "HvP7Mxg4lSc",
       "title": "Her Sekmede Büyüyen Top! #shorts",
       "views": 1387,
-      "age_days": 6.7,
+      "age_days": 6.8,
       "privacy": "public"
     },
     {
       "id": "p-_LHkXGYmY",
       "title": "Rengini Seç: Kırmızı vs Mavi vs Sarı vs Yeşil! #shorts",
       "views": 1389,
-      "age_days": 7.7,
+      "age_days": 7.8,
       "privacy": "public"
     },
     {
