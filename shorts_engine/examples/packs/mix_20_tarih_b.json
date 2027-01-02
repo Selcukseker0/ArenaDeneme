@@ -1,0 +1,146 @@
+{
+  "series": "MİX #20",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "3'te kaç yaptın? Yoruma yaz!",
+  "hook": "3 TARİH BİLGİSİNİ KAÇ/3 TANIYORSUN?",
+  "voice": {
+    "hook": "Üç tarih bilgisini kaçta tanıyorsun?",
+    "questions": [
+     "Isınma turu. Bu herkesin bildiği bir yıl.",
+     "Şimdi geliyor bir ülkenin kuruluş yılı.",
+     "Ve son olarak, bir kentin yıkıldığı yıl."
+    ],
+    "answers": [
+     "1923. Türkiye Cumhuriyeti'nin kuruluş yılı.",
+     "1453. İstanbul'un fethi.",
+     "1945. İkinci Dünya Savaşı'nın bitişi."
+    ],
+    "facts": [
+     "Cumhuriyet ilan edildiğinde nüfus on milyonun biraz üstündeydi.",
+     "İstanbul'un fethi, iki kıtayı birbirine bağladı.",
+     "Savaş iki yanda altmış milyondan fazla insan kaybetti."
+    ],
+    "cta": "Üçte kaç yaptın? Yoruma yaz."
+  },
+  "quizzes": [
+   {
+    "title": "BU YILDA NE OLDU?",
+    "question": "Isınma turu — bir ülke doğdu!",
+    "answer": "1923",
+    "answer_subtitle": "Türkiye • Cumhuriyet",
+    "fact": "Cumhuriyet ilan edildiğinde nüfus on milyonun biraz üstündeydi!",
+    "difficulty": "2/10",
+    "nodes": [
+     {
+      "label": "CUMHURİYET",
+      "sublabel": "İLAN",
+      "color": "#b91c1c",
+      "color2": "#f8fafc",
+      "stripe": "solid"
+     },
+     {
+      "label": "ANKARA",
+      "sublabel": "BAŞKENT",
+      "color": "#991b1b",
+      "color2": "#e5e7eb",
+      "stripe": "vertical"
+     },
+     {
+      "label": "ATATÜRK",
+      "sublabel": "İLK REHBER",
+      "color": "#7f1d1d",
+      "color2": "#fde047",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "KALE",
+      "sublabel": "YENİ",
+      "color": "#450a0a",
+      "color2": "#38bdf8",
+      "stripe": "diagonal"
+     }
+    ]
+   },
+   {
+    "title": "BU YILDA NE OLDU?",
+    "question": "İstanbul'un fethi!",
+    "answer": "1453",
+    "answer_subtitle": "İstanbul • Osmanlı",
+    "fact": "Bu fetih, iki kıtayı birbirine bağladı!",
+    "difficulty": "3/10",
+    "nodes": [
+     {
+      "label": "KONSTANTİN",
+      "sublabel": "İSTANBUL",
+      "color": "#047857",
+      "color2": "#f8fafc",
+      "stripe": "solid"
+     },
+     {
+      "label": "TOP",
+      "sublabel": "KUŞATMA",
+      "color": "#047857",
+      "color2": "#e5e7eb",
+      "stripe": "vertical"
+     },
+     {
+      "label": "FATİH",
+      "sublabel": "SULTAN",
+      "color": "#065f46",
+      "color2": "#fde047",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "BOĞAZ",
+      "sublabel": "KİLİT",
+      "color": "#022c22",
+      "color2": "#fbbf24",
+      "stripe": "diagonal"
+     }
+    ]
+   },
+   {
+    "title": "BU YILDA NE OLDU?",
+    "question": "Büyük savaş sona erdi!",
+    "answer": "1945",
+    "answer_subtitle": "Dünya • 2. Dünya Savaşı",
+    "fact": "Savaşta iki yanda altmış milyondan fazla insan kaybetti!",
+    "difficulty": "2/10",
+    "nodes": [
+     {
+      "label": "BARİŞ",
+      "sublabel": "ANTLAŞMA",
+      "color": "#0f766e",
+      "color2": "#f8fafc",
+      "stripe": "solid"
+     },
+     {
+      "label": "BİRLEŞMİŞ",
+      "sublabel": "MİLLETLER",
+      "color": "#115e59",
+      "color2": "#e5e7eb",
+      "stripe": "vertical"
+     },
+     {
+      "label": "2. DÜNYA",
+      "sublabel": "SAVAŞI",
+      "color": "#134e4a",
+      "color2": "#fde047",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "60 MİLYON",
+      "sublabel": "KAYIP",
+      "color": "#042f2e",
+      "color2": "#38bdf8",
+      "stripe": "diagonal"
+     }
+    ]
+   }
+  ]
+ }

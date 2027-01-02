@@ -1,0 +1,146 @@
+{
+  "series": "MİX #19",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "3'te kaç yaptın? Yoruma yaz!",
+  "hook": "3 BİLİM FACIASINI KAÇ/3 TANIYORSUN?",
+  "voice": {
+    "hook": "Üç bilim faciasını kaçta tanıyorsun?",
+    "questions": [
+     "Isınma turu. Bu herkesin bildiği bir gezegen.",
+     "Şimdi geliyor en büyük gezegen.",
+     "Ve son olarak, dünyanın en derin okyanusu."
+    ],
+    "answers": [
+     "Mars. Kızıl gezegen.",
+     "Jüpiter. Güneş sisteminin devi.",
+     "Mariana Çukuru. On bir kilometre derinlik."
+    ],
+    "facts": [
+     "Mars'ta bir gün, Dünya'da bir günden biraz uzundur.",
+     "Jüpiter'in Büyük Kırmızı Leke bir fırtınadır.",
+     "Mariana Çukuru'na bir dikey kule sığardı."
+    ],
+    "cta": "Üçte kaç yaptın? Yoruma yaz."
+  },
+  "quizzes": [
+   {
+    "title": "BU GEZEGEN HANGİSİ?",
+    "question": "Isınma turu — kızıl renkli!",
+    "answer": "MARS",
+    "answer_subtitle": "Güneş Sistemi • Gezegen",
+    "fact": "Mars'ın iki uydusu var: Phobos ve Deimos!",
+    "difficulty": "1/10",
+    "nodes": [
+     {
+      "label": "KIRMIZI",
+      "sublabel": "GEZEGEN",
+      "color": "#c2410c",
+      "color2": "#f8fafc",
+      "stripe": "solid"
+     },
+     {
+      "label": "OLYMPUS",
+      "sublabel": "DAĞ",
+      "color": "#9a3412",
+      "color2": "#e5e7eb",
+      "stripe": "vertical"
+     },
+     {
+      "label": "2",
+      "sublabel": "UYDU",
+      "color": "#7c2d12",
+      "color2": "#fde047",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "TOZ",
+      "sublabel": "FIRTINA",
+      "color": "#431407",
+      "color2": "#fb923c",
+      "stripe": "diagonal"
+     }
+    ]
+   },
+   {
+    "title": "BU GEZEGEN HANGİSİ?",
+    "question": "Güneş sisteminin devi!",
+    "answer": "JÜPİTER",
+    "answer_subtitle": "Güneş Sistemi • Gaz devi",
+    "fact": "Jüpiter'in Büyük Kırmızı Leke dünya'dan büyüktür!",
+    "difficulty": "2/10",
+    "nodes": [
+     {
+      "label": "DEV",
+      "sublabel": "GEZEGEN",
+      "color": "#b45309",
+      "color2": "#f8fafc",
+      "stripe": "solid"
+     },
+     {
+      "label": "95",
+      "sublabel": "UYDU",
+      "color": "#92400e",
+      "color2": "#e5e7eb",
+      "stripe": "vertical"
+     },
+     {
+      "label": "KIRMIZI",
+      "sublabel": "LEKE",
+      "color": "#78350f",
+      "color2": "#fde047",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "GAS",
+      "sublabel": "DEVİ",
+      "color": "#451a03",
+      "color2": "#38bdf8",
+      "stripe": "diagonal"
+     }
+    ]
+   },
+   {
+    "title": "BU DERİNLİK HANGİSİ?",
+    "question": "Dünyanın en derin yeri!",
+    "answer": "MARIANA ÇUKURU",
+    "answer_subtitle": "Pasifik • Okyanus",
+    "fact": "Buraya bir Everest tepesi sığardı, hem de üstüne biraz daha!",
+    "difficulty": "5/10",
+    "nodes": [
+     {
+      "label": "11 KM",
+      "sublabel": "DERİNLİK",
+      "color": "#1e3a8a",
+      "color2": "#f8fafc",
+      "stripe": "solid"
+     },
+     {
+      "label": "PASİFİK",
+      "sublabel": "OKYANUS",
+      "color": "#1e40af",
+      "color2": "#e5e7eb",
+      "stripe": "vertical"
+     },
+     {
+      "label": "MARIANA",
+      "sublabel": "ÇUKUR",
+      "color": "#1e3a8a",
+      "color2": "#fde047",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "BASINÇ",
+      "sublabel": "1000 ATM",
+      "color": "#172554",
+      "color2": "#38bdf8",
+      "stripe": "diagonal"
+     }
+    ]
+   }
+  ]
+ }

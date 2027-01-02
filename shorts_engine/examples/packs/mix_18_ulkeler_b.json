@@ -1,0 +1,146 @@
+{
+  "series": "MİX #18",
+  "fps": 30,
+  "intro_s": 0.7,
+  "step_s": 1.0,
+  "hold_s": 0.25,
+  "countdown_s": 2.5,
+  "reveal_s": 2.6,
+  "cta": "3'te kaç yaptın? Yoruma yaz!",
+  "hook": "3 ÜLKEYİ KAÇ/3 TANIYORSUN?",
+  "voice": {
+    "hook": "Üç ülkeyi kaçta tanıyorsun?",
+    "questions": [
+     "Isınma turu. Herkesin gördüğü bir bayrak.",
+     "Şimdi geliyor dünyanın en kalabalık ülkesi.",
+     "Ve son olarak, bir kıtanın tam ortasındaki ülke."
+    ],
+    "answers": [
+     "Türkiye. Kırmızı bayrak, beyaz yıldız.",
+     "Çin. Dünyanın en kalabalık ülkesi.",
+     "Güney Afrika. Afrika'nın en güney ucu."
+    ],
+    "facts": [
+     "Bayrak iki kara ve bir deniz arasında.",
+     "Dünya nüfusunun beşte biri burada.",
+     "İki başkent var: Cape Town ve Pretoria."
+    ],
+    "cta": "Üçte kaç yaptın? Yoruma yaz."
+  },
+  "quizzes": [
+   {
+    "title": "BU BAYRAK HANGİ ÜLKENİN?",
+    "question": "Isınma turu — kırmızı ve beyaz!",
+    "answer": "TÜRKİYE",
+    "answer_subtitle": "Avrupa • Asya",
+    "fact": "Ay yıldızı, tarihi Türk bayrağından gelir!",
+    "difficulty": "1/10",
+    "nodes": [
+     {
+      "label": "KIRMIZI",
+      "sublabel": "BEYAZ",
+      "color": "#dc2626",
+      "color2": "#f8fafc",
+      "stripe": "solid"
+     },
+     {
+      "label": "YILDIZ",
+      "sublabel": "BEŞ KÖŞE",
+      "color": "#b91c1c",
+      "color2": "#e5e7eb",
+      "stripe": "vertical"
+     },
+     {
+      "label": "AY",
+      "sublabel": "HİLAL",
+      "color": "#991b1b",
+      "color2": "#f1f5f9",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "KIZIL",
+      "sublabel": "YILDIZLI",
+      "color": "#7f1d1d",
+      "color2": "#fbbf24",
+      "stripe": "diagonal"
+     }
+    ]
+   },
+   {
+    "title": "BU ÜLKE NEREDE?",
+    "question": "Dünyanın en kalabalık ülkesi!",
+    "answer": "ÇİN",
+    "answer_subtitle": "Asya • Çin",
+    "fact": "Dünya nüfusunun beşte biri burada yaşıyor!",
+    "difficulty": "2/10",
+    "nodes": [
+     {
+      "label": "PEKİN",
+      "sublabel": "BAŞKENT",
+      "color": "#dc2626",
+      "color2": "#fde047",
+      "stripe": "solid"
+     },
+     {
+      "label": "1.4 MİLYAR",
+      "sublabel": "NÜFUS",
+      "color": "#b91c1c",
+      "color2": "#f8fafc",
+      "stripe": "vertical"
+     },
+     {
+      "label": "ŞANGAY",
+      "sublabel": "LİMAN",
+      "color": "#991b1b",
+      "color2": "#e5e7eb",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "HEDEF",
+      "sublabel": "BAŞKENT",
+      "color": "#7f1d1d",
+      "color2": "#38bdf8",
+      "stripe": "diagonal"
+     }
+    ]
+   },
+   {
+    "title": "BU ÜLKEYİ TANIYOR MUSUN?",
+    "question": "Afrika'nın en güney ucu!",
+    "answer": "GÜNEY AFRİKA",
+    "answer_subtitle": "Afrika • Güney",
+    "fact": "Ülkenin iki başkenti var, ikisi de resmî!",
+    "difficulty": "4/10",
+    "nodes": [
+     {
+      "label": "KAAP",
+      "sublabel": "TAHVİL",
+      "color": "#0f766e",
+      "color2": "#f8fafc",
+      "stripe": "solid"
+     },
+     {
+      "label": "JOHANNESBURG",
+      "sublabel": "ŞEHİR",
+      "color": "#115e59",
+      "color2": "#e5e7eb",
+      "stripe": "vertical"
+     },
+     {
+      "label": "İKİ",
+      "sublabel": "BAŞKENT",
+      "color": "#134e4a",
+      "color2": "#fde047",
+      "stripe": "horizontal"
+     },
+     {
+      "label": "GOLD",
+      "sublabel": "MADEN",
+      "color": "#042f2e",
+      "color2": "#fbbf24",
+      "stripe": "diagonal"
+     }
+    ]
+   }
+  ]
+ }

@@ -29,7 +29,11 @@ from pathlib import Path
 from typing import Any
 
 from shorts_engine.config import load_settings
-from shorts_engine.services.youtube_client import build_youtube_service, list_own_videos
+from shorts_engine.services.youtube_client import (
+    MANAGE_SCOPES,
+    build_youtube_service,
+    list_own_videos,
+)
 from shorts_engine.set_visibility import change_visibility
 
 logger = logging.getLogger(__name__)
@@ -132,7 +136,10 @@ def main(argv: list[str] | None = None) -> int:
 
         cfg = replace(cfg, token_path=args.token_path)
 
-    service = build_youtube_service(cfg)
+    # The videos have to be listed and their visibility has to be
+    # changed, so the token has to carry the managing right and not
+    # only the uploading one.
+    service = build_youtube_service(cfg, scopes=MANAGE_SCOPES)
     videos = list_own_videos(service)
     found = unwatched(
         videos,
