@@ -1,61 +1,61 @@
 {
-  "pack": "shorts_engine/examples/packs/en/en_football_13_journeymen.json",
-  "video": "shorts_engine/output/auto_en_en_football_13_journeymen.mp4",
-  "summary": "auto_en_en_football_13_journeymen.mp4: 38.6s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
-  "duration_s": 38.64,
+  "pack": "shorts_engine/examples/packs/mix_18_ulkeler_b.json",
+  "video": "shorts_engine/output/auto_tr_mix_18_ulkeler_b.mp4",
+  "summary": "auto_tr_mix_18_ulkeler_b.mp4: 39.5s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 39.54,
   "width": 1080,
   "height": 1920,
   "fps": 30.0,
   "narrated": true,
-  "mean_volume_db": -22.6,
+  "mean_volume_db": -19.8,
   "voice_lines": [
     {
       "kind": "hook",
       "start_s": 0.0,
-      "duration_s": 1.84,
-      "text": "Hard Mode - Can You Get üçte üç"
+      "duration_s": 1.5,
+      "text": "Üç ülkeyi kaçta tanıyorsun"
     },
     {
       "kind": "question",
-      "start_s": 1.96,
-      "duration_s": 0.84,
-      "text": "Played everywhere"
+      "start_s": 1.75,
+      "duration_s": 3.44,
+      "text": "Isınma turu. Herkesin gördüğü bir bayrak"
     },
     {
       "kind": "answer",
-      "start_s": 7.04,
-      "duration_s": 5.96,
-      "text": "Nicolas Anelka. France, Striker. Scored in 3 different decades"
+      "start_s": 8.7,
+      "duration_s": 3.55,
+      "text": "Türkiye. Kırmızı bayrak, beyaz yıldız"
     },
     {
       "kind": "question",
-      "start_s": 13.25,
-      "duration_s": 1.09,
-      "text": "Cameroonian lion"
+      "start_s": 13.55,
+      "duration_s": 2.53,
+      "text": "Şimdi geliyor dünyanın en kalabalık ülkesi"
     },
     {
       "kind": "answer",
-      "start_s": 18.76,
-      "duration_s": 5.74,
-      "text": "Samuel Eto'o. Cameroon, Striker. Won back-to-back trebles"
+      "start_s": 20.5,
+      "duration_s": 3.28,
+      "text": "Çin. Dünyanın en kalabalık ülkesi"
     },
     {
       "kind": "question",
-      "start_s": 24.75,
-      "duration_s": 0.94,
-      "text": "The Wizard of Oz"
+      "start_s": 25.35,
+      "duration_s": 2.84,
+      "text": "Ve son olarak, bir kıtanın tam ortasındaki ülke"
     },
     {
       "kind": "answer",
-      "start_s": 31.4,
-      "duration_s": 3.1,
-      "text": "Arjen Robben. Netherlands, Winger"
+      "start_s": 32.3,
+      "duration_s": 3.55,
+      "text": "Güney Afrika. Afrika'nın en güney ucu"
     },
     {
       "kind": "cta",
-      "start_s": 34.62,
-      "duration_s": 2.9,
-      "text": "Hard mode! Can you get üçte üç"
+      "start_s": 35.97,
+      "duration_s": 3.05,
+      "text": "Üçte kaç yaptın? Yoruma yaz"
     }
   ],
   "problems": []
