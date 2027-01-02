@@ -75,6 +75,11 @@ class UnwatchedTests(unittest.TestCase):
     def test_the_age_is_measured_in_days(self) -> None:
         self.assertAlmostEqual(age_days(video(days_old=5.0), NOW), 5.0, places=1)
 
+    def test_a_video_without_a_view_count_counts_as_no_views(self) -> None:
+        raw = video(views=0)
+        raw["statistics"] = {}
+        self.assertEqual(view_count(raw), 0)
+
 
 class PreviewTests(unittest.TestCase):
     """The preview is rendered and stops there."""

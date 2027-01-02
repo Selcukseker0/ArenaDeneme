@@ -166,6 +166,24 @@ def main(argv: list[str] | None = None) -> int:
         logger.info("Hidden %s: %s", video["id"], video["title"])
         hidden.append(video["id"])
 
+    # Every video of the channel goes into the report, not only the
+    # ones that were picked. A person who wants to know why a video
+    # was left alone has to see its view count and its age.
+    moment = datetime.now(timezone.utc)
+    inventory = []
+    for video in videos:
+        age = age_days(video, moment)
+        inventory.append(
+            {
+                "id": video.get("id", ""),
+                "title": str((video.get("snippet") or {}).get("title") or ""),
+                "views": view_count(video),
+                "age_days": round(age, 1) if age is not None else None,
+                "privacy": str((video.get("status") or {}).get("privacyStatus") or ""),
+            }
+        )
+    inventory.sort(key=lambda item: item["views"])
+
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(
         json.dumps(
@@ -177,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
                 "applied": args.apply,
                 "unwatched": found,
                 "hidden": hidden,
+                "inventory": inventory,
             },
             indent=2,
             ensure_ascii=False,
