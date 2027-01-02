@@ -1,15 +1,21 @@
 name: Hide the videos nobody watched
 
-# A channel keeps videos that nobody opened: a broken drawing, or the
-# same video as the one before it. Such a video takes up a place on
-# the channel and tells a viewer that the channel is not worth
+# This is the **animation channel**. A drawing that nobody opened is
+# a broken drawing, a copy of the one before it, or a video that
+# promised something it did not show. Such a video takes up a place
+# on the channel and tells a viewer that the channel is not worth
 # watching. They are hidden, not deleted: `private` can be undone.
+#
+# The quiz, story and data channels are **not** cleaned this way. A
+# quiz video that nobody opened is not a broken quiz; it is a narrow
+# topic that found its audience slowly. Hiding it takes good content
+# off the channel for nothing.
 
 on:
   workflow_dispatch:
     inputs:
       channel:
-        description: "Channel to clean (en-data / tr / tr-story / canvas / chess)"
+        description: "Channel to clean (canvas)"
         required: true
         default: "canvas"
       max_views:
@@ -22,6 +28,10 @@ on:
         default: "2"
       apply:
         description: "Hide them for real (without this, only a report is written)"
+        type: boolean
+        default: false
+      restore:
+        description: "Put back the videos that were hidden before"
         type: boolean
         default: false
   schedule:
@@ -70,28 +80,15 @@ jobs:
       - name: Hide the unwatched videos
         env:
           APPLY: ${{ inputs.apply && 'yes' || 'no' }}
+          RESTORE: ${{ inputs.restore && 'yes' || 'no' }}
           MAX_VIEWS: ${{ inputs.max_views || '5' }}
           MIN_AGE: ${{ inputs.min_age_days || '2' }}
         run: |
-          ARGS=""
-          if [ "$APPLY" = "yes" ]; then ARGS="--apply"; fi
-          # The scheduled run hides the videos of every channel. A run
-          # that a person started only writes the report, unless that
-          # person asked for the hiding as well.
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            for pair in "en-data:shorts_engine/token_uk.json" \
-                        "tr:shorts_engine/token.json" \
-                        "tr-story:shorts_engine/token_story.json" \
-                        "canvas:shorts_engine/token_canvas.json" \
-                        "chess:shorts_engine/token_chess.json"; do
-              channel="${pair%%:*}"
-              path="${pair#*:}"
-              python -m shorts_engine.hide_unwatched \
-                --token-path "$path" --channel "$channel" \
-                --max-views "$MAX_VIEWS" --min-age-days "$MIN_AGE" --apply \
-                --report "shorts_engine/unwatched_report_$channel.json"
-            done
-          else
+          # Putting a video back has to be possible for every channel:
+          # a video that was hidden by mistake may be found on any of
+          # them. Hiding, on the other hand, is only for the animation
+          # channel.
+          if [ "$RESTORE" = "yes" ]; then
             case "${{ inputs.channel }}" in
               en-data)  TOKEN=shorts_engine/token_uk.json ;;
               tr-story) TOKEN=shorts_engine/token_story.json ;;
@@ -104,31 +101,35 @@ jobs:
                 ;;
             esac
             python -m shorts_engine.hide_unwatched \
-              --token-path "$TOKEN" --channel "${{ inputs.channel }}" \
-              --max-views "$MAX_VIEWS" --min-age-days "$MIN_AGE" $ARGS \
+              --token-path "$TOKEN" --channel "${{ inputs.channel }}" --restore \
               --report "shorts_engine/unwatched_report_${{ inputs.channel }}.json"
+            exit 0
           fi
+
+          ARGS=""
+          if [ "$APPLY" = "yes" ]; then ARGS="--apply"; fi
+          # The scheduled run hides the videos of the animation
+          # channel. A run that a person started only writes the
+          # report, unless that person asked for the hiding as well.
+          if [ "${{ github.event_name }}" = "schedule" ]; then ARGS="--apply"; fi
+          python -m shorts_engine.hide_unwatched \
+            --token-path shorts_engine/token_canvas.json --channel canvas \
+            --max-views "$MAX_VIEWS" --min-age-days "$MIN_AGE" $ARGS \
+            --report shorts_engine/unwatched_report_canvas.json
 
       - name: Commit the reports
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Only the reports that were written are added. A run that
-          # looked at one channel has a report for that channel only.
-          # `git add` fails on a file that is not there, so the files
-          # are added one by one and a missing one is passed over.
+          # Only the reports that were written are added. `git add`
+          # fails on a file that is not there, so the files are added
+          # one by one and a missing one is passed over.
           for report in shorts_engine/unwatched_report_canvas.json \
-                        shorts_engine/unwatched_report_chess.json \
-                        shorts_engine/unwatched_report_tr.json \
-                        shorts_engine/unwatched_report_tr-story.json \
-                        shorts_engine/unwatched_report_en-data.json; do
+                        shorts_engine/hidden_videos.json; do
             git add "$report" 2>/dev/null || true
           done
           python scripts/push_history.py \
             --message "chore: record the unwatched video report [skip ci]" \
             --file shorts_engine/unwatched_report_canvas.json \
-            --file shorts_engine/unwatched_report_chess.json \
-            --file shorts_engine/unwatched_report_tr.json \
-            --file shorts_engine/unwatched_report_tr-story.json \
-            --file shorts_engine/unwatched_report_en-data.json
+            --file shorts_engine/hidden_videos.json
