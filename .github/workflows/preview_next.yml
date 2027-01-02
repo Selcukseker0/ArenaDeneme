@@ -41,23 +41,24 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
+          set -o pipefail
           case "${{ inputs.channel }}" in
             canvas)
               python -m shorts_engine.auto_canvas_upload \
-                --queue canvas --render-only
+                --queue canvas --render-only 2>&1 | tee render.log
               ;;
             chess)
               python -m shorts_engine.auto_canvas_upload \
-                --queue chess --render-only
+                --queue chess --render-only 2>&1 | tee render.log
               ;;
             en-data)
-              python -m shorts_engine.auto_data_upload --render-only
+              python -m shorts_engine.auto_data_upload --render-only 2>&1 | tee render.log
               ;;
             tr)
-              python -m shorts_engine.auto_upload --channel tr --render-only
+              python -m shorts_engine.auto_upload --channel tr --render-only 2>&1 | tee render.log
               ;;
             tr-story)
-              python -m shorts_engine.auto_chat_upload --render-only
+              python -m shorts_engine.auto_chat_upload --render-only 2>&1 | tee render.log
               ;;
             *)
               echo "::error::Unknown channel '${{ inputs.channel }}'. Use canvas, chess, en-data, tr or tr-story."
@@ -68,17 +69,15 @@ jobs:
       - name: Collect the rendered video
         run: |
           mkdir -p preview
-          FILE=$(grep -ho '^PREVIEW=.*' "$GITHUB_STEP_SUMMARY" 2>/dev/null | head -1 | cut -d= -f2-)
-          if [ -z "$FILE" ]; then
-            FILE=$(find . -name '*.mp4' -newermt '-30 minutes' -not -path './.git/*' | head -1)
-          fi
+          # The uploader says on one line which file it wrote. That
+          # line is in the output of the step above.
+          FILE=$(grep -ho '^PREVIEW=.*' render.log | head -1 | cut -d= -f2-)
           if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
             echo "::error::No video was rendered."
             exit 1
           fi
           echo "The preview is $FILE"
           cp "$FILE" "preview/${{ inputs.channel }}.mp4"
-          echo "PREVIEW=preview/${{ inputs.channel }}.mp4" >> "$GITHUB_STEP_SUMMARY"
           {
             echo "## Preview of the next ${{ inputs.channel }} video"
             echo ""

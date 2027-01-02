@@ -108,6 +108,15 @@ TEXT_MARGIN_PX = 2.0
 MAX_TEXT_AREA_SHARE = 0.18
 MAX_TEXT_CHARS_AT_ONCE = 150
 
+# A lesson is a different thing from an animation. A chess lesson
+# names the pieces on the board and writes the three ideas of the
+# opening under them; that writing is the lesson, and a viewer who
+# wanted a satisfying animation is not watching this channel. The
+# lesson therefore gets its own limit. The area of the picture the
+# writing covers stays the same for both: words that swallow the
+# board are a page of text in either case.
+LESSON_MAX_TEXT_CHARS_AT_ONCE = 320
+
 # How much of one video may be the same as another video of the same
 # drawing. A drawing that is queued twice with different seeds has to
 # give two different videos; a copy of a video reaches nobody, because
@@ -326,7 +335,11 @@ def _check_text_inside_the_frame(report: CanvasReport, data: dict[str, Any]) -> 
         )
 
 
-def _check_the_picture_is_not_mostly_text(report: CanvasReport, data: dict[str, Any]) -> None:
+def _check_the_picture_is_not_mostly_text(
+    report: CanvasReport,
+    data: dict[str, Any],
+    max_chars_at_once: int = MAX_TEXT_CHARS_AT_ONCE,
+) -> None:
     """A short on this channel is watched, not read.
 
     The newer drawings drifted towards being pages of words with a
@@ -339,6 +352,9 @@ def _check_the_picture_is_not_mostly_text(report: CanvasReport, data: dict[str, 
     cover a few per cent of the frame. That is a caption, and it is
     fine. Words that fill the frame are not a caption; they are the
     picture, and the picture has nothing to watch.
+
+    A lesson is read on purpose, so it is given a higher limit; see
+    `LESSON_MAX_TEXT_CHARS_AT_ONCE`.
     """
     frames = data.get("frames") or []
     if not frames:
@@ -372,7 +388,7 @@ def _check_the_picture_is_not_mostly_text(report: CanvasReport, data: dict[str, 
                 "This is a page of words, not an animation to watch.",
             )
         )
-    if most_chars_at_once > MAX_TEXT_CHARS_AT_ONCE:
+    if most_chars_at_once > max_chars_at_once:
         report.problems.append(
             CanvasProblem(
                 "error",
@@ -464,8 +480,13 @@ def check_drawing(
     folder: str,
     seed: int = 42,
     timeout: float = 180.0,
+    kind: str = "",
 ) -> CanvasReport:
-    """Run one canvas drawing and report what is wrong with it."""
+    """Run one canvas drawing and report what is wrong with it.
+
+    The kind says what the drawing is meant to be. A lesson is read
+    and an animation is watched, and the two are measured differently.
+    """
     report = CanvasReport(folder=folder, seed=seed)
     try:
         data = run_drawing(folder, seed, timeout=timeout)
@@ -473,10 +494,13 @@ def check_drawing(
         report.problems.append(CanvasProblem("error", f"The drawing could not be run: {exc}"))
         return report
 
+    max_chars = (
+        LESSON_MAX_TEXT_CHARS_AT_ONCE if kind == "lesson" else MAX_TEXT_CHARS_AT_ONCE
+    )
     _check_duration(report, data)
     _check_motion(report, data)
     _check_audio(report, data)
-    _check_the_picture_is_not_mostly_text(report, data)
+    _check_the_picture_is_not_mostly_text(report, data, max_chars)
     _check_text_inside_the_frame(report, data)
     _check_the_answer_has_a_colour(report, data)
     return report
@@ -547,7 +571,9 @@ def check_queue(
         seed = int(entry.get("seed") or 42)
         if not folder:
             continue
-        reports.append(check_drawing(folder, seed, timeout=timeout))
+        reports.append(
+            check_drawing(folder, seed, timeout=timeout, kind=str(entry.get("kind") or ""))
+        )
 
     # The same drawing queued twice has to give two different videos.
     by_folder: dict[str, list[int]] = {}

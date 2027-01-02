@@ -33,6 +33,8 @@ from shorts_engine.auto_canvas_upload import (
 from shorts_engine.canvas_qc import (
     CanvasReport,
     CanvasProblem,
+    MAX_TEXT_AREA_SHARE,
+    MAX_TEXT_CHARS_AT_ONCE,
     check_drawing,
     check_queue,
     node_binary,
@@ -512,7 +514,7 @@ class CanvasQualityGateInTheUploaderTests(unittest.TestCase):
         real_gate = auto_upload.check_drawing
         published: list[str] = []
 
-        def gate(folder: str, seed: int = 42):
+        def gate(folder: str, seed: int = 42, kind: str = ""):
             report = CanvasReport(folder=folder, seed=seed)
             if folder in failing:
                 report.problems.append(CanvasProblem("error", "it is broken"))
@@ -596,6 +598,57 @@ class CanvasQualityGateInTheUploaderTests(unittest.TestCase):
         code, published = self._run({"video_broken_one"}, queue)
         self.assertEqual(code, 1)
         self.assertIsNone(published)
+
+
+class CanvasLessonTextTests(unittest.TestCase):
+    """A lesson is read; an animation is watched.
+
+    The rule that keeps the animation channel from turning into a
+    page of words was written for the animation channel. A chess
+    lesson names the pieces on the board and writes the three ideas
+    of the opening under them: that writing is the lesson. When the
+    rule was applied to the lesson as well, every chess drawing was
+    turned down and the chess channel went quiet.
+    """
+
+    def test_a_lesson_may_carry_more_writing_than_an_animation(self) -> None:
+        report = check_drawing("video18_acilis_fikirleri", 42, kind="lesson")
+        self.assertTrue(report.ok, report.summary())
+        self.assertGreater(
+            report.stats.get("text_chars_at_once", 0),
+            MAX_TEXT_CHARS_AT_ONCE,
+            "the lesson no longer writes more than an animation does, so "
+            "the two are not told apart any more",
+        )
+
+    def test_the_same_drawing_is_turned_down_without_the_lesson_kind(self) -> None:
+        """The rule still holds when the drawing is taken for an animation."""
+        report = check_drawing("video18_acilis_fikirleri", 42, kind="")
+        self.assertFalse(report.ok, "the lesson passed as an animation")
+
+    def test_an_animation_may_not_become_a_page_of_words(self) -> None:
+        """The animation channel keeps its own limit."""
+        for folder, seed in (
+            ("video19_birlesen_toplar", 42),
+            ("video20_carpisma_zinciri", 21),
+            ("video21_akis_havuzu", 55),
+        ):
+            with self.subTest(folder=folder):
+                report = check_drawing(folder, seed, kind="simulation")
+                self.assertTrue(report.ok, report.summary())
+                self.assertLessEqual(
+                    report.stats.get("text_chars_at_once", 0),
+                    MAX_TEXT_CHARS_AT_ONCE,
+                )
+
+    def test_the_lesson_limit_does_not_cover_the_whole_picture(self) -> None:
+        """Words that swallow the board are a page of text either way."""
+        report = check_drawing("video18_acilis_fikirleri", 42, kind="lesson")
+        self.assertLess(
+            report.stats.get("text_area_share", 1.0),
+            MAX_TEXT_AREA_SHARE,
+            "the writing covers the board",
+        )
 
 
 class CanvasCopyTests(unittest.TestCase):

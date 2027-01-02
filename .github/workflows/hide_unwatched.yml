@@ -47,7 +47,7 @@ jobs:
       - name: Install Python deps
         run: pip install -q -r shorts_engine/requirements.txt
 
-      - name: Write channel token
+      - name: Write the channel tokens
         env:
           YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
           YOUTUBE_TOKEN_TR: ${{ secrets.YOUTUBE_TOKEN_TR }}
@@ -57,39 +57,72 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_PAT: ${{ secrets.GH_PAT }}
         run: |
-          case "${{ inputs.channel }}" in
-            en-data)  CHANNEL=en-data;  TOKEN=shorts_engine/token_uk.json ;;
-            tr-story) CHANNEL=tr-story; TOKEN=shorts_engine/token_story.json ;;
-            tr)       CHANNEL=tr;       TOKEN=shorts_engine/token.json ;;
-            canvas)   CHANNEL=canvas;   TOKEN=shorts_engine/token_canvas.json ;;
-            chess)    CHANNEL=chess;    TOKEN=shorts_engine/token_chess.json ;;
-            *)
-              echo "::error::Unknown channel '${{ inputs.channel }}'."
-              exit 1
-              ;;
-          esac
-          python scripts/resolve_channel_token.py --channel "$CHANNEL" --token-path "$TOKEN"
-          echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          for pair in "en-data:shorts_engine/token_uk.json" \
+                      "tr:shorts_engine/token.json" \
+                      "tr-story:shorts_engine/token_story.json" \
+                      "canvas:shorts_engine/token_canvas.json" \
+                      "chess:shorts_engine/token_chess.json"; do
+            channel="${pair%%:*}"
+            path="${pair#*:}"
+            python scripts/resolve_channel_token.py --channel "$channel" --token-path "$path"
+          done
 
       - name: Hide the unwatched videos
         env:
           APPLY: ${{ inputs.apply && 'yes' || 'no' }}
+          MAX_VIEWS: ${{ inputs.max_views || '5' }}
+          MIN_AGE: ${{ inputs.min_age_days || '2' }}
         run: |
           ARGS=""
           if [ "$APPLY" = "yes" ]; then ARGS="--apply"; fi
-          python -m shorts_engine.hide_unwatched \
-            --token-path "$TOKEN" \
-            --channel "${{ inputs.channel }}" \
-            --max-views "${{ inputs.max_views }}" \
-            --min-age-days "${{ inputs.min_age_days }}" \
-            $ARGS
+          # The scheduled run hides the videos of every channel. A run
+          # that a person started only writes the report, unless that
+          # person asked for the hiding as well.
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            for pair in "en-data:shorts_engine/token_uk.json" \
+                        "tr:shorts_engine/token.json" \
+                        "tr-story:shorts_engine/token_story.json" \
+                        "canvas:shorts_engine/token_canvas.json" \
+                        "chess:shorts_engine/token_chess.json"; do
+              channel="${pair%%:*}"
+              path="${pair#*:}"
+              python -m shorts_engine.hide_unwatched \
+                --token-path "$path" --channel "$channel" \
+                --max-views "$MAX_VIEWS" --min-age-days "$MIN_AGE" --apply \
+                --report "shorts_engine/unwatched_report_$channel.json"
+            done
+          else
+            case "${{ inputs.channel }}" in
+              en-data)  TOKEN=shorts_engine/token_uk.json ;;
+              tr-story) TOKEN=shorts_engine/token_story.json ;;
+              tr)       TOKEN=shorts_engine/token.json ;;
+              canvas)   TOKEN=shorts_engine/token_canvas.json ;;
+              chess)    TOKEN=shorts_engine/token_chess.json ;;
+              *)
+                echo "::error::Unknown channel '${{ inputs.channel }}'."
+                exit 1
+                ;;
+            esac
+            python -m shorts_engine.hide_unwatched \
+              --token-path "$TOKEN" --channel "${{ inputs.channel }}" \
+              --max-views "$MAX_VIEWS" --min-age-days "$MIN_AGE" $ARGS \
+              --report "shorts_engine/unwatched_report_${{ inputs.channel }}.json"
+          fi
 
-      - name: Commit the report
+      - name: Commit the reports
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add shorts_engine/unwatched_report.json
+          git add shorts_engine/unwatched_report_canvas.json \
+                  shorts_engine/unwatched_report_chess.json \
+                  shorts_engine/unwatched_report_tr.json \
+                  shorts_engine/unwatched_report_tr-story.json \
+                  shorts_engine/unwatched_report_en-data.json
           python scripts/push_history.py \
             --message "chore: record the unwatched video report [skip ci]" \
-            --file shorts_engine/unwatched_report.json
+            --file shorts_engine/unwatched_report_canvas.json \
+            --file shorts_engine/unwatched_report_chess.json \
+            --file shorts_engine/unwatched_report_tr.json \
+            --file shorts_engine/unwatched_report_tr-story.json \
+            --file shorts_engine/unwatched_report_en-data.json
