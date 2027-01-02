@@ -1,61 +1,61 @@
 {
-  "pack": "shorts_engine/examples/packs/mix_18_ulkeler_b.json",
-  "video": "shorts_engine/output/auto_tr_mix_18_ulkeler_b.mp4",
-  "summary": "auto_tr_mix_18_ulkeler_b.mp4: 39.5s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
-  "duration_s": 39.54,
+  "pack": "shorts_engine/examples/packs/en/en_football_14_worldcup.json",
+  "video": "shorts_engine/output/auto_en_en_football_14_worldcup.mp4",
+  "summary": "auto_en_en_football_14_worldcup.mp4: 38.6s, 1080x1920 @30fps, aac 44100 Hz, seslendirme var",
+  "duration_s": 38.64,
   "width": 1080,
   "height": 1920,
   "fps": 30.0,
   "narrated": true,
-  "mean_volume_db": -19.8,
+  "mean_volume_db": -22.0,
   "voice_lines": [
     {
       "kind": "hook",
       "start_s": 0.0,
-      "duration_s": 1.5,
-      "text": "Üç ülkeyi kaçta tanıyorsun"
+      "duration_s": 1.68,
+      "text": "3 World Cup Heroes - Score"
     },
     {
       "kind": "question",
-      "start_s": 1.75,
-      "duration_s": 3.44,
-      "text": "Isınma turu. Herkesin gördüğü bir bayrak"
+      "start_s": 1.8,
+      "duration_s": 1.8,
+      "text": "2010 World Cup winner"
     },
     {
       "kind": "answer",
-      "start_s": 8.7,
-      "duration_s": 3.55,
-      "text": "Türkiye. Kırmızı bayrak, beyaz yıldız"
+      "start_s": 7.25,
+      "duration_s": 5.75,
+      "text": "David Villa. Spain, Striker. Spain's all-time top goalscorer"
     },
     {
       "kind": "question",
-      "start_s": 13.55,
-      "duration_s": 2.53,
-      "text": "Şimdi geliyor dünyanın en kalabalık ülkesi"
+      "start_s": 13.25,
+      "duration_s": 1.0,
+      "text": "Uruguayan legend"
     },
     {
       "kind": "answer",
-      "start_s": 20.5,
-      "duration_s": 3.28,
-      "text": "Çin. Dünyanın en kalabalık ülkesi"
+      "start_s": 18.24,
+      "duration_s": 6.26,
+      "text": "Diego Forlán. Uruguay, Striker. 2010 World Cup Golden Ball"
     },
     {
       "kind": "question",
-      "start_s": 25.35,
-      "duration_s": 2.84,
-      "text": "Ve son olarak, bir kıtanın tam ortasındaki ülke"
+      "start_s": 24.75,
+      "duration_s": 2.1,
+      "text": "2014 final goalscorer"
     },
     {
       "kind": "answer",
-      "start_s": 32.3,
-      "duration_s": 3.55,
-      "text": "Güney Afrika. Afrika'nın en güney ucu"
+      "start_s": 31.4,
+      "duration_s": 3.29,
+      "text": "Mario Götze. Germany, Midfielder"
     },
     {
       "kind": "cta",
-      "start_s": 35.97,
-      "duration_s": 3.05,
-      "text": "Üçte kaç yaptın? Yoruma yaz"
+      "start_s": 34.81,
+      "duration_s": 2.58,
+      "text": "World Cup heroes! Score"
     }
   ],
   "problems": []
