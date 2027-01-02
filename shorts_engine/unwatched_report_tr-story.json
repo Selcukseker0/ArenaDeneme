@@ -3,7 +3,7 @@
   "checked": 36,
   "max_views": 5,
   "min_age_days": 2.0,
-  "applied": false,
+  "applied": true,
   "unwatched": [
     {
       "id": "xTMbmx47q1Y",
@@ -30,7 +30,12 @@
       "age_days": 8.1
     }
   ],
-  "hidden": [],
+  "hidden": [
+    "xTMbmx47q1Y",
+    "Z6GWpQjtkLo",
+    "nypVMK9B0jI",
+    "goprhwUYSZQ"
+  ],
   "inventory": [
     {
       "id": "eL1yOLkr8Zw",
