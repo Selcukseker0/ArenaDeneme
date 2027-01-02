@@ -85,6 +85,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--token-path", type=Path, default=Path("shorts_engine/token_story.json"))
     parser.add_argument("--history", type=Path, default=DEFAULT_HISTORY_PATH)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--render-only",
+        action="store_true",
+        help="Render the next video and stop; do not upload it.",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
 
@@ -108,6 +113,11 @@ def main(argv: list[str] | None = None) -> int:
     spec = load_chat_story(ep)
     out = Path("shorts_engine/output") / f"auto_chat_{ep.parent.name}_{ep.stem}.mp4"
     render_chat_story(spec, out)
+
+    if args.render_only:
+        from shorts_engine.preview import preview_ready
+
+        return preview_ready(out, ep.as_posix())
 
     cfg = load_settings()
 

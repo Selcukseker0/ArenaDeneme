@@ -305,6 +305,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--token-path", type=Path, default=None)
     parser.add_argument("--history", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--render-only",
+        action="store_true",
+        help="Render the next video and stop; do not upload it.",
+    )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)-7s | %(message)s")
 
@@ -375,6 +380,11 @@ def main(argv: list[str] | None = None) -> int:
     cmd = ["node", "canvas_shorts/render.js", folder, "--seed", str(seed)]
     subprocess.run(cmd, check=True)
     video_path = Path("canvas_shorts") / folder / f"{folder}.mp4"
+
+    if args.render_only:
+        from shorts_engine.preview import preview_ready
+
+        return preview_ready(video_path, f"{folder} (seed {seed})")
 
     cfg = load_settings()
     cfg = replace(

@@ -78,6 +78,11 @@ def _expected_duration(folder: str) -> float | None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
+    parser.add_argument(
+        "--render-only",
+        action="store_true",
+        help="Render the next video and stop; do not upload it.",
+    )
     args = parser.parse_args()
 
     history = load_history()
@@ -111,6 +116,11 @@ def main() -> int:
     voiced = ROOT / "canvas_shorts" / folder / f"{folder}_voiced.mp4"
     raw = ROOT / "canvas_shorts" / folder / f"{folder}.mp4"
     video_path = voiced if voiced.exists() else raw
+
+    if args.render_only:
+        from shorts_engine.preview import preview_ready
+
+        return preview_ready(video_path, folder)
 
     cfg = load_settings()
     cfg = replace(

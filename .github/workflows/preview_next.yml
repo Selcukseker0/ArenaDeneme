@@ -1,0 +1,94 @@
+name: Preview the next video of every channel
+
+# Renders the next video of each channel and stops there. Nothing is
+# published: the videos are attached to this run as artifacts, so the
+# creator can watch them before they go up.
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Which channel to preview (canvas / chess / en-data / tr / tr-story)"
+        required: true
+        default: "canvas"
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install ffmpeg, Python & Puppeteer dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install --upgrade pip
+          pip install -r shorts_engine/requirements.txt
+          npm install --no-save puppeteer
+
+      - name: Render the next video
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          case "${{ inputs.channel }}" in
+            canvas)
+              python -m shorts_engine.auto_canvas_upload \
+                --queue canvas --render-only
+              ;;
+            chess)
+              python -m shorts_engine.auto_canvas_upload \
+                --queue chess --render-only
+              ;;
+            en-data)
+              python -m shorts_engine.auto_data_upload --render-only
+              ;;
+            tr)
+              python -m shorts_engine.auto_upload --channel tr --render-only
+              ;;
+            tr-story)
+              python -m shorts_engine.auto_chat_upload --render-only
+              ;;
+            *)
+              echo "::error::Unknown channel '${{ inputs.channel }}'. Use canvas, chess, en-data, tr or tr-story."
+              exit 1
+              ;;
+          esac
+
+      - name: Collect the rendered video
+        run: |
+          mkdir -p preview
+          FILE=$(grep -ho '^PREVIEW=.*' "$GITHUB_STEP_SUMMARY" 2>/dev/null | head -1 | cut -d= -f2-)
+          if [ -z "$FILE" ]; then
+            FILE=$(find . -name '*.mp4' -newermt '-30 minutes' -not -path './.git/*' | head -1)
+          fi
+          if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then
+            echo "::error::No video was rendered."
+            exit 1
+          fi
+          echo "The preview is $FILE"
+          cp "$FILE" "preview/${{ inputs.channel }}.mp4"
+          echo "PREVIEW=preview/${{ inputs.channel }}.mp4" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Preview of the next ${{ inputs.channel }} video"
+            echo ""
+            echo "The next video of the ${{ inputs.channel }} channel is attached to this run."
+            echo "Nothing was published."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ inputs.channel }}
+          path: preview/*.mp4
+          retention-days: 14
